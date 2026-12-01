@@ -65418,7 +65418,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     },
     {
       id: "ARRIVAL",
-      color: "#ffffff",
+      color: "#ffd600",
       status: "ARRIVAL · THEY'RE HERE",
       subtitle: "THE INVASION HAS BEGUN",
       formula: "S = P / 4πr², r → 0",
@@ -66648,55 +66648,73 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     };
 
     switch (stageIdx) {
-      case 0: { // THE PULSE (0-6.7s): Giant Exploding Pulse Bomb from Roaming Boss -> Dispersed Comets/Crescents!
-        if (beatStep < 6) break;
-        if (beatStep === 6 || beatStep % 8 === 0) {
+      case 0: { // THE PULSE (0-6.7s): Rhythm Charge Telegraph + Well-Telegraphed Exploding Bombs & Guided Edge Crescents
+        // Nhịp tụ năng lượng báo hiệu trước khi đạn xuất hiện (không còn bắn bất ngờ ngay lập tức)
+        if (beatStep === 2 || beatStep === 5) {
           pulseBoss();
-          const aimX = arenaW * (0.28 + ((Math.floor(beatStep / 8) % 2 === 0) ? 0.44 : 0.0));
-          const aimY = arenaH * (0.30 + ((beatStep % 16 === 0) ? 0.36 : 0.0));
+          oneMinShockwaves.push({
+            cx: bx, cy: by,
+            radius: 10 * mapScale,
+            maxRadius: 95 * mapScale,
+            speed: 135 * mapScale,
+            thickness: 3.5 * mapScale,
+            color: "#00ffa3",
+            alpha: 0.55
+          });
+        }
+        if (beatStep < 8) break;
+        if (beatStep === 8 || beatStep === 20) {
+          pulseBoss();
+          const aimX = cx + ((beatStep === 8) ? (arenaW * 0.14) : (-arenaW * 0.12));
+          const aimY = cy + ((beatStep === 8) ? (-arenaH * 0.14) : (arenaH * 0.14));
           const a = Math.atan2(aimY - by, aimX - bx);
-          const bombSpd = 125 * speedMult;
-          const fragCount = Math.max(5, Math.min(18, Math.round(9 * countMult * countScale)));
+          const bombSpd = 88 * speedMult;
+          const fragCount = Math.max(5, Math.min(16, Math.round(8 * countMult * countScale)));
           oneMinBullets.push({
             x: bx + Math.cos(a) * 18 * mapScale,
             y: by + Math.sin(a) * 18 * mapScale,
             vx: Math.cos(a) * bombSpd,
             vy: Math.sin(a) * bombSpd,
-            radius: 19.5 * bulletSizeMult,
+            radius: 20.0 * bulletSizeMult,
             color: "#00ffa3",
             glow: "#ffffff",
             shape: "clusterBomb",
             isClusterBomb: true,
-            fuseTimer: 0.60,
-            fuseMax: 0.60,
+            fuseTimer: 1.05,
+            fuseMax: 1.05,
             fragCount: fragCount,
-            fragSpeed: 175 * speedMult,
+            fragSpeed: 132 * speedMult,
             fragColor: "#00ffa3",
             fragAltColor: "#00e5ff",
             fragShapeA: "comet",
             fragShapeB: "orbCore",
             rot: 0,
-            rotSpeed: 4.5,
-            life: 2.0
+            rotSpeed: 3.8,
+            spawnGrace: 0.25,
+            life: 2.6
           });
-        } else if (beatStep % 8 === 4) {
-          const colsN = Math.max(3, Math.min(7, Math.round(4.2 * countMult * Math.pow(mapScale, 0.72))));
-          const fromTop = (Math.floor(beatStep / 8) % 2 === 0);
-          const spd = 112 * speedMult;
+        } else if (beatStep === 14 || beatStep === 26) {
+          // Đạn viền trên/dưới luôn hiện vạch cảnh báo tia quỹ đạo ngay trong màn hình trước khi bay
+          const colsN = Math.max(3, Math.min(7, Math.round(4.0 * countMult * Math.pow(mapScale, 0.72))));
+          const fromTop = (beatStep === 14);
+          const spd = 98 * speedMult;
+          const warnT = (oneMinDifficulty === "easy") ? 0.65 : 0.48;
           for (let i = 0; i < colsN; i++) {
-            const xFrac = 0.14 + 0.72 * ((i + 0.5) / colsN);
+            const xFrac = 0.16 + 0.68 * ((i + 0.5) / colsN);
             const vy = (fromTop ? 1 : -1) * spd;
             oneMinBullets.push({
               x: arenaW * xFrac,
-              y: fromTop ? -18 * mapScale : arenaH + 18 * mapScale,
+              y: fromTop ? (22 * mapScale) : (arenaH - 22 * mapScale),
               vx: 0,
               vy: vy,
-              radius: 10.2 * bulletSizeMult,
+              radius: 9.8 * bulletSizeMult,
               color: "#00e5ff",
               glow: "#80d8ff",
               shape: "crescent",
               rot: fromTop ? Math.PI : 0,
               rotSpeed: 0,
+              warnTimer: warnT,
+              warnMax: warnT,
               life: 6.2
             });
           }
@@ -67053,7 +67071,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 8: { // COUNTDOWN BREAKDOWN (53.6-60.3s): 11, 7, 5, 3, 2, 1 Starbursts from Boss + Abduction Tractor
+      case 8: { // COUNTDOWN BREAKDOWN (53.6-60.3s): Continuous Rotating Boss Lasers + 11, 7, 5, 3, 2, 1 Starbursts + Tractor
         if (!oneMinAlienTractor) {
           oneMinAlienTractor = {
             x: cx,
@@ -67062,6 +67080,35 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             speed: 145 * mapScale
           };
         }
+        // Khởi tạo tia laser xoay tròn liên tục từ Boss trong suốt Giai đoạn 9
+        if (beatStep < 26 && !oneMinLasers.some(l => l.isRotating)) {
+          pulseBoss();
+          const armPairs = (countMult >= 1.4) ? 2 : 1; // Easy/Normal: 1 trục 2 tia xoay; Hard/Insane: 2 trục chữ thập 4 tia xoay
+          const rotSpd = (oneMinDifficulty === "easy") ? 0.68 : ((oneMinDifficulty === "normal") ? 0.88 : ((oneMinDifficulty === "hard") ? 1.02 : 1.18));
+          const beamLen = Math.max(arenaW, arenaH) * 0.88;
+          const warnT = Math.max(0.80, cfg.laserWarnTime * 1.15);
+          for (let arm = 0; arm < armPairs; arm++) {
+            const initA = -Math.PI / 2 + (arm * (Math.PI / armPairs));
+            oneMinLasers.push({
+              isRotating: true,
+              anchorBoss: true,
+              angle: initA,
+              rotSpeed: rotSpd,
+              beamLen: beamLen,
+              ox: bx,
+              oy: by,
+              x1: bx - Math.cos(initA) * beamLen,
+              y1: by - Math.sin(initA) * beamLen,
+              x2: bx + Math.cos(initA) * beamLen,
+              y2: by + Math.sin(initA) * beamLen,
+              width: laserWidthBase * 0.92,
+              state: "warning",
+              warningTimer: warnT,
+              fireTimer: 6.4,
+              color: (arm % 2 === 0) ? "#ff1744" : "#ff6d00"
+            });
+          }
+        }
         const pingSteps = [1, 6, 11, 16, 21, 26];
         const pIdx = pingSteps.indexOf(beatStep);
         if (pIdx !== -1) {
@@ -67069,119 +67116,135 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const revPrimes = [11, 7, 5, 3, 2, 1];
           const pN = revPrimes[pIdx];
           oneMinAlienPrimeFlash = { label: String(pN), color: "#ff1744", life: 0.90, maxLife: 0.90 };
-          const burst = Math.max(3, Math.min(12, Math.round(Math.max(4, pN) * Math.max(0.65, countMult) * Math.pow(mapScale, 0.55))));
-          const ringR = Math.min(arenaW, arenaH) * 0.34;
+          const burst = Math.max(3, Math.min(10, Math.round(Math.max(4, pN) * Math.max(0.60, countMult * 0.88) * Math.pow(mapScale, 0.52))));
+          const ringR = Math.min(arenaW, arenaH) * 0.36;
           const baseA = -pIdx * 0.55;
           for (let i = 0; i < burst; i++) {
             const a = baseA + (i * Math.PI * 2 / burst);
-            const aim = a + Math.PI * 0.80;
+            const aim = a + Math.PI * 0.82;
             oneMinBullets.push({
-              x: bx + Math.cos(a) * ringR * 0.82,
-              y: by + Math.sin(a) * ringR * 0.82,
-              vx: Math.cos(aim) * (152 * speedMult),
-              vy: Math.sin(aim) * (152 * speedMult),
-              radius: 9.4 * bulletSizeMult,
+              x: bx + Math.cos(a) * ringR * 0.84,
+              y: by + Math.sin(a) * ringR * 0.84,
+              vx: Math.cos(aim) * (142 * speedMult),
+              vy: Math.sin(aim) * (142 * speedMult),
+              radius: 9.2 * bulletSizeMult,
               color: "#ff1744",
               glow: "#ffffff",
               shape: (i % 2 === 0) ? "starburst" : "invader",
               rot: a,
               rotSpeed: (i % 2 === 0) ? 7.5 : 0,
-              life: 4.6
+              life: 4.5
             });
           }
-          const searchA = (pIdx * Math.PI / 5);
-          const beamLen = Math.max(arenaW, arenaH) * 0.72;
-          oneMinLasers.push({
-            x1: bx - Math.cos(searchA) * beamLen,
-            y1: by - Math.sin(searchA) * beamLen,
-            x2: bx + Math.cos(searchA) * beamLen,
-            y2: by + Math.sin(searchA) * beamLen,
-            width: laserWidthBase * 0.88,
-            state: "warning",
-            warningTimer: cfg.laserWarnTime,
-            fireTimer: 0.24,
-            color: "#ff1744"
-          });
         }
         break;
       }
-      case 9: { // ARRIVAL DROP (60.3-67.0s): THEY'RE HERE — Overlord Boss + Armada + Pixel Drops!
+      case 9: { // ARRIVAL DROP (60.3-67.0s): THEY'RE HERE — Coordinated Overlord Trio + Clean Geometric Mandalas & Telegraphed Safe Corridors
         oneMinAlienTractor = null;
         oneMinWallContractFrac = 0;
+        // Hai đĩa bay hộ vệ hai cánh trái/phải nhường trung tâm cho Overlord Boss tỏa sáng rõ ràng
         if (beatStep <= 2 && oneMinAlienSaucers.filter(s => s.hoverFleet).length === 0) {
-          const fleetXFracs = (oneMinDifficulty === "easy") ? [0.28, 0.72] : [0.20, 0.50, 0.80];
+          const fleetXFracs = [0.16, 0.84];
           fleetXFracs.forEach((xf, idx) => {
             oneMinAlienSaucers.push({
               x: arenaW * xf,
               y: -30 * mapScale,
               vx: 0,
-              vy: 145 * speedMult,
-              targetY: arenaH * (idx === 1 ? 0.14 : 0.21),
-              radius: (idx === 1 ? 28 : 20) * Math.pow(mapScale, 0.8),
-              color: (idx === 1) ? "#ffffff" : "#00ffa3",
+              vy: 165 * speedMult,
+              targetY: arenaH * 0.17,
+              radius: 23 * Math.pow(mapScale, 0.8),
+              color: (idx === 0) ? "#00ffa3" : "#00e5ff",
               brakeMode: false,
               hoverFleet: true,
-              fireTimer: 0.35 + idx * 0.22,
-              fireCooldown: (oneMinDifficulty === "easy") ? 1.0 : ((oneMinDifficulty === "insane") ? 0.55 : 0.78),
+              fireTimer: 0.55 + idx * 0.30,
+              fireCooldown: (oneMinDifficulty === "easy") ? 1.25 : ((oneMinDifficulty === "insane") ? 0.65 : ((oneMinDifficulty === "hard") ? 0.80 : 0.98)),
               life: 7.5,
               maxLife: 7.5,
-              phase: idx * 1.4
+              phase: idx * Math.PI
             });
           });
         }
-        if (beatStep % 6 === 0) {
+        // Nhịp chính (mỗi 8 beat): Vòng hoa thị giác Hoàng Kim - Ngọc Lục Bảo cân đối, khe né rõ ràng
+        if (beatStep % 8 === 0) {
           pulseBoss();
-          const baseC = 10 * countMult;
-          const count = Math.max(4, Math.min(18, Math.round(baseC * Math.pow(mapScale, 0.70))));
-          const spd = 165 * speedMult;
+          const baseC = (oneMinDifficulty === "easy") ? 6 : ((oneMinDifficulty === "insane") ? 15 : ((oneMinDifficulty === "hard") ? 13 : 10));
+          const count = Math.max(6, Math.min(18, Math.round(baseC * Math.pow(mapScale, 0.68))));
+          const spd = 148 * speedMult;
           for (let i = 0; i < count; i++) {
-            const a = (i * Math.PI * 2 / count) + (beatStep * 0.24);
-            const col = (i % 3 === 0) ? "#ffffff" : (i % 3 === 1 ? "#00ffa3" : "#ff1744");
-            const sh = (i % 3 === 0) ? "nova4" : (i % 3 === 1 ? "hexagon" : "orbCore");
+            const a = (i * Math.PI * 2 / count) + (beatStep * 0.22);
+            const isGold = (i % 3 === 0);
+            const isWhite = (i % 3 === 1);
             oneMinBullets.push({
-              x: bx + Math.cos(a) * 18 * mapScale,
-              y: by + Math.sin(a) * 18 * mapScale,
+              x: bx + Math.cos(a) * 20 * mapScale,
+              y: by + Math.sin(a) * 20 * mapScale,
               vx: Math.cos(a) * spd,
               vy: Math.sin(a) * spd,
-              radius: 9.4 * bulletSizeMult,
-              color: col,
-              glow: "#ffffff",
-              shape: sh,
+              radius: (isGold ? 10.6 : 9.4) * bulletSizeMult,
+              color: isGold ? "#ffd600" : (isWhite ? "#ffffff" : "#00ffa3"),
+              glow: isGold ? "#fff59d" : "#80ffdb",
+              shape: isGold ? "starburst" : (isWhite ? "nova4" : "hexagon"),
               rot: a,
-              rotSpeed: 7.5,
-              life: 5.0,
-              spawnGrace: 0.22
+              rotSpeed: 6.0,
+              life: 5.2,
+              spawnGrace: 0.16
             });
           }
           oneMinShockwaves.push({
             cx: bx, cy: by,
-            radius: 16 * mapScale,
-            maxRadius: Math.max(arenaW, arenaH) * 0.72,
-            speed: cfg.shockwaveSpd * 1.3 * mapScale,
-            thickness: 7 * mapScale,
-            color: (beatStep % 12 === 0) ? "#00ffa3" : "#ff1744",
-            alpha: 0.85
+            radius: 18 * mapScale,
+            maxRadius: Math.max(arenaW, arenaH) * 0.78,
+            speed: cfg.shockwaveSpd * 1.25 * mapScale,
+            thickness: 7.5 * mapScale,
+            color: (beatStep % 16 === 0) ? "#ffd600" : "#00ffa3",
+            alpha: 0.88
           });
         }
-        if (beatStep % 8 === 6) {
-          const baseLanes = (oneMinDifficulty === "insane") ? 10 : (oneMinDifficulty === "hard" ? 8 : (oneMinDifficulty === "easy" ? 5 : 6));
-          const laneCount = Math.max(5, Math.round(baseLanes * Math.pow(mapScale, 0.82)));
-          const safeLane = Math.floor(Math.random() * (laneCount - 2));
+        // Nhịp đối (beat 4, 12, 20, 28): Hành lang mưa Pixel có cảnh báo quỹ đạo & khe an toàn 3 làn cực thoáng
+        if (beatStep % 8 === 4) {
+          const baseLanes = (oneMinDifficulty === "insane") ? 10 : (oneMinDifficulty === "hard" ? 8 : (oneMinDifficulty === "easy" ? 5 : 7));
+          const laneCount = Math.max(5, Math.round(baseLanes * Math.pow(mapScale, 0.78)));
+          const stepIdx = Math.floor(beatStep / 8);
+          const safeStart = Math.max(1, Math.min(laneCount - 4, 1 + ((stepIdx * 2) % Math.max(1, laneCount - 4))));
           const laneW = arenaW / laneCount;
+          const warnT = (oneMinDifficulty === "easy") ? 0.56 : 0.44;
           for (let l = 0; l < laneCount; l++) {
-            if (l === safeLane || l === safeLane + 1) continue;
+            if (l >= safeStart && l <= safeStart + 2) continue; // Khe an toàn 3 làn liền mạch dễ quan sát
+            const useInv = (l % 2 === 0);
             oneMinBullets.push({
               x: l * laneW + laneW / 2,
-              y: -12,
+              y: 24 * mapScale,
               vx: 0,
-              vy: 220 * speedMult,
-              radius: 9.0 * bulletSizeMult,
-              color: (l % 2 === 0) ? "#00ffa3" : "#00e5ff",
+              vy: 205 * speedMult,
+              radius: 9.2 * bulletSizeMult,
+              color: useInv ? "#00ffa3" : "#00e5ff",
               glow: "#ffffff",
-              shape: (l % 2 === 0) ? "invader" : "comet",
+              shape: useInv ? "invader" : "comet",
               rot: Math.PI,
               rotSpeed: 0,
-              life: 3.6
+              warnTimer: warnT,
+              warnMax: warnT,
+              life: 4.0
+            });
+          }
+        }
+        // Cao trào kết màn (beatStep === 24): Vòng sóng Hào Quang Hoàng Kim tỏa rộng
+        if (beatStep === 24) {
+          pulseBoss();
+          const finaleN = Math.max(6, Math.min(14, Math.round(8 * countMult * Math.pow(mapScale, 0.62))));
+          for (let i = 0; i < finaleN; i++) {
+            const a = (i * Math.PI * 2 / finaleN);
+            oneMinBullets.push({
+              x: bx, y: by,
+              vx: Math.cos(a) * (118 * speedMult),
+              vy: Math.sin(a) * (118 * speedMult),
+              radius: 10.8 * bulletSizeMult,
+              color: "#ffd600",
+              glow: "#ffffff",
+              shape: "pulseRing",
+              rot: 0,
+              rotSpeed: 4.0,
+              life: 4.5,
+              spawnGrace: 0.16
             });
           }
         }
@@ -67205,18 +67268,26 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       const t = oneMinPlayTime || 0;
       let tx = cx, ty = cy;
-      if (oneMinStageIdx <= 2) {
+      if (oneMinStageIdx === 0) {
+        tx = cx + Math.sin(t * 0.55) * (arenaW * 0.14);
+        ty = cy + Math.sin(t * 1.10) * (arenaH * 0.09);
+      } else if (oneMinStageIdx <= 2) {
         tx = cx + Math.sin(t * 0.65) * (arenaW * 0.24);
         ty = cy + Math.sin(t * 1.30) * (arenaH * 0.16);
       } else if (oneMinStageIdx <= 5) {
         tx = cx + Math.sin(t * 0.92) * (arenaW * 0.30);
         ty = cy + Math.cos(t * 0.68) * (arenaH * 0.22);
-      } else if (oneMinStageIdx <= 8) {
+      } else if (oneMinStageIdx <= 7) {
         tx = cx + Math.cos(t * 1.05) * (arenaW * 0.32);
         ty = cy + Math.sin(t * 1.55) * (arenaH * 0.24);
+      } else if (oneMinStageIdx === 8) {
+        // Giai đoạn 9: Boss ổn định quỹ đạo nhỏ quanh tâm để chùm laser xoay tròn quét mượt mà, dễ đọc
+        tx = cx + Math.sin(t * 0.72) * (arenaW * 0.08);
+        ty = cy + Math.cos(t * 0.72) * (arenaH * 0.06);
       } else {
-        tx = cx + Math.sin(t * 1.35) * (arenaW * 0.26);
-        ty = arenaH * 0.30 + Math.cos(t * 1.8) * (arenaH * 0.08);
+        // Giai đoạn 10: Overlord Boss ngự ở thượng đỉnh trung tâm giữa hai đĩa bay hộ vệ
+        tx = cx + Math.sin(t * 0.85) * (arenaW * 0.14);
+        ty = arenaH * 0.24 + Math.cos(t * 1.40) * (arenaH * 0.05);
       }
       const lerpAmt = Math.min(1, dt * 3.8);
       boss.vx = (tx - boss.x) * 3.8;
@@ -67234,7 +67305,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           boss.eyeLookX = dx / dist;
           boss.eyeLookY = dy / dist;
         }
-        if (oneMinPlayTime >= 2.2 && dist <= boss.radius * 0.72) {
+        if (oneMinPlayTime >= 3.0 && dist <= boss.radius * 0.72) {
           if (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0) {
             spawnOneMinGrazeSpark(boss.x, boss.y, "#00ffa3", 4);
           } else {
@@ -67321,10 +67392,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       s.fireTimer -= dt;
       if (s.fireTimer <= 0) {
         s.fireTimer = s.fireCooldown || 0.78;
-        const shotN = (oneMinDifficulty === "easy") ? 2 : (s.hoverFleet ? 4 : 3);
-        const baseA = s.hoverFleet ? (Math.PI / 2) : Math.atan2(arenaH / 2 - s.y, cx - s.x);
-        const fan = s.hoverFleet ? 0.36 : 0.44;
-        const spd = (s.hoverFleet ? 172 : 145) * speedMult;
+        const shotN = s.hoverFleet
+          ? ((oneMinDifficulty === "easy") ? 2 : ((oneMinDifficulty === "insane") ? 3 : 2))
+          : ((oneMinDifficulty === "easy") ? 2 : 3);
+        const inwardA = (s.x < cx) ? (Math.PI * 0.42) : (Math.PI * 0.58);
+        const baseA = s.hoverFleet ? inwardA : Math.atan2(arenaH / 2 - s.y, cx - s.x);
+        const fan = s.hoverFleet ? 0.24 : 0.44;
+        const spd = (s.hoverFleet ? 158 : 145) * speedMult;
         for (let k = 0; k < shotN; k++) {
           const a = baseA + (k - (shotN - 1) / 2) * fan;
           oneMinBullets.push({
@@ -67335,9 +67409,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             radius: 8.6 * bulletSizeMult,
             color: s.color,
             glow: "#ffffff",
-            shape: s.hoverFleet ? ((k % 2 === 0) ? "trident" : "comet") : ((k % 2 === 0) ? "crescent" : "orbCore"),
+            shape: s.hoverFleet ? ((k % 2 === 0) ? "trident" : "diamond") : ((k % 2 === 0) ? "crescent" : "orbCore"),
             rot: a + Math.PI / 2,
             rotSpeed: 0,
+            spawnGrace: s.hoverFleet ? 0.14 : 0,
             life: 4.5
           });
         }
@@ -68541,9 +68616,26 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       if (b.life <= 0) oneMinFloatingBanners.splice(i, 1);
     }
 
-    // Update Lasers
+    // Update Lasers (including continuous rotating sweep lasers in Alien Stage 9)
     for (let i = oneMinLasers.length - 1; i >= 0; i--) {
       const l = oneMinLasers[i];
+      if (l.isRotating) {
+        if (oneMinStageIdx !== 8) {
+          l.state = "firing";
+          l.fireTimer = Math.min(l.fireTimer, 0.08);
+        }
+        const ox = (l.anchorBoss && oneMinAlienBoss) ? oneMinAlienBoss.x : cx;
+        const oy = (l.anchorBoss && oneMinAlienBoss) ? oneMinAlienBoss.y : cy;
+        const effRotSpd = (l.state === "warning") ? (l.rotSpeed * 0.35) : l.rotSpeed;
+        l.angle += effRotSpd * dt;
+        const bLen = l.beamLen || Math.max(arenaW, arenaH) * 0.88;
+        l.ox = ox;
+        l.oy = oy;
+        l.x1 = ox - Math.cos(l.angle) * bLen;
+        l.y1 = oy - Math.sin(l.angle) * bLen;
+        l.x2 = ox + Math.cos(l.angle) * bLen;
+        l.y2 = oy + Math.sin(l.angle) * bLen;
+      }
       if (l.state === "warning") {
         l.warningTimer -= dt;
         if (l.warningTimer <= 0) {
@@ -68761,10 +68853,18 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
       }
 
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.life -= dt;
-      if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      if (b.warnTimer && b.warnTimer > 0) {
+        b.warnTimer -= dt;
+        if (b.warnTimer <= 0) {
+          b.warnTimer = 0;
+          b.spawnGrace = Math.max(b.spawnGrace || 0, 0.08);
+        }
+      } else {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      }
 
       if (worm.body && worm.body[0]) {
         let hit = false;
@@ -68772,7 +68872,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         const headY = (worm.body[0].y + 0.5) * gridSize;
         const coreDist = Math.hypot(headX - b.x, headY - b.y);
 
-        const isSpawningGrace = (b.spawnGrace && b.spawnGrace > 0);
+        const isSpawningGrace = (b.warnTimer && b.warnTimer > 0) || (b.spawnGrace && b.spawnGrace > 0);
 
         if (!isSpawningGrace && coreDist <= b.radius + (5.0 * mapScale)) {
           hit = true;
@@ -69298,12 +69398,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
 
     // Move coordinate origin to live roaming Alien Boss position (bx, by)
-    const coreR = Math.max(20, (25 + beatKick * 4.5 + anger * 5.0) * starScale);
+    const stage10Scale = (stageIdx === 9) ? 1.15 : 1.0;
+    const coreR = Math.max(20, (25 + beatKick * 4.5 + anger * 5.0) * starScale * stage10Scale);
 
     // 1. Subtle outer danger perimeter halo so player reads safe clearance around moving boss
     targetCtx.save();
-    targetCtx.strokeStyle = (anger > 0.25 || stageIdx >= 7) ? "rgba(255, 23, 68, 0.55)" : (st.color + "66");
-    targetCtx.lineWidth = 1.6 * starScale;
+    targetCtx.strokeStyle = (stageIdx === 9) ? "rgba(255, 214, 0, 0.72)" : ((anger > 0.25 || stageIdx >= 7) ? "rgba(255, 23, 68, 0.55)" : (st.color + "66"));
+    targetCtx.lineWidth = (stageIdx === 9 ? 2.1 : 1.6) * starScale;
     targetCtx.setLineDash([5 * starScale, 5 * starScale]);
     targetCtx.lineDashOffset = -pulseT * 10;
     targetCtx.beginPath();
@@ -69311,6 +69412,29 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.stroke();
     targetCtx.setLineDash([]);
     targetCtx.restore();
+
+    // Stage 10 Imperial Overlord Mothership Wings behind carapace
+    if (stageIdx === 9 && !isGfxUltraLow) {
+      targetCtx.save();
+      targetCtx.translate(bx, by);
+      for (let side = -1; side <= 1; side += 2) {
+        targetCtx.save();
+        targetCtx.scale(side, 1);
+        targetCtx.strokeStyle = "rgba(0, 255, 163, 0.58)";
+        targetCtx.fillStyle = "rgba(255, 214, 0, 0.14)";
+        targetCtx.lineWidth = 2.0 * starScale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(coreR * 0.9, -coreR * 0.35);
+        targetCtx.lineTo(coreR * 2.55, -coreR * 0.75 + beatKick * 4);
+        targetCtx.lineTo(coreR * 1.95, coreR * 0.25);
+        targetCtx.lineTo(coreR * 0.9, coreR * 0.40);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+      targetCtx.restore();
+    }
 
     // 2. Crimson/Stage aura behind Overlord carapace
     if (!isGfxUltraLow) {
@@ -69504,6 +69628,39 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.moveTo(tx + tw / 2, 0); targetCtx.lineTo(tx + tw / 2, gh);
       targetCtx.stroke();
       targetCtx.setLineDash([]);
+      targetCtx.restore();
+    }
+
+    // 6. Stage 9 (Giai đoạn 10): Mothership Arrival Warp Pillars & Clear Imperial Signal Horizon
+    if (oneMinStageIdx === 9 && !isGfxUltraLow) {
+      targetCtx.save();
+      const beatGlow = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * 2.388) % 1)), 2) : 0.4;
+      // Clean vertical warp gate shafts flanking the safe outer arena
+      [0.16, 0.50, 0.84].forEach((xf, idx) => {
+        const px = gw * xf;
+        const pw = (idx === 1 ? 58 : 34) * uiScale;
+        const grad = targetCtx.createLinearGradient(0, 0, 0, gh * 0.55);
+        grad.addColorStop(0, idx === 1 ? `rgba(255, 214, 0, ${0.14 + beatGlow * 0.08})` : "rgba(0, 255, 163, 0.11)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        targetCtx.fillStyle = grad;
+        targetCtx.fillRect(px - pw / 2, 0, pw, gh * 0.55);
+      });
+      // Soft concentric Mothership Warp Portal Ring behind the Overlord Trio
+      const gateR = Math.max(24, Math.min(gw, gh) * 0.28);
+      targetCtx.strokeStyle = `rgba(255, 214, 0, ${0.18 + beatGlow * 0.14})`;
+      targetCtx.lineWidth = 2.0 * uiScale;
+      targetCtx.setLineDash([14 * uiScale, 10 * uiScale]);
+      targetCtx.lineDashOffset = pulseT * 18;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, gh * 0.24, gateR, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+
+      targetCtx.font = `900 ${Math.round(10.5 * uiScale)}px monospace`;
+      targetCtx.fillStyle = "#ffd600";
+      targetCtx.globalAlpha = 0.88;
+      targetCtx.textAlign = "center";
+      targetCtx.fillText("✦ OVERLORD MOTHERSHIP ARRIVAL · 67.0S ✦", cx, gh - 44 * uiScale);
       targetCtx.restore();
     }
 
@@ -69702,7 +69859,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.strokeRect(padX + 2, padY + 2, gw - padX * 2 - 4, gh - padY * 2 - 4);
     targetCtx.restore();
 
-    // 6. Lasers (Flashy Warning Lock & Multi-Layer Plasma Firing Beam)
+    // 6. Lasers (Flashy Warning Lock, Rotating Spin Indicator & Multi-Layer Plasma Firing Beam)
     oneMinLasers.forEach(l => {
       targetCtx.save();
       if (l.state === "warning") {
@@ -69726,14 +69883,27 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.lineTo(l.x2, l.y2);
         targetCtx.stroke();
 
-        const midLx = (l.x1 + l.x2) / 2;
-        const midLy = (l.y1 + l.y2) / 2;
+        if (l.isRotating && l.ox !== undefined && l.oy !== undefined) {
+          const arcR = Math.max(16, 48 * uiScale);
+          targetCtx.globalAlpha = 0.88;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 2.2 * uiScale;
+          targetCtx.beginPath();
+          targetCtx.arc(l.ox, l.oy, arcR, l.angle, l.angle + 0.85);
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.arc(l.ox, l.oy, arcR, l.angle + Math.PI, l.angle + Math.PI + 0.85);
+          targetCtx.stroke();
+        }
+
+        const midLx = (l.ox !== undefined) ? l.ox : (l.x1 + l.x2) / 2;
+        const midLy = (l.oy !== undefined) ? (l.oy - 58 * uiScale) : ((l.y1 + l.y2) / 2 - 10 * uiScale);
         targetCtx.globalAlpha = 0.95;
         targetCtx.fillStyle = l.color;
         targetCtx.font = `900 ${Math.round(11 * uiScale)}px monospace`;
         targetCtx.textAlign = "center";
         targetCtx.textBaseline = "middle";
-        targetCtx.fillText("⚠ TIA QUÉT ⚠", midLx, midLy - 10 * uiScale);
+        targetCtx.fillText(l.isRotating ? "⚠ LASER XOAY LIÊN TỤC ⚠" : "⚠ TIA QUÉT ⚠", midLx, midLy);
       } else {
         // Outer plasma bloom beam
         targetCtx.strokeStyle = l.color;
@@ -69767,6 +69937,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.moveTo(l.x1, l.y1);
         targetCtx.lineTo(l.x2, l.y2);
         targetCtx.stroke();
+
+        if (l.isRotating && l.ox !== undefined && l.oy !== undefined) {
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.strokeStyle = l.color;
+          targetCtx.lineWidth = 3.0 * uiScale;
+          targetCtx.beginPath();
+          targetCtx.arc(l.ox, l.oy, Math.max(8, l.width * 0.95), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+        }
       }
       targetCtx.restore();
     });
@@ -70127,7 +70307,32 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.save();
       targetCtx.translate(b.x, b.y);
 
-      if (b.vx !== 0 || b.vy !== 0) {
+      // Telegraph trajectory guide & countdown lock ring before firing (prevents surprise spawns)
+      if (b.warnTimer && b.warnTimer > 0) {
+        const warnFrac = Math.min(1, b.warnTimer / Math.max(0.05, b.warnMax || b.warnTimer));
+        const spd = Math.hypot(b.vx, b.vy);
+        if (spd > 1) {
+          const guideLen = Math.min(Math.max(gw, gh) * 0.65, 320 * uiScale);
+          targetCtx.save();
+          targetCtx.strokeStyle = b.color;
+          targetCtx.globalAlpha = 0.36;
+          targetCtx.lineWidth = 1.8 * uiScale;
+          targetCtx.setLineDash([7 * uiScale, 7 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, 0);
+          targetCtx.lineTo((b.vx / spd) * guideLen, (b.vy / spd) * guideLen);
+          targetCtx.stroke();
+          targetCtx.setLineDash([]);
+          targetCtx.restore();
+        }
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.lineWidth = 1.8 * uiScale;
+        targetCtx.globalAlpha = 0.82;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, Math.max(4, r * (1.2 + warnFrac * 1.1)), 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.globalAlpha = 0.55;
+      } else if (b.vx !== 0 || b.vy !== 0) {
         const spd = Math.hypot(b.vx, b.vy);
         if (spd > 1) {
           const tailLen = Math.min(26 * uiScale, spd * 0.088);
