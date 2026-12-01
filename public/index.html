@@ -66636,6 +66636,25 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   // LEVEL 2 ENGINE ("HOW AN ALIEN INVASION STARTS")
   // Roaming Multi-Eyed Alien Boss, Giant Exploding Opening Bombs, Balanced Scaling
   // =========================================================================
+  function pushHazardRing(cx, cy, radius, maxRadius, speed, thickness, color, alpha = 0.88) {
+    oneMinShockwaves.push({
+      cx, cy, radius, maxRadius, speed, thickness, color, alpha,
+      damaging: true,
+      graceTimer: 0.12,
+      hitPlayer: false
+    });
+  }
+
+  function pushHazardLaser(x1, y1, x2, y2, width, color, warnTime, fireTime = 0.30) {
+    oneMinLasers.push({
+      x1, y1, x2, y2, width,
+      state: "warning",
+      warningTimer: warnTime,
+      fireTimer: fireTime,
+      color
+    });
+  }
+
   function spawnAlienStageAttack(stageIdx, beatStep, arenaW, arenaH, p) {
     const { cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy } = p;
     const bx = (oneMinAlienBoss) ? oneMinAlienBoss.x : cx;
@@ -66775,9 +66794,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           }
         }
+        if (beatStep === 16) {
+          pulseBoss();
+          pushHazardRing(bx, by, 14 * mapScale, Math.max(arenaW, arenaH) * 0.45, cfg.shockwaveSpd * 0.92 * mapScale, 5.5 * mapScale, "#22ffd0", 0.82);
+          [0.22, 0.78].forEach(yf => {
+            pushHazardLaser(0, arenaH * yf, arenaW, arenaH * yf, laserWidthBase * 0.85, "#22ffd0", cfg.laserWarnTime, 0.28);
+          });
+        }
         break;
       }
-      case 2: { // 391 BITS (13.4-20.1s): Crisp Falling Pixel Invaders & Blocks + Side Scanners
+      case 2: { // 391 BITS (13.4-20.1s): Crisp Falling Pixel Invaders & Blocks + Grid Scan Lasers
         const grooveStep = (beatStep >= 16) ? 4 : 6;
         if (beatStep % grooveStep === 0) {
           const baseLanes = (oneMinDifficulty === "insane") ? 11 : (oneMinDifficulty === "hard" ? 9 : (oneMinDifficulty === "easy" ? 5 : 7));
@@ -66804,6 +66830,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           }
         }
+        if (beatStep === 10) {
+          [0.24, 0.76].forEach(xf => {
+            pushHazardLaser(arenaW * xf, 0, arenaW * xf, arenaH, laserWidthBase * 0.88, "#00e5ff", cfg.laserWarnTime, 0.28);
+          });
+        } else if (beatStep === 22) {
+          pulseBoss();
+          pushHazardLaser(0, cy, arenaW, cy, laserWidthBase * 0.92, "#44ff88", cfg.laserWarnTime, 0.28);
+          pushHazardRing(cx, cy, 16 * mapScale, Math.max(arenaW, arenaH) * 0.50, cfg.shockwaveSpd * mapScale, 5.5 * mapScale, "#44ff88", 0.84);
+        }
         if (beatStep >= 16 && beatStep % 4 === 2) {
           const sideN = Math.max(2, Math.min(6, Math.round(3.2 * countMult * Math.pow(mapScale, 0.65))));
           const fromRight = (Math.floor(beatStep / 4) % 2 === 1);
@@ -66827,21 +66862,24 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 3: { // IT REPEATS (20.1-26.8s): 1.675s Radar Clock Lasers + 4-Edge Inward Chevrons & Nova4
+      case 3: { // IT REPEATS (20.1-26.8s): 1.675s Radar Clock Lasers + Damaging Beacon Rings + 4-Edge Chevrons
         if (beatStep % 8 === 0) {
           pulseBoss();
           const cycleIdx = Math.floor(beatStep / 8);
           const isHoriz = (cycleIdx % 2 === 0);
-          const bands = Math.max(1, Math.round((countMult >= 1.4 ? 2 : 1) * Math.pow(mapScale, 0.7)));
+          const bands = Math.max(2, Math.round((countMult >= 1.4 ? 3 : 2) * Math.pow(mapScale, 0.65)));
           for (let bIdx = 0; bIdx < bands; bIdx++) {
-            const frac = 0.24 + (bIdx / Math.max(1, bands)) * 0.52 + ((cycleIdx % 2 === 0) ? 0.06 : -0.06);
+            const frac = 0.20 + (bIdx / Math.max(1, bands - 1)) * 0.60 + ((cycleIdx % 2 === 0) ? 0.04 : -0.04);
             if (isHoriz) {
               const ly = arenaH * Math.max(0.14, Math.min(0.86, frac));
-              oneMinLasers.push({ x1: 0, y1: ly, x2: arenaW, y2: ly, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.28, color: "#00e5ff" });
+              pushHazardLaser(0, ly, arenaW, ly, laserWidthBase, "#00e5ff", cfg.laserWarnTime, 0.28);
             } else {
               const lx = arenaW * Math.max(0.14, Math.min(0.86, frac));
-              oneMinLasers.push({ x1: lx, y1: 0, x2: lx, y2: arenaH, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.28, color: "#00ffa3" });
+              pushHazardLaser(lx, 0, lx, arenaH, laserWidthBase, "#00ffa3", cfg.laserWarnTime, 0.28);
             }
+          }
+          if (cycleIdx % 2 === 1) {
+            pushHazardRing(bx, by, 14 * mapScale, Math.max(arenaW, arenaH) * 0.56, cfg.shockwaveSpd * mapScale, 5.5 * mapScale, "#00e5ff", 0.85);
           }
         } else if (beatStep % 4 === 2) {
           const perSide = Math.max(2, Math.min(6, Math.round(3.0 * countMult * Math.pow(mapScale, 0.55))));
@@ -66900,19 +66938,18 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               life: 5.5
             });
           }
-          oneMinShockwaves.push({
-            cx: bx, cy: by,
-            radius: 16 * mapScale,
-            maxRadius: Math.max(arenaW, arenaH) * 0.48,
-            speed: cfg.shockwaveSpd * 0.85 * mapScale,
-            thickness: 4.5 * mapScale,
-            color: "#00ffb3",
-            alpha: 0.68
-          });
+          pushHazardRing(bx, by, 16 * mapScale, Math.max(arenaW, arenaH) * 0.54, cfg.shockwaveSpd * 0.92 * mapScale, 5.5 * mapScale, "#00ffb3", 0.84);
+          if (chimeIdx === 2) {
+            pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.90, "#00ffb3", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.90, "#00ffb3", cfg.laserWarnTime, 0.28);
+          } else if (chimeIdx === 4) {
+            pushHazardLaser(0, by, arenaW, by, laserWidthBase * 0.92, "#44ff88", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(bx, 0, bx, arenaH, laserWidthBase * 0.92, "#44ff88", cfg.laserWarnTime, 0.28);
+          }
         }
         break;
       }
-      case 5: { // DOPPLER DROP (33.5-40.2s): Distributed Slanted Tridents/Chevrons + Clean Saws
+      case 5: { // DOPPLER DROP (33.5-40.2s): Distributed Slanted Tridents/Chevrons + Doppler V-Lasers + Saws
         const boostFactor = 1.0 + Math.min(0.45, (beatStep / 32) * 0.45);
         if (beatStep % 4 === 0) {
           const lanes = Math.max(3, Math.min(9, Math.round(5.2 * countMult * Math.pow(mapScale, 0.58))));
@@ -66936,6 +66973,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               life: 4.6
             });
           }
+        }
+        if (beatStep % 12 === 6) {
+          pulseBoss();
+          pushHazardRing(cx, cy, 18 * mapScale, Math.max(arenaW, arenaH) * 0.56, cfg.shockwaveSpd * mapScale, 5.5 * mapScale, "#38bdf8", 0.86);
+          pushHazardLaser(0, arenaH * 0.15, arenaW, arenaH * 0.85, laserWidthBase * 0.88, "#38bdf8", cfg.laserWarnTime, 0.28);
+          pushHazardLaser(arenaW, arenaH * 0.15, 0, arenaH * 0.85, laserWidthBase * 0.88, "#00e5ff", cfg.laserWarnTime, 0.28);
         }
         if (beatStep % 12 === 2) {
           pulseBoss();
@@ -66988,14 +67031,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               phase: Math.random() * Math.PI * 2
             });
           }
-          oneMinShockwaves.push({
-            cx: bx, cy: by,
-            radius: 16 * mapScale,
-            maxRadius: Math.max(arenaW, arenaH) * 0.55,
-            speed: cfg.shockwaveSpd * mapScale,
-            thickness: 5.5 * mapScale,
-            color: "#ffaa00",
-            alpha: 0.72
+          pushHazardRing(bx, by, 16 * mapScale, Math.max(arenaW, arenaH) * 0.58, cfg.shockwaveSpd * mapScale, 6.0 * mapScale, "#ffaa00", 0.86);
+        } else if (beatStep === 16) {
+          const brakeY = (oneMinDifficulty === "easy") ? [0.28, 0.72] : [0.22, 0.50, 0.78];
+          brakeY.forEach(yf => {
+            pushHazardLaser(0, arenaH * yf, arenaW, arenaH * yf, laserWidthBase * 0.90, "#ffaa00", cfg.laserWarnTime, 0.28);
           });
         } else if (beatStep % 8 === 4) {
           const arcN = Math.max(3, Math.min(9, Math.round(5.5 * countMult * Math.pow(mapScale, 0.65))));
@@ -67020,28 +67060,23 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 7: { // LOUDER (46.9-53.6s): 4-Wall Speaker Overdrive (Balanced across difficulties/maps)
+      case 7: { // LOUDER (46.9-53.6s): 4-Wall Speaker Overdrive + Intense Triple Laser Cycling + Damaging Shockwaves
         oneMinWallContractFrac = 0;
-        const laserFreq = (countMult >= 1.4) ? 8 : 12;
+        const laserFreq = (countMult >= 1.2) ? 6 : 8;
         if (beatStep % laserFreq === 0) {
           pulseBoss();
-          const diag = (Math.floor(beatStep / laserFreq) % 2 === 1);
-          if (diag) {
-            oneMinLasers.push({ x1: 0, y1: 0, x2: arenaW, y2: arenaH, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.26, color: "#ff6d00" });
-            oneMinLasers.push({ x1: arenaW, y1: 0, x2: 0, y2: arenaH, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.26, color: "#ff6d00" });
+          const pat = Math.floor(beatStep / laserFreq) % 3;
+          if (pat === 1) {
+            pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase, "#ff6d00", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase, "#ff6d00", cfg.laserWarnTime, 0.28);
+          } else if (pat === 2) {
+            pushHazardLaser(arenaW * 0.18, 0, arenaW * 0.18, arenaH, laserWidthBase * 0.92, "#ff1744", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(arenaW * 0.82, 0, arenaW * 0.82, arenaH, laserWidthBase * 0.92, "#ff1744", cfg.laserWarnTime, 0.28);
           } else {
-            oneMinLasers.push({ x1: 0, y1: by, x2: arenaW, y2: by, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.26, color: "#ffaa00" });
-            oneMinLasers.push({ x1: bx, y1: 0, x2: bx, y2: arenaH, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.26, color: "#ffaa00" });
+            pushHazardLaser(0, by, arenaW, by, laserWidthBase, "#ffaa00", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(bx, 0, bx, arenaH, laserWidthBase, "#ffaa00", cfg.laserWarnTime, 0.28);
           }
-          oneMinShockwaves.push({
-            cx: bx, cy: by,
-            radius: 14 * mapScale,
-            maxRadius: Math.max(arenaW, arenaH) * 0.65,
-            speed: cfg.shockwaveSpd * 1.25 * mapScale,
-            thickness: 6 * mapScale,
-            color: "#ff6d00",
-            alpha: 0.78
-          });
+          pushHazardRing(bx, by, 14 * mapScale, Math.max(arenaW, arenaH) * 0.68, cfg.shockwaveSpd * 1.25 * mapScale, 6.5 * mapScale, "#ff6d00", 0.88);
         } else if (beatStep % 4 === 2) {
           const wallId = Math.floor(beatStep / 4) % 4;
           const speakers = [
@@ -67080,11 +67115,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             speed: 145 * mapScale
           };
         }
-        // Khởi tạo tia laser xoay tròn liên tục từ Boss trong suốt Giai đoạn 9
+        // Khởi tạo tia laser xoay tròn liên tục từ Boss trong suốt Giai đoạn 9 + Tia viền đếm ngược
         if (beatStep < 26 && !oneMinLasers.some(l => l.isRotating)) {
           pulseBoss();
-          const armPairs = (countMult >= 1.4) ? 2 : 1; // Easy/Normal: 1 trục 2 tia xoay; Hard/Insane: 2 trục chữ thập 4 tia xoay
-          const rotSpd = (oneMinDifficulty === "easy") ? 0.68 : ((oneMinDifficulty === "normal") ? 0.88 : ((oneMinDifficulty === "hard") ? 1.02 : 1.18));
+          const armPairs = (oneMinDifficulty === "easy") ? 1 : 2; // Easy: 1 trục 2 tia xoay; Normal/Hard/Insane: 2 trục chữ thập 4 tia xoay
+          const rotSpd = (oneMinDifficulty === "easy") ? 0.68 : ((oneMinDifficulty === "normal") ? 0.85 : ((oneMinDifficulty === "hard") ? 1.00 : 1.15));
           const beamLen = Math.max(arenaW, arenaH) * 0.88;
           const warnT = Math.max(0.80, cfg.laserWarnTime * 1.15);
           for (let arm = 0; arm < armPairs; arm++) {
@@ -67135,6 +67170,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               rotSpeed: (i % 2 === 0) ? 7.5 : 0,
               life: 4.5
             });
+          }
+          if (pIdx % 2 === 0) {
+            pushHazardRing(bx, by, 16 * mapScale, Math.max(arenaW, arenaH) * 0.62, cfg.shockwaveSpd * 1.15 * mapScale, 6.0 * mapScale, "#ff1744", 0.86);
+          }
+          if (beatStep === 11) {
+            [0.14, 0.86].forEach(yf => pushHazardLaser(0, arenaH * yf, arenaW, arenaH * yf, laserWidthBase * 0.85, "#ff1744", cfg.laserWarnTime, 0.28));
+          } else if (beatStep === 21) {
+            [0.14, 0.86].forEach(xf => pushHazardLaser(arenaW * xf, 0, arenaW * xf, arenaH, laserWidthBase * 0.85, "#ff6d00", cfg.laserWarnTime, 0.28));
           }
         }
         break;
@@ -67189,15 +67232,17 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               spawnGrace: 0.16
             });
           }
-          oneMinShockwaves.push({
-            cx: bx, cy: by,
-            radius: 18 * mapScale,
-            maxRadius: Math.max(arenaW, arenaH) * 0.78,
-            speed: cfg.shockwaveSpd * 1.25 * mapScale,
-            thickness: 7.5 * mapScale,
-            color: (beatStep % 16 === 0) ? "#ffd600" : "#00ffa3",
-            alpha: 0.88
-          });
+          pushHazardRing(bx, by, 18 * mapScale, Math.max(arenaW, arenaH) * 0.78, cfg.shockwaveSpd * 1.25 * mapScale, 7.5 * mapScale, (beatStep % 16 === 0) ? "#ffd600" : "#00ffa3", 0.92);
+        }
+        // Tia Laser Hộ Vệ & Chữ Thập Hoàng Kim cực hoành tráng trong Giai đoạn 10
+        if (beatStep === 6) {
+          [0.16, 0.84].forEach(xf => pushHazardLaser(arenaW * xf, 0, arenaW * xf, arenaH, laserWidthBase * 0.92, "#00ffa3", cfg.laserWarnTime, 0.30));
+        } else if (beatStep === 18) {
+          pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.96, "#ffd600", cfg.laserWarnTime, 0.30);
+          pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.96, "#ffd600", cfg.laserWarnTime, 0.30);
+        } else if (beatStep === 26) {
+          pushHazardLaser(0, cy, arenaW, cy, laserWidthBase * 0.96, "#ffffff", cfg.laserWarnTime, 0.30);
+          pushHazardLaser(cx, 0, cx, arenaH, laserWidthBase * 0.96, "#ffd600", cfg.laserWarnTime, 0.30);
         }
         // Nhịp đối (beat 4, 12, 20, 28): Hành lang mưa Pixel có cảnh báo quỹ đạo & khe an toàn 3 làn cực thoáng
         if (beatStep % 8 === 4) {
@@ -67561,6 +67606,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
         }
+        if (beatStep === 18) {
+          pushHazardLaser(0, cy, arenaW, cy, laserWidthBase * 0.85, "#ffaa33", cfg.laserWarnTime, 0.28);
+        }
         break;
       }
       case 2: { // CARBON: Exponential Spirals (2 -> 4 -> 6 Cánh xoắn kim cương) + Tia Laser
@@ -67809,6 +67857,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           });
         }
+        if (beatStep % 12 === 4) {
+          const isHorizOxy = ((beatStep / 12) % 2 < 1);
+          if (isHorizOxy) {
+            pushHazardLaser(0, arenaH * 0.30, arenaW, arenaH * 0.30, laserWidthBase * 0.88, "#00e5ff", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(0, arenaH * 0.70, arenaW, arenaH * 0.70, laserWidthBase * 0.88, "#00e5ff", cfg.laserWarnTime, 0.28);
+          } else {
+            pushHazardLaser(arenaW * 0.30, 0, arenaW * 0.30, arenaH, laserWidthBase * 0.88, "#38bdf8", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(arenaW * 0.70, 0, arenaW * 0.70, arenaH, laserWidthBase * 0.88, "#38bdf8", cfg.laserWarnTime, 0.28);
+          }
+        }
         break;
       }
       case 5: { // MÀN 6 (MÀU TÍM - SILICON): ĐIỀU CHỈNH GIẢM ĐẠN VỪA PHẢI, THOÁNG ĐÃNG ĐỂ NGƯỜI CHƠI VƯỢT QUA
@@ -67895,6 +67953,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           }
         }
+        if (beatStep === 16) {
+          pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.90, "#b388ff", cfg.laserWarnTime, 0.28);
+          if (countMult >= 1.4) {
+            pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.90, "#e040fb", cfg.laserWarnTime, 0.28);
+          }
+        }
         break;
       }
       case 6: { // IRON: LƯỠI CƯA RƠI XUỐNG SẬP ĐÁY TẠO SÓNG NƯỚC ĐẠN BẮN LÊN TRÊN + ĐẠN LI TI
@@ -67921,10 +67985,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           }
           screenShake = 16;
         }
+        if (beatStep === 14) {
+          pushHazardLaser(0, arenaH * 0.34, arenaW, arenaH * 0.34, laserWidthBase * 0.88, "#00e5ff", cfg.laserWarnTime, 0.28);
+          pushHazardLaser(0, arenaH * 0.66, arenaW, arenaH * 0.66, laserWidthBase * 0.88, "#80d8ff", cfg.laserWarnTime, 0.28);
+        }
         break;
       }
-      case 7: { // CHANDRASEKHAR: Border Compression & Inward Spikes (1 -> 2 -> 3 Chông biên đồng thời)
+      case 7: { // CHANDRASEKHAR: Border Compression & Inward Spikes (1 -> 2 -> 3 Chông biên đồng thời) + Tia Khóa Biên
         oneMinWallContractFrac = cfg.wallContract;
+        if (beatStep % 10 === 5) {
+          const leftBound = arenaW * oneMinWallContractFrac + 22 * mapScale;
+          const rightBound = arenaW * (1 - oneMinWallContractFrac) - 22 * mapScale;
+          pushHazardLaser(leftBound, 0, leftBound, arenaH, laserWidthBase * 0.86, "#ff1744", cfg.laserWarnTime, 0.28);
+          pushHazardLaser(rightBound, 0, rightBound, arenaH, laserWidthBase * 0.86, "#ff1744", cfg.laserWarnTime, 0.28);
+        }
         if (beatStep % 3 === 0) {
           const spikeCount = Math.round(countMult * countScale);
           for (let sc = 0; sc < spikeCount; sc++) {
@@ -68015,6 +68089,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           }
         }
+        if (beatStep % 12 === 4) {
+          pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.90, "#e040fb", cfg.laserWarnTime, 0.28);
+          pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.90, "#00e5ff", cfg.laserWarnTime, 0.28);
+          pushHazardRing(cx, cy, 14 * mapScale, Math.max(arenaW, arenaH) * 0.54, cfg.shockwaveSpd * mapScale, 5.5 * mapScale, "#e040fb", 0.85);
+        }
         break;
       }
       case 9: { // SUPERNOVA: CLIMAX ĐẠI BÙNG NỔ - TỔNG HỢP TOÀN BỘ CÁC LOẠI ĐẠN TRONG LEVEL TẤN CÔNG TỪ MỌI PHÍA!
@@ -68044,16 +68123,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               spawnGrace: 0.25
             });
           }
-          oneMinShockwaves.push({
-            cx: cx,
-            cy: cy,
-            radius: 14 * mapScale,
-            maxRadius: Math.max(arenaW, arenaH) * 0.72,
-            speed: cfg.shockwaveSpd * 1.3 * mapScale,
-            thickness: 8 * mapScale,
-            color: "#ff3366",
-            alpha: 0.90
-          });
+          pushHazardRing(cx, cy, 14 * mapScale, Math.max(arenaW, arenaH) * 0.72, cfg.shockwaveSpd * 1.3 * mapScale, 7.5 * mapScale, "#ff3366", 0.90);
         }
 
         // 2. HAI BIÊN TRÁI/PHẢI: Lưỡi cưa xoay quét ngang (Màn 1 & Màn 6)
@@ -68158,20 +68228,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           }
 
-          if (countMult >= 1.7) {
-            const laserLanes = Math.max(1, Math.round(Math.pow(mapScale, 0.65)));
-            for (let ll = 0; ll < laserLanes; ll++) {
-              const sweepY = arenaH * ((ll + 0.5) / laserLanes + (Math.sin(beatStep + ll) * 0.06));
-              oneMinLasers.push({
-                x1: 0, y1: sweepY,
-                x2: arenaW, y2: sweepY,
-                width: laserWidthBase * 0.90,
-                state: "warning",
-                warningTimer: cfg.laserWarnTime * 0.9,
-                fireTimer: 0.28,
-                color: "#ff3366"
-              });
-            }
+          const laserLanes = Math.max(1, Math.round(Math.pow(mapScale, 0.65)));
+          for (let ll = 0; ll < laserLanes; ll++) {
+            const sweepY = arenaH * ((ll + 0.5) / laserLanes + (Math.sin(beatStep + ll) * 0.06));
+            pushHazardLaser(0, sweepY, arenaW, sweepY, laserWidthBase * 0.90, "#ff3366", cfg.laserWarnTime * 0.9, 0.28);
+          }
+          if (countMult >= 1.4 || beatStep % 16 === 8) {
+            pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.88, "#00e5ff", cfg.laserWarnTime * 0.95, 0.28);
+            pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.88, "#00e5ff", cfg.laserWarnTime * 0.95, 0.28);
           }
         }
         break;
@@ -68662,11 +68726,27 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       }
     }
 
-    // Update Shockwaves
+    // Update Shockwaves (damaging attack rings hurt on perimeter contact unless dashing/invincible!)
     for (let i = oneMinShockwaves.length - 1; i >= 0; i--) {
       const s = oneMinShockwaves[i];
       s.radius += s.speed * dt;
       s.alpha = Math.max(0, 1 - (s.radius / s.maxRadius));
+      if (s.graceTimer && s.graceTimer > 0) s.graceTimer -= dt;
+      if (s.damaging && !s.hitPlayer && (!s.graceTimer || s.graceTimer <= 0) && s.alpha > 0.22 && worm.body && worm.body[0]) {
+        const hx = (worm.body[0].x + 0.5) * gridSize;
+        const hy = (worm.body[0].y + 0.5) * gridSize;
+        const dist = Math.hypot(hx - s.cx, hy - s.cy);
+        const bandHalf = Math.max(4.5 * mapScale, (s.thickness || 6 * mapScale) * 0.65) + (3.5 * mapScale);
+        if (Math.abs(dist - s.radius) <= bandHalf) {
+          if (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0) {
+            s.hitPlayer = true;
+            spawnOneMinGrazeSpark(hx, hy, s.color || "#00ffa3", 6);
+          } else {
+            s.hitPlayer = true;
+            oneMinTakeDamage();
+          }
+        }
+      }
       if (s.radius >= s.maxRadius) {
         oneMinShockwaves.splice(i, 1);
       }
@@ -68760,16 +68840,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           });
         }
 
-        oneMinShockwaves.push({
-          cx: impactX,
-          cy: impactY,
-          radius: 8 * mapScale,
-          maxRadius: 175 * mapScale,
-          speed: 155 * cfgSpd * mapScale,
-          thickness: 8 * mapScale,
-          color: "#80d8ff",
-          alpha: 0.95
-        });
+        pushHazardRing(impactX, impactY, 8 * mapScale, 175 * mapScale, 155 * cfgSpd * mapScale, 8 * mapScale, "#80d8ff", 0.95);
         screenShake = Math.max(screenShake, 20);
         playSound("explode");
 
@@ -68804,16 +68875,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               spawnGrace: 0.08
             });
           }
-          oneMinShockwaves.push({
-            cx: b.x,
-            cy: b.y,
-            radius: Math.max(8, b.radius * 0.7),
-            maxRadius: 150 * mapScale,
-            speed: 195 * mapScale,
-            thickness: 6.5 * mapScale,
-            color: b.color || "#00ffa3",
-            alpha: 0.92
-          });
+          pushHazardRing(b.x, b.y, Math.max(8, b.radius * 0.7), 135 * mapScale, 165 * mapScale, 6.2 * mapScale, b.color || "#00ffa3", 0.90);
           spawnOneMinGrazeSpark(b.x, b.y, b.color || "#00ffa3", 12);
           screenShake = Math.max(screenShake, 8);
           playSound("explode");
@@ -69951,31 +70013,66 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     });
 
-    // 7. Flashy Dual-Crest Shockwaves
+    // 7. Flashy Dual-Crest Shockwaves (Damaging hazard rings get sharp danger outline + inner pulse ticks)
     oneMinShockwaves.forEach(sw => {
       const sx = (sw.cx !== undefined) ? sw.cx : sw.x;
       const sy = (sw.cy !== undefined) ? sw.cy : sw.y;
       if (sx === undefined || sy === undefined || sw.radius <= 0) return;
       targetCtx.save();
       const baseAlpha = (sw.alpha !== undefined) ? Math.max(0, Math.min(1, sw.alpha)) : 1.0;
-      targetCtx.globalAlpha = baseAlpha * 0.55;
-      targetCtx.strokeStyle = sw.color;
-      targetCtx.lineWidth = (sw.thickness || (3.2 * uiScale)) * 1.65;
-      if (isGfxHigh) {
-        targetCtx.shadowColor = sw.color;
-        targetCtx.shadowBlur = 14;
-      }
-      targetCtx.beginPath();
-      targetCtx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
-      targetCtx.stroke();
+      const thick = sw.thickness || (3.2 * uiScale);
+      if (sw.damaging) {
+        // High-contrast dark halo backing so hazardous shockwaves stand out sharply
+        targetCtx.globalAlpha = baseAlpha * 0.50;
+        targetCtx.strokeStyle = "#04060d";
+        targetCtx.lineWidth = thick * 2.1;
+        targetCtx.beginPath();
+        targetCtx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
+        targetCtx.stroke();
 
-      targetCtx.globalAlpha = baseAlpha * 0.92;
-      targetCtx.shadowBlur = 0;
-      targetCtx.strokeStyle = "#ffffff";
-      targetCtx.lineWidth = Math.max(1.2, (sw.thickness || (3.2 * uiScale)) * 0.35);
-      targetCtx.beginPath();
-      targetCtx.arc(sx, sy, Math.max(1, sw.radius - 1.5), 0, Math.PI * 2);
-      targetCtx.stroke();
+        // Neon hazard ring body
+        targetCtx.globalAlpha = baseAlpha * 0.88;
+        targetCtx.strokeStyle = sw.color;
+        targetCtx.lineWidth = thick * 1.45;
+        if (isGfxHigh) {
+          targetCtx.shadowColor = sw.color;
+          targetCtx.shadowBlur = 16;
+        }
+        targetCtx.beginPath();
+        targetCtx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        // Rotating hazard dash accent so player immediately reads ring danger
+        targetCtx.shadowBlur = 0;
+        targetCtx.globalAlpha = baseAlpha * 0.95;
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.lineWidth = Math.max(1.5, thick * 0.42);
+        targetCtx.setLineDash([12 * uiScale, 8 * uiScale]);
+        targetCtx.lineDashOffset = -oneMinIdlePhase * 22;
+        targetCtx.beginPath();
+        targetCtx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+      } else {
+        targetCtx.globalAlpha = baseAlpha * 0.50;
+        targetCtx.strokeStyle = sw.color;
+        targetCtx.lineWidth = thick * 1.5;
+        if (isGfxHigh) {
+          targetCtx.shadowColor = sw.color;
+          targetCtx.shadowBlur = 12;
+        }
+        targetCtx.beginPath();
+        targetCtx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.globalAlpha = baseAlpha * 0.85;
+        targetCtx.shadowBlur = 0;
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.lineWidth = Math.max(1.2, thick * 0.35);
+        targetCtx.beginPath();
+        targetCtx.arc(sx, sy, Math.max(1, sw.radius - 1.5), 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
       targetCtx.restore();
     });
 
