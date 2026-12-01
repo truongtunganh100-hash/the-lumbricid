@@ -1263,8 +1263,48 @@
         box-shadow: 0 0 35px rgba(255, 51, 102, 0.45), inset 0 0 20px rgba(0, 0, 0, 0.85) !important;
       }
 
+      #panel-onemin .onemin-modal-card.level-alien {
+        border-color: #00ffa3 !important;
+        box-shadow: 0 0 35px rgba(0, 255, 163, 0.42), inset 0 0 20px rgba(0, 0, 0, 0.85) !important;
+      }
+
       #panel-onemin .onemin-title {
         font-size: 13.5px !important;
+      }
+
+      #panel-onemin .onemin-level-section {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+      }
+
+      #panel-onemin .onemin-level-section .menu-section-label {
+        font-size: 10px !important;
+        margin: 0 !important;
+        text-align: center !important;
+      }
+
+      #panel-onemin .onemin-level-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+
+      #panel-onemin .onemin-level-btn {
+        width: 100% !important;
+        min-height: 46px !important;
+        padding: 6px 5px !important;
+        border-radius: 9px !important;
+      }
+
+      #panel-onemin .onemin-level-name {
+        font-size: 9.5px !important;
+      }
+
+      #panel-onemin .onemin-level-sub {
+        font-size: 8px !important;
       }
 
       #panel-onemin .onemin-desc {
@@ -2574,6 +2614,71 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    #panel-onemin .onemin-modal-card.level-alien {
+      border-color: #00ffa3 !important;
+      box-shadow: 0 0 45px rgba(0, 255, 163, 0.42), inset 0 0 25px rgba(0, 0, 0, 0.85) !important;
+    }
+    #panel-onemin .onemin-level-section {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: stretch;
+    }
+    #panel-onemin .onemin-level-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    #panel-onemin .onemin-level-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    #panel-onemin .onemin-level-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+    #panel-onemin #btn-onemin-level-star.active-setting {
+      outline: 2px solid #ffffff !important;
+      border-color: #ff5522 !important;
+      background: linear-gradient(135deg, rgba(255, 51, 102, 0.92) 0%, rgba(255, 119, 0, 0.88) 100%) !important;
+      box-shadow: 0 0 18px rgba(255, 51, 102, 0.85) !important;
+      color: #ffffff !important;
+    }
+    #panel-onemin #btn-onemin-level-alien.active-setting {
+      outline: 2px solid #ffffff !important;
+      border-color: #00ffa3 !important;
+      background: linear-gradient(135deg, rgba(0, 180, 120, 0.94) 0%, rgba(0, 176, 255, 0.90) 100%) !important;
+      box-shadow: 0 0 18px rgba(0, 255, 163, 0.85) !important;
+      color: #ffffff !important;
+    }
+    #panel-onemin .onemin-level-name {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+    }
+    #panel-onemin .onemin-level-sub {
+      font-size: 8.5px;
+      opacity: 0.88;
+      line-height: 1.15;
+      font-weight: 700;
     }
     #panel-onemin #btn-start-onemin {
       background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%) !important;
@@ -2582,6 +2687,10 @@
       box-shadow: 0 0 20px rgba(255, 0, 85, 0.65) !important;
       margin-top: 6px !important;
       letter-spacing: 1px !important;
+    }
+    #panel-onemin .onemin-modal-card.level-alien #btn-start-onemin {
+      background: linear-gradient(135deg, #00c853 0%, #00b0ff 100%) !important;
+      box-shadow: 0 0 20px rgba(0, 255, 163, 0.65) !important;
     }
     #panel-onemin #btn-start-onemin:hover {
       box-shadow: 0 0 32px rgba(255, 0, 85, 0.95) !important;
@@ -2643,6 +2752,29 @@
       #panel-onemin .onemin-title {
         font-size: 13px !important;
         margin: 0 0 2px !important;
+      }
+
+      #panel-onemin .onemin-level-section {
+        max-width: 540px !important;
+        gap: 3px !important;
+      }
+
+      #panel-onemin .onemin-level-section .menu-section-label {
+        font-size: 9.5px !important;
+        margin: 0 !important;
+      }
+
+      #panel-onemin .onemin-level-btn {
+        min-height: 40px !important;
+        padding: 5px 6px !important;
+      }
+
+      #panel-onemin .onemin-level-name {
+        font-size: 9.5px !important;
+      }
+
+      #panel-onemin .onemin-level-sub {
+        font-size: 8px !important;
       }
 
       #panel-onemin .onemin-desc,
@@ -17651,12 +17783,12 @@
           <div class="mode-lock-text" id="mode-lock-text-darknight"></div>
         </div>
         
-        <button id="nav-onemin" class="menu-btn hot-mode-btn slide-up-item" aria-label="1 Mins Beat Dash">
-          <span class="hot-badge-beat">🎵 1 MINS</span>
+        <button id="nav-onemin" class="menu-btn hot-mode-btn slide-up-item" aria-label="Fast Beat">
+          <span class="hot-badge-beat">🎵 2 LEVELS</span>
           <span class="onemin-btn-icon">⚡</span>
           <div class="boss-text-group">
-            <span class="boss-btn-text">1 MINS · BEAT DASH</span>
-            <span class="boss-btn-sub">💥 HOW A STAR EXPLODES · BEAT DASH 💥</span>
+            <span class="boss-btn-text">FAST BEAT</span>
+            <span class="boss-btn-sub">🌟 STAR EXPLODES · 👽 ALIEN INVASION</span>
           </div>
         </button>
 <div class="skin-coming-soon zoom-rotate-item">
@@ -17860,9 +17992,22 @@
       </div>
       
       <div id="panel-onemin" class="menu-panel" style="display: none;">
-        <div class="onemin-modal-card">
-          <div class="menu-section-label slide-up-item onemin-title" style="color: #ff3366; font-weight: 900; font-size: 14px; letter-spacing: 2px; text-shadow: 0 0 14px #ff3366;">⚡ CHẾ ĐỘ 1 MINS · HOW A STAR EXPLODES ⚡</div>
-          <div class="endless-desc slide-up-item onemin-desc" style="font-size: 10px; max-width: 520px; line-height: 1.4; margin: 0 0 4px; text-align: center; color: #fce4ec;">
+        <div id="onemin-modal-card" class="onemin-modal-card">
+          <div id="onemin-panel-title" class="menu-section-label slide-up-item onemin-title" style="color: #ff3366; font-weight: 900; font-size: 14px; letter-spacing: 2px; text-shadow: 0 0 14px #ff3366;">⚡ CHẾ ĐỘ FAST BEAT · 67S RHYTHM ⚡</div>
+          <div class="onemin-level-section slide-up-item">
+            <div class="menu-section-label">CHỌN MÀN CHƠI FAST BEAT (2 LEVELS)</div>
+            <div class="onemin-level-grid">
+              <button id="btn-onemin-level-star" class="menu-btn onemin-level-btn active-setting" type="button">
+                <span class="onemin-level-name">🌟 HOW A STAR EXPLODES</span>
+                <span class="onemin-level-sub">67s · 10 Giai Đoạn Supernova</span>
+              </button>
+              <button id="btn-onemin-level-alien" class="menu-btn onemin-level-btn" type="button">
+                <span class="onemin-level-name">👽 HOW AN ALIEN INVASION STARTS</span>
+                <span class="onemin-level-sub">67s · Tín Hiệu 1420 MHz &amp; Đĩa Bay</span>
+              </button>
+            </div>
+          </div>
+          <div id="onemin-panel-desc" class="endless-desc slide-up-item onemin-desc" style="font-size: 10px; max-width: 520px; line-height: 1.4; margin: 0 0 4px; text-align: center; color: #fce4ec;">
             Sống sót qua 10 giai đoạn phát nổ của ngôi sao (67 giây)! Điều khiển mượt mà bằng cần gạt ảo hoặc WASD, nhấn Nút Lướt (Space) để bất tử né đạn và nhặt Lõi Chiến Thắng ở giây cuối!
           </div>
           <div class="diff-map-columns">
@@ -47018,9 +47163,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       document.getElementById("win-score-val").textContent = score;
       document.getElementById("win-steps-val").textContent = `${totalStepsWalked} ô`;
       document.getElementById("win-rocks-val").textContent = totalRocksDestroyed;
+      const activeFastBeatCfg = (typeof getActiveOneMinLevelConfig === "function")
+        ? getActiveOneMinLevelConfig()
+        : { shortName: "HOW A STAR EXPLODES", winSubtitle: "🌟 CHINH PHỤC THÀNH CÔNG 67.0S - VŨ TRỤ HOÀN TẤT SUPERNOVA! 🌟" };
       let diffLabel = "TRUNG BÌNH";
       if (typeof wasOneMinMode !== "undefined" && wasOneMinMode || (typeof isOneMinMode !== "undefined" && isOneMinMode)) {
-        diffLabel = "1 MINS · BEAT DASH (" + (typeof oneMinDifficulty !== "undefined" ? oneMinDifficulty : "normal").toUpperCase() + ")";
+        diffLabel = "FAST BEAT · " + activeFastBeatCfg.shortName + " (" + (typeof oneMinDifficulty !== "undefined" ? oneMinDifficulty : "normal").toUpperCase() + ")";
       } else if (isDarkNightMode) diffLabel = "MÀN ĐÊM TỐI (" + darkNightDifficulty.toUpperCase() + ")";
       else if (isRaceMode) diffLabel = "BOSS RUSH (" + raceDifficulty.toUpperCase() + ")";
       else if (currentDifficulty === "easy") diffLabel = "DỄ"; else if (currentDifficulty === "hard") diffLabel = "KHÓ"; else if (currentDifficulty === "insane") diffLabel = "INSANE"; else if (currentDifficulty === "endless") diffLabel = "TĂNG TỐC VÔ TẬN";
@@ -47028,7 +47176,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const winSubTitleEl = document.getElementById("win-sub-title");
       if (winSubTitleEl) {
         if (typeof wasOneMinMode !== "undefined" && wasOneMinMode || (typeof isOneMinMode !== "undefined" && isOneMinMode)) {
-          winSubTitleEl.textContent = "🌟 CHINH PHỤC THÀNH CÔNG 67.0S - VŨ TRỤ HOÀN TẤT SUPERNOVA! 🌟";
+          winSubTitleEl.textContent = activeFastBeatCfg.winSubtitle;
           const winScoreVal = document.getElementById("win-score-val");
           if (winScoreVal) winScoreVal.textContent = "67.0s / 67.0s (10/10 Màn)";
           const winStepsVal = document.getElementById("win-steps-val");
@@ -47036,9 +47184,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const winRocksVal = document.getElementById("win-rocks-val");
           if (winRocksVal) winRocksVal.textContent = "100% Hoàn Thành";
           const winReplayBtn = document.getElementById("btn-win-replay");
-          if (winReplayBtn) winReplayBtn.textContent = "⚡ CHƠI LẠI (1 MINS) ⚡";
+          if (winReplayBtn) winReplayBtn.textContent = "⚡ CHƠI LẠI (FAST BEAT) ⚡";
 
-          // Thưởng điểm và mở khóa Skin khi thắng chế độ 1 Mins:
+          // Thưởng điểm và mở khóa Skin khi thắng chế độ Fast Beat:
           addLifetimeScore(5000);
           checkScoreSkinUnlock();
           unlockSkin("cosmicVoid");
@@ -64873,6 +65021,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
    * CHẾ ĐỘ 1 MINS: HOW A STAR EXPLODES (DELUXE EDITION)
    * ========================================================================= */
   isOneMinMode = false;
+  let oneMinLevel = "star"; // "star" | "alien"
   let oneMinDifficulty = "normal"; // easy, normal, hard, insane
   let oneMinState = "idle"; // "countdown", "playing", "core_spawned", "victory"
   let oneMinCountdownTimer = 3.0;
@@ -65122,6 +65271,205 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     return 440 * Math.pow(2, (m - 69) / 12);
   }
 
+  // 10-Stage Specifications matching "HOW AN ALIEN INVASION STARTS" (67s)
+  const ALIEN_INVASION_STAGES = [
+    {
+      id: "THE PULSE",
+      color: "#00ffa3",
+      status: "THE PULSE · Δt = 4.15 ms·DM/f²",
+      subtitle: "its first 67 seconds, as math",
+      formula: "Δt = 4.15 ms · DM / f²",
+      caption: "the low notes arrive late: it crossed deep space · IT'S NOT A STAR",
+      midiRoot: 50,
+      chordOffsets: [0, 7, 12, 15]
+    },
+    {
+      id: "1420 MHz",
+      color: "#22ffd0",
+      status: "HYDROGEN LINE · f = 1420.405 MHz",
+      subtitle: "its first 67 seconds, as math",
+      formula: "f = 1420.405 MHz",
+      caption: "1959: we guessed aliens would call on this one · IT'S CALLING",
+      midiRoot: 52,
+      chordOffsets: [0, 4, 7, 12]
+    },
+    {
+      id: "391 BITS",
+      color: "#44ff88",
+      status: "A PICTURE · 391 = 17 × 23",
+      subtitle: "two primes fold only one way",
+      formula: "391 = 17 × 23",
+      caption: "two primes: 391 bits fold only one way · IT'S US",
+      midiRoot: 55,
+      chordOffsets: [0, 3, 7, 10, 12]
+    },
+    {
+      id: "IT REPEATS",
+      color: "#00e5ff",
+      status: "IT REPEATS · x(t + T) = x(t)",
+      subtitle: "a beacon every 1.675 seconds",
+      formula: "x(t + T) = x(t)",
+      caption: "the same 1.675 s, again and again: a clock · IT'S A CLOCK",
+      midiRoot: 57,
+      chordOffsets: [0, 5, 7, 12]
+    },
+    {
+      id: "PRIMES",
+      color: "#00ffb3",
+      status: "PRIMES · 2, 3, 5, 7, 11",
+      subtitle: "only a mind counts like this",
+      formula: "2, 3, 5, 7, 11",
+      caption: "primes: only a mind counts like this · IT'S COUNTING",
+      midiRoot: 59,
+      chordOffsets: [0, 2, 3, 5, 7, 11]
+    },
+    {
+      id: "DOPPLER",
+      color: "#38bdf8",
+      status: "DOPPLER · v = c · Δf / f",
+      subtitle: "flying at us, faster and faster",
+      formula: "v = c · Δf / f",
+      caption: "the pitch climbs = it is flying at us, faster and faster · IT'S COMING",
+      midiRoot: 60,
+      chordOffsets: [0, 3, 7, 10, 14]
+    },
+    {
+      id: "BRAKING",
+      color: "#ffaa00",
+      status: "IT'S BRAKING · f' = f · (1 + v/c)",
+      subtitle: "stars don't brake",
+      formula: "f' = f · (1 + v / c)",
+      caption: "pitch falling = it's braking. stars don't brake · IT'S A SHIP",
+      midiRoot: 62,
+      chordOffsets: [0, 4, 7, 11, 14]
+    },
+    {
+      id: "LOUDER",
+      color: "#ff6d00",
+      status: "LOUDER · S = P / 4πr²",
+      subtitle: "half the distance = 4× louder",
+      formula: "S = P / 4πr²",
+      caption: "half the distance = 4× louder: it's right above us · TOO CLOSE",
+      midiRoot: 64,
+      chordOffsets: [0, 1, 6, 12]
+    },
+    {
+      id: "COUNTDOWN",
+      color: "#ff1744",
+      status: "COUNTDOWN · 11, 7, 5, 3, 2, 1",
+      subtitle: "its own primes, backwards",
+      formula: "11, 7, 5, 3, 2, 1",
+      caption: "its own primes, backwards: a countdown",
+      midiRoot: 67,
+      chordOffsets: [0, 3, 6, 10, 12]
+    },
+    {
+      id: "ARRIVAL",
+      color: "#ffffff",
+      status: "ARRIVAL · THEY'RE HERE",
+      subtitle: "THE INVASION HAS BEGUN",
+      formula: "S = P / 4πr², r → 0",
+      caption: "THEY'RE HERE",
+      midiRoot: 50,
+      chordOffsets: [0, 3, 7, 10, 12, 15, 19]
+    }
+  ];
+
+  function evalAlienStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const p = u / 4;
+    switch (stageIdx) {
+      case 0: { // Frequency-chirp dispersion sweep
+        const env = Math.exp(-u * 0.55);
+        return 0.5 + 0.38 * env * Math.sin(u * u * 3.8);
+      }
+      case 1: { // 1420.405 MHz carrier oscillation
+        return 0.5 + 0.36 * Math.sin(u * 12.5) * (0.65 + 0.35 * Math.cos(u * 2.2));
+      }
+      case 2: { // 17x23 quantized binary pixel staircase
+        const bit = Math.floor(u * 6);
+        const pattern = [0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1];
+        return 0.22 + (pattern[bit % pattern.length] ? 0.56 : 0.08);
+      }
+      case 3: { // Periodic 1.675s radar clock pulse
+        const cyc = u % 1;
+        return cyc < 0.22 ? 0.88 : 0.22;
+      }
+      case 4: { // Primes pulse groups (2, 3, 5, 7, 11)
+        const group = Math.min(3, Math.floor(u));
+        const pulses = [2, 3, 5, 7][group];
+        const frac = u - group;
+        const spike = Math.sin(frac * pulses * Math.PI * 2);
+        return 0.24 + Math.max(0, spike) * 0.64;
+      }
+      case 5: { // Climbing Doppler frequency ramp
+        const freq = 3.0 + u * 3.8;
+        return 0.45 + 0.42 * Math.sin(u * freq);
+      }
+      case 6: { // Falling retro-braking Doppler pitch
+        const freq = 14.0 - u * 2.8;
+        return 0.5 + (0.38 * (1 - p * 0.45)) * Math.sin(u * Math.max(2.5, freq));
+      }
+      case 7: { // Inverse-square saturation clipping wave (4x -> 64x)
+        const amp = Math.min(1.0, 0.22 * Math.exp(p * 1.9));
+        return Math.max(0.06, Math.min(0.94, 0.5 + amp * Math.sin(u * 10.5)));
+      }
+      case 8: { // Countdown prime spikes (11..1)
+        const tick = 1.0 - p * 0.65;
+        return 0.18 + Math.abs(Math.sin(u * 9.0)) * (0.35 + 0.45 * tick);
+      }
+      case 9: { // Mothership arrival seismic overload
+        return 0.5 + 0.45 * Math.sin(u * 16.0) * Math.cos(u * 4.5);
+      }
+      default:
+        return 0.5;
+    }
+  }
+
+  // Fast Beat Level Registry (Star Explodes & Alien Invasion)
+  const ONE_MIN_LEVEL_CONFIGS = {
+    star: {
+      id: "star",
+      shortName: "HOW A STAR EXPLODES",
+      title: "⚡ CHẾ ĐỘ FAST BEAT · HOW A STAR EXPLODES ⚡",
+      desc: "Sống sót qua 10 giai đoạn phát nổ của ngôi sao (67 giây)! Điều khiển mượt mà bằng cần gạt ảo hoặc WASD, nhấn Nút Lướt (Space) để bất tử né đạn và nhặt Lõi Chiến Thắng ở giây cuối!",
+      audioSrc: "audio/how_a_star_explodes.mp3",
+      accentColor: "#ff3366",
+      stages: ONE_MIN_STAGES,
+      stageTags: ["H", "He", "C", "Ne", "O", "Si", "Fe", "1.44M☉", "COLLAPSE", "SUPERNOVA"],
+      pullText: "🌀 HỐ TRẮNG ĐANG HÚT VÀO TÂM!",
+      winBanner: "🏆 CHIẾN THẮNG · SUPERNOVA! 🏆",
+      winSubtitle: "🌟 CHINH PHỤC THÀNH CÔNG 67.0S - VŨ TRỤ HOÀN TẤT SUPERNOVA! 🌟"
+    },
+    alien: {
+      id: "alien",
+      shortName: "HOW AN ALIEN INVASION STARTS",
+      title: "👽 CHẾ ĐỘ FAST BEAT · ALIEN INVASION 👽",
+      desc: "Giải mã tín hiệu vũ trụ 1420 MHz & sống sót 67 giây đầu tiên của cuộc xâm lăng UFO! Né xung Doppler, cưa phanh đĩa bay, tia tìm kiếm và tia kéo trọng lực ở hồi kết!",
+      audioSrc: "audio/how_an_alien_invasion_starts.m4a",
+      accentColor: "#00ffa3",
+      stages: ALIEN_INVASION_STAGES,
+      stageTags: ["PULSE", "1420MHz", "17×23", "1.675s", "PRIMES", "DOPPLER", "BRAKE", "LOUDER", "COUNT", "ARRIVAL"],
+      pullText: "🛸 TIA KÉO UFO ĐANG HÚT VÀO TÂM!",
+      winBanner: "👽 SỐNG SÓT CUỘC XÂM LĂNG! 🛸",
+      winSubtitle: "🛸 CHINH PHỤC 67.0S - GIẢI MÃ TÍN HIỆU 1420 MHZ & VƯỢT QUA ĐĨA BAY MẸ! 👽"
+    }
+  };
+
+  function getActiveOneMinLevelConfig() {
+    return ONE_MIN_LEVEL_CONFIGS[oneMinLevel] || ONE_MIN_LEVEL_CONFIGS.star;
+  }
+
+  function getActiveOneMinStages() {
+    return getActiveOneMinLevelConfig().stages;
+  }
+
+  function evalActiveOneMinWave(stageIdx, x) {
+    return (oneMinLevel === "alien")
+      ? evalAlienStageWave(stageIdx, x)
+      : evalOneMinStageWave(stageIdx, x);
+  }
+
   // =========================================================================
   // ENRICHED PROCEDURAL CHIPTUNE / EDM SYNTHESIZER
   // Polyphonic lead, Arpeggiator, Pumping Sub-bass, Kick, Snare, Hi-hat, Risers
@@ -65231,10 +65579,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       if (!this.isActive || !this.audioCtx) return;
       const now = this.audioCtx.currentTime;
       const stageIdx = Math.min(9, Math.floor(simTime / 6.7));
-      const st = ONE_MIN_STAGES[stageIdx];
+      const stages = getActiveOneMinStages();
+      const st = stages[stageIdx] || ONE_MIN_STAGES[stageIdx];
       const stageProg = (simTime % 6.7) / 6.7;
       const currentX = stageProg * 4;
-      const activeY = evalOneMinStageWave(stageIdx, currentX);
+      const activeY = evalActiveOneMinWave(stageIdx, currentX);
 
       // Lead note calculation
       const idxInChord = Math.min(
@@ -65484,16 +65833,28 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   };
 
   // =========================================================================
-  // AUTHENTIC SOUNDTRACK INTEGRATION ("HOW A STAR EXPLODES")
-  // Plays the extracted stereo master audio from the video, with procedural fallback
+  // AUTHENTIC SOUNDTRACK INTEGRATION (FAST BEAT LEVELS: STAR & ALIEN)
+  // Plays extracted master audio per level with procedural synth fallback
   // =========================================================================
   var oneMinAudio = null;
-  function getOneMinAudio() {
-    if (!oneMinAudio) {
-      oneMinAudio = new Audio("audio/how_a_star_explodes.mp3");
-      oneMinAudio.preload = "auto";
-      oneMinAudio.volume = (typeof currentBgmVolume === "number") ? currentBgmVolume : 0.7;
-      oneMinAudio.addEventListener("ended", () => {
+  const oneMinAudioMap = {};
+  function getOneMinAudio(levelId) {
+    const targetLevel = (levelId && ONE_MIN_LEVEL_CONFIGS[levelId]) ? levelId : (oneMinLevel || "star");
+    const lvlCfg = ONE_MIN_LEVEL_CONFIGS[targetLevel] || ONE_MIN_LEVEL_CONFIGS.star;
+    Object.keys(oneMinAudioMap).forEach(k => {
+      if (k !== targetLevel && oneMinAudioMap[k]) {
+        try {
+          oneMinAudioMap[k].pause();
+          oneMinAudioMap[k].currentTime = 0;
+        } catch (_) {}
+      }
+    });
+    if (!oneMinAudioMap[targetLevel]) {
+      const a = new Audio(lvlCfg.audioSrc);
+      a.preload = "auto";
+      a.volume = (typeof currentBgmVolume === "number") ? currentBgmVolume : 0.7;
+      a.addEventListener("ended", () => {
+        if (oneMinLevel !== targetLevel) return;
         if (isOneMinMode && oneMinState === "playing") {
           const mapScale = (cols || 48) / 48;
           oneMinState = "core_spawned";
@@ -65513,20 +65874,60 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           playSound("win");
         }
       });
-      oneMinAudio.addEventListener("error", (e) => {
-        console.warn("1 Mins authentic audio load error, fallback to synth:", e);
+      a.addEventListener("error", (e) => {
+        if (oneMinLevel !== targetLevel) return;
+        console.warn("Fast Beat authentic audio load error, fallback to synth:", e);
         oneMinAudioPlayPending = false;
         if (isOneMinMode && oneMinState === "playing" && typeof oneMinSynth !== "undefined" && oneMinSynth.start && !oneMinSynth.isActive) {
           oneMinSynth.start();
         }
       });
+      oneMinAudioMap[targetLevel] = a;
     } else {
-      oneMinAudio.volume = (typeof currentBgmVolume === "number") ? currentBgmVolume : 0.7;
+      oneMinAudioMap[targetLevel].volume = (typeof currentBgmVolume === "number") ? currentBgmVolume : 0.7;
     }
+    oneMinAudio = oneMinAudioMap[targetLevel];
     return oneMinAudio;
   }
 
-  // 1 Mins Map Size Configurations
+  // Fast Beat Level Selection Persistence
+  const ONEMIN_LEVEL_STORAGE_KEY = "fastBeatLevelChoice";
+  let pendingOneMinLevelChoice = "star";
+  try {
+    const savedLvl = localStorage.getItem(ONEMIN_LEVEL_STORAGE_KEY);
+    if (savedLvl && ONE_MIN_LEVEL_CONFIGS[savedLvl]) {
+      pendingOneMinLevelChoice = savedLvl;
+    }
+  } catch (_) {}
+
+  function selectOneMinLevelChoice(levelId) {
+    if (!ONE_MIN_LEVEL_CONFIGS[levelId]) levelId = "star";
+    pendingOneMinLevelChoice = levelId;
+    try {
+      localStorage.setItem(ONEMIN_LEVEL_STORAGE_KEY, levelId);
+    } catch (_) {}
+    const cfg = ONE_MIN_LEVEL_CONFIGS[levelId];
+    document.querySelectorAll("#panel-onemin .onemin-level-btn").forEach(b => b.classList.remove("active-setting"));
+    const btn = document.getElementById("btn-onemin-level-" + levelId);
+    if (btn) btn.classList.add("active-setting");
+    const card = document.getElementById("onemin-modal-card");
+    if (card && card.classList) {
+      card.classList.toggle("level-alien", levelId === "alien");
+    }
+    const titleEl = document.getElementById("onemin-panel-title");
+    if (titleEl) {
+      titleEl.textContent = cfg.title;
+      titleEl.style.color = cfg.accentColor;
+      titleEl.style.textShadow = `0 0 14px ${cfg.accentColor}`;
+    }
+    const descEl = document.getElementById("onemin-panel-desc");
+    if (descEl) {
+      descEl.textContent = cfg.desc;
+      descEl.style.color = (levelId === "alien") ? "#d9fff0" : "#fce4ec";
+    }
+  }
+
+  // Fast Beat Map Size Configurations
   const ONEMIN_MAP_SIZE_STORAGE_KEY = "oneMinMapSizeSetting";
   let pendingOneMinMapSizeChoice = "small";
   try {
@@ -65561,6 +65962,27 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const btn = document.getElementById("btn-onemin-map-" + size);
     if (btn) btn.classList.add("active-setting");
   }
+
+  ["star", "alien"].forEach(lvl => {
+    const b = document.getElementById("btn-onemin-level-" + lvl);
+    if (b) {
+      let touchHandled = false;
+      const handleLvlPick = (e) => {
+        if (e.type === "click" && touchHandled) { touchHandled = false; return; }
+        if (e.cancelable && e.type !== "click") e.preventDefault();
+        initAudio();
+        playSound("click");
+        selectOneMinLevelChoice(lvl);
+      };
+      b.addEventListener("click", handleLvlPick);
+      b.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") {
+          touchHandled = true;
+          handleLvlPick(e);
+        }
+      });
+    }
+  });
 
   ["easy", "normal", "hard", "insane"].forEach(d => {
     const b = document.getElementById("btn-onemin-" + d);
@@ -65612,6 +66034,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       if (e.cancelable && e.type !== "click") e.preventDefault();
       initAudio();
       playSound("click");
+      selectOneMinLevelChoice(pendingOneMinLevelChoice || "star");
       selectOneMinDifficultyChoice(pendingOneMinDifficultyChoice || "normal");
       selectOneMinMapSizeChoice(pendingOneMinMapSizeChoice || "small");
       switchPanel(panelMap, panelOneMin, "in", "map");
@@ -65872,9 +66295,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     stopOneMinMode();
     wasOneMinMode = true; // Preserve flag after stopOneMinMode
 
+    const lvlCfg = getActiveOneMinLevelConfig();
     const reviveBtn = document.getElementById("btn-revive");
     if (reviveBtn) {
-      reviveBtn.textContent = "⚡ HỒI SINH & CHƠI LẠI (1 MINS) ⚡";
+      reviveBtn.textContent = "⚡ HỒI SINH & CHƠI LẠI (FAST BEAT) ⚡";
     }
     const goTitleEl = document.getElementById("go-title");
     if (goTitleEl) {
@@ -65882,8 +66306,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
     const diffStat = document.getElementById("stat-difficulty");
     if (diffStat) {
-      diffStat.textContent = `1 MINS (${oneMinDifficulty.toUpperCase()})`;
-      diffStat.style.color = "#ff3366";
+      diffStat.textContent = `FAST BEAT · ${lvlCfg.shortName} (${oneMinDifficulty.toUpperCase()})`;
+      diffStat.style.color = lvlCfg.accentColor;
     }
     const mapStat = document.getElementById("stat-map-size");
     if (mapStat) {
@@ -65954,9 +66378,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       });
     }
 
+    const lvlCfg = getActiveOneMinLevelConfig();
     oneMinFloatingBanners.push({
-      text: "🏆 CHIẾN THẮNG 1 MINS! 🏆",
-      color: "#00e5ff",
+      text: lvlCfg.winBanner,
+      color: lvlCfg.accentColor,
       x: gw / 2,
       y: gh / 2 - 45,
       life: 2.5,
@@ -65983,6 +66408,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     resetAllGameModeFlags();
 
     isOneMinMode = true;
+    oneMinLevel = (typeof pendingOneMinLevelChoice !== "undefined" && ONE_MIN_LEVEL_CONFIGS[pendingOneMinLevelChoice]) ? pendingOneMinLevelChoice : "star";
     oneMinDifficulty = pendingOneMinDifficultyChoice || "normal";
     currentDifficulty = oneMinDifficulty;
 
@@ -66146,7 +66572,543 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // =========================================================================
-  // HAZARD GENERATION (HOW A STAR EXPLODES / PIXEL ART ATLAS INSPIRED)
+  // HAZARD GENERATION: LEVEL 2 — "HOW AN ALIEN INVASION STARTS" (67S)
+  // Dispersed Pulses, 1420 MHz Spirals, 17x23 Bit-Rows, 1.675s Clocks, Primes,
+  // Doppler Needles, Braking Saws, 4x Louder Crosses, Countdown Fleet, Arrival
+  // =========================================================================
+  function spawnAlienStageAttack(stageIdx, beatStep, arenaW, arenaH, p) {
+    const { cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy } = p;
+    switch (stageIdx) {
+      case 0: { // THE PULSE: Δt ∝ DM/f² — High notes arrive first, low notes arrive late
+        if (beatStep < 6) break;
+        if (beatStep % 4 === 0) {
+          const count = Math.max(4, Math.round(5 * countMult * countScale));
+          const highSpd = 185 * speedMult;
+          const rotOff = beatStep * 0.25;
+          for (let i = 0; i < count; i++) {
+            const a = rotOff + (i * Math.PI * 2 / count);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 14 * mapScale,
+              y: cy + Math.sin(a) * 14 * mapScale,
+              vx: Math.cos(a) * highSpd,
+              vy: Math.sin(a) * highSpd,
+              radius: 7.2 * bulletSizeMult,
+              color: "#00ffa3",
+              glow: "#b9ffea",
+              shape: "needle",
+              rot: a + Math.PI / 2,
+              rotSpeed: 0,
+              life: 4.8
+            });
+          }
+        } else if (beatStep % 4 === 2) {
+          const count = Math.max(4, Math.round(4 * countMult * countScale));
+          const lowSpd = 112 * speedMult;
+          const rotOff = beatStep * 0.25 + Math.PI / count;
+          for (let i = 0; i < count; i++) {
+            const a = rotOff + (i * Math.PI * 2 / count);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 14 * mapScale,
+              y: cy + Math.sin(a) * 14 * mapScale,
+              vx: Math.cos(a) * lowSpd,
+              vy: Math.sin(a) * lowSpd,
+              radius: 9.2 * bulletSizeMult,
+              color: "#00e5ff",
+              glow: "#80d8ff",
+              shape: "circle",
+              rot: 0,
+              rotSpeed: 0,
+              life: 5.5
+            });
+          }
+        }
+        break;
+      }
+      case 1: { // 1420 MHz: Hydrogen Line Twin Carrier Helix & Radial Rings
+        if (beatStep % 3 === 0) {
+          const arms = Math.max(4, Math.round(4 * countMult * countScale));
+          const spinA = beatStep * 0.42;
+          const spd = 148 * speedMult;
+          for (let i = 0; i < arms; i++) {
+            const a = spinA + (i * Math.PI * 2 / arms);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 18 * mapScale,
+              y: cy + Math.sin(a) * 18 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 8.6 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#22ffd0" : "#00b0ff",
+              glow: "#ffffff",
+              shape: "shuriken",
+              rot: a,
+              rotSpeed: 6.5,
+              life: 5.2
+            });
+          }
+          if (beatStep % 6 === 0 && countMult >= 1.5) {
+            const counter = Math.max(3, Math.round(4 * Math.pow(mapScale, 0.75)));
+            for (let k = 0; k < counter; k++) {
+              const a = -spinA + (k * Math.PI * 2 / counter);
+              oneMinBullets.push({
+                x: cx + Math.cos(a) * 18 * mapScale,
+                y: cy + Math.sin(a) * 18 * mapScale,
+                vx: Math.cos(a) * (spd * 0.78),
+                vy: Math.sin(a) * (spd * 0.78),
+                radius: 7.4 * bulletSizeMult,
+                color: "#00ffa3",
+                glow: "#22ffd0",
+                shape: "diamond",
+                rot: a,
+                rotSpeed: 5.0,
+                life: 5.2
+              });
+            }
+          }
+        }
+        break;
+      }
+      case 2: { // 391 = 17 x 23: Pixel Bit-Matrix Rows + Radial Bit Diamonds
+        if (beatStep % 4 === 0) {
+          const baseLanes = (oneMinDifficulty === "insane") ? 11 : (oneMinDifficulty === "hard" ? 9 : 7);
+          const laneCount = Math.max(5, Math.round(baseLanes * Math.pow(mapScale, 0.85)));
+          const safeLane = Math.floor(((beatStep * 3 + 5) % (laneCount - 2)));
+          const laneW = arenaW / laneCount;
+          const dropSpd = 175 * speedMult;
+          for (let l = 0; l < laneCount; l++) {
+            if (l === safeLane || l === safeLane + 1) continue; // 2 làn an toàn rõ ràng
+            if ((l + Math.floor(beatStep / 4)) % 3 === 1 && oneMinDifficulty === "easy") continue;
+            oneMinBullets.push({
+              x: l * laneW + laneW / 2,
+              y: -12 * mapScale,
+              vx: 0,
+              vy: dropSpd,
+              radius: 8.4 * bulletSizeMult,
+              color: (l % 2 === 0) ? "#44ff88" : "#00e5ff",
+              glow: "#ccffdd",
+              shape: "diamond",
+              rot: 0,
+              rotSpeed: 3.5,
+              life: 4.5
+            });
+          }
+        } else if (beatStep % 8 === 2) {
+          const radial = Math.max(4, Math.round(4 * countMult * countScale));
+          const spd = 140 * speedMult;
+          for (let i = 0; i < radial; i++) {
+            const a = (beatStep * 0.2) + (i * Math.PI * 2 / radial);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 16 * mapScale,
+              y: cy + Math.sin(a) * 16 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 8.0 * bulletSizeMult,
+              color: "#22ffd0",
+              glow: "#ffffff",
+              shape: "circle",
+              rot: 0,
+              rotSpeed: 0,
+              life: 5.0
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // IT REPEATS: 1.675s Pulsar Clock Lasers + Rotating Clock Ticks
+        if (beatStep % 8 === 0) {
+          const isHoriz = (Math.floor(beatStep / 8) % 2 === 0);
+          const bands = Math.max(1, Math.round((countMult >= 1.7 ? 2 : 1) * Math.pow(mapScale, 0.7)));
+          for (let bIdx = 0; bIdx < bands; bIdx++) {
+            const frac = 0.24 + (bIdx / Math.max(1, bands)) * 0.52 + ((beatStep % 16 === 0) ? 0.08 : -0.06);
+            if (isHoriz) {
+              const ly = arenaH * Math.max(0.14, Math.min(0.86, frac));
+              oneMinLasers.push({
+                x1: 0, y1: ly, x2: arenaW, y2: ly,
+                width: laserWidthBase,
+                state: "warning",
+                warningTimer: cfg.laserWarnTime,
+                fireTimer: 0.28,
+                color: "#00e5ff"
+              });
+            } else {
+              const lx = arenaW * Math.max(0.14, Math.min(0.86, frac));
+              oneMinLasers.push({
+                x1: lx, y1: 0, x2: lx, y2: arenaH,
+                width: laserWidthBase,
+                state: "warning",
+                warningTimer: cfg.laserWarnTime,
+                fireTimer: 0.28,
+                color: "#00ffa3"
+              });
+            }
+          }
+        } else if (beatStep % 4 === 2) {
+          const count = Math.max(4, Math.round(4 * countMult * countScale));
+          const tickA = (Math.floor(beatStep / 4) * Math.PI) / 6;
+          const spd = 165 * speedMult;
+          for (let i = 0; i < count; i++) {
+            const a = tickA + (i * Math.PI * 2 / count);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 16 * mapScale,
+              y: cy + Math.sin(a) * 16 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 8.5 * bulletSizeMult,
+              color: "#00e5ff",
+              glow: "#ffffff",
+              shape: "diamond",
+              rot: a,
+              rotSpeed: 6.0,
+              life: 4.8
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // PRIMES: 2, 3, 5, 7, 11 Pulse Volleys
+        const primes = [2, 3, 5, 7, 11];
+        if (beatStep % 4 === 0) {
+          const primeN = primes[Math.floor(beatStep / 4) % primes.length];
+          const count = Math.max(primeN, Math.round(primeN * (countMult >= 1.7 ? 1.45 : 1.0) * Math.pow(mapScale, 0.85)));
+          const rot = beatStep * 0.31;
+          const spd = 168 * speedMult;
+          for (let i = 0; i < count; i++) {
+            const a = rot + (i * Math.PI * 2 / count);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 16 * mapScale,
+              y: cy + Math.sin(a) * 16 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 7.8 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#00ffb3" : "#44ff88",
+              glow: "#ffffff",
+              shape: "needle",
+              rot: a + Math.PI / 2,
+              rotSpeed: 0,
+              life: 4.6
+            });
+          }
+        }
+        if (beatStep % 8 === 6 && countMult >= 1.5) {
+          const edgeDarts = Math.max(3, Math.round(3 * Math.pow(mapScale, 0.8)));
+          for (let ed = 0; ed < edgeDarts; ed++) {
+            const sy = arenaH * ((ed + 0.5) / edgeDarts);
+            const fromLeft = (ed % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? -14 : arenaW + 14,
+              y: sy,
+              vx: (fromLeft ? 1 : -1) * 195 * speedMult,
+              vy: 0,
+              radius: 8.2 * bulletSizeMult,
+              color: "#00e5ff",
+              glow: "#ffffff",
+              shape: "shuriken",
+              rot: 0,
+              rotSpeed: 9.0,
+              life: 4.8
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // DOPPLER: Pitch climbing (0.04c -> 0.16c), Blue-shifted Acceleration & Doppler Saws
+        const boostFactor = 1.0 + Math.min(0.45, (beatStep / 32) * 0.45);
+        if (beatStep % 4 === 0) {
+          const count = Math.max(5, Math.round(6 * countMult * countScale));
+          const spd = 160 * boostFactor * speedMult;
+          const aimOff = beatStep * 0.35;
+          for (let i = 0; i < count; i++) {
+            const a = aimOff + (i * Math.PI * 2 / count);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 18 * mapScale,
+              y: cy + Math.sin(a) * 18 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 8.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#38bdf8" : "#00e5ff",
+              glow: "#e0f2fe",
+              shape: "needle",
+              rot: a + Math.PI / 2,
+              rotSpeed: 0,
+              life: 4.2
+            });
+          }
+        }
+        if (beatStep % 8 === 2) {
+          const sawCount = Math.max(2, Math.round((oneMinDifficulty === "insane" ? 4 : (oneMinDifficulty === "hard" ? 3 : 2)) * Math.pow(mapScale, 0.55)));
+          for (let sc = 0; sc < sawCount; sc++) {
+            const fromLeft = (sc % 2 === 0);
+            const targetY = arenaH * (0.20 + 0.60 * ((sc + 0.5) / sawCount));
+            oneMinBullets.push({
+              x: fromLeft ? -24 : arenaW + 24,
+              y: targetY,
+              vx: (fromLeft ? 1 : -1) * 200 * boostFactor * speedMult,
+              vy: Math.sin(beatStep + sc) * 42 * speedMult,
+              radius: 12.8 * bulletSizeMult,
+              color: "#38bdf8",
+              glow: "#00ffa3",
+              shape: "saw",
+              teeth: 10,
+              rot: 0,
+              rotSpeed: fromLeft ? 12.5 : -12.5,
+              isShootingSaw: true,
+              shootColor: "#38bdf8",
+              shootAltColor: "#00ffa3",
+              shootTimer: 0.12,
+              life: 5.5
+            });
+          }
+        }
+        break;
+      }
+      case 6: { // IT'S BRAKING: Heavy Amber Retro-Braking Saws + Deceleration Shockwaves
+        if (beatStep % 8 === 0) {
+          const sawCount = Math.max(2, Math.round((oneMinDifficulty === "insane" ? 4 : (oneMinDifficulty === "hard" ? 3 : 2)) * Math.pow(mapScale, 0.6)));
+          for (let sc = 0; sc < sawCount; sc++) {
+            const fromTop = (sc % 2 === 0);
+            const startX = arenaW * (0.16 + 0.68 * ((sc + 0.5) / sawCount));
+            oneMinBullets.push({
+              x: startX,
+              y: fromTop ? -26 : arenaH + 26,
+              vx: Math.cos(beatStep + sc) * 40 * speedMult,
+              vy: (fromTop ? 1 : -1) * 165 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: "#ffaa00",
+              glow: "#ffe082",
+              shape: "saw",
+              teeth: 12,
+              rot: 0,
+              rotSpeed: fromTop ? 11.0 : -11.0,
+              isShootingSaw: true,
+              shootColor: "#ffaa00",
+              shootAltColor: "#ff6d00",
+              shootTimer: 0.10,
+              life: 5.4
+            });
+          }
+          oneMinShockwaves.push({
+            cx: cx,
+            cy: cy,
+            radius: 16 * mapScale,
+            maxRadius: Math.max(arenaW, arenaH) * 0.56,
+            speed: cfg.shockwaveSpd * mapScale,
+            thickness: 6 * mapScale,
+            color: "#ffaa00",
+            alpha: 0.78
+          });
+        } else if (beatStep % 4 === 2) {
+          const count = Math.max(5, Math.round(6 * countMult * countScale));
+          const spd = 132 * speedMult;
+          const aOff = beatStep * 0.21;
+          for (let i = 0; i < count; i++) {
+            const a = aOff + (i * Math.PI * 2 / count);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 18 * mapScale,
+              y: cy + Math.sin(a) * 18 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 8.8 * bulletSizeMult,
+              color: "#ffaa00",
+              glow: "#ffffff",
+              shape: "shuriken",
+              rot: a,
+              rotSpeed: -7.5,
+              life: 5.2
+            });
+          }
+        }
+        break;
+      }
+      case 7: { // LOUDER: S = P / 4πr² — Arena contracts & 4x intensifying beams/crosses
+        oneMinWallContractFrac = Math.min(cfg.wallContract * 0.72, (beatStep / 32) * cfg.wallContract * 0.72);
+        const laserFreq = (countMult >= 1.7) ? 4 : 8;
+        if (beatStep % laserFreq === 0) {
+          const diag = (Math.floor(beatStep / laserFreq) % 2 === 1);
+          if (diag) {
+            oneMinLasers.push({ x1: 0, y1: 0, x2: arenaW, y2: arenaH, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.28, color: "#ff6d00" });
+            oneMinLasers.push({ x1: arenaW, y1: 0, x2: 0, y2: arenaH, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.28, color: "#ff6d00" });
+          } else {
+            oneMinLasers.push({ x1: 0, y1: cy, x2: arenaW, y2: cy, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.28, color: "#ffaa00" });
+            oneMinLasers.push({ x1: cx, y1: 0, x2: cx, y2: arenaH, width: laserWidthBase, state: "warning", warningTimer: cfg.laserWarnTime, fireTimer: 0.28, color: "#ffaa00" });
+          }
+        } else if (beatStep % 4 === 2) {
+          const count = Math.max(6, Math.round(7 * countMult * countScale));
+          const spd = 172 * speedMult;
+          const aOff = beatStep * 0.28;
+          for (let i = 0; i < count; i++) {
+            const a = aOff + (i * Math.PI * 2 / count);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 16 * mapScale,
+              y: cy + Math.sin(a) * 16 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 8.6 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#ff6d00" : "#ff1744",
+              glow: "#ffd180",
+              shape: "diamond",
+              rot: a,
+              rotSpeed: 7.0,
+              life: 4.5
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // COUNTDOWN: 11, 7, 5, 3, 2, 1 — Sweeping searchlights + UFO tractor accretion + descending prime spikes
+        const revPrimes = [11, 7, 5, 3, 2, 1];
+        if (beatStep % 8 === 0) {
+          const searchA = (Math.floor(beatStep / 8) * Math.PI / 5);
+          const beamLen = Math.max(arenaW, arenaH) * 0.72;
+          const beamCount = (countMult >= 1.7) ? 3 : 2;
+          for (let b = 0; b < beamCount; b++) {
+            const ang = searchA + (b * Math.PI / beamCount);
+            oneMinLasers.push({
+              x1: cx - Math.cos(ang) * beamLen,
+              y1: cy - Math.sin(ang) * beamLen,
+              x2: cx + Math.cos(ang) * beamLen,
+              y2: cy + Math.sin(ang) * beamLen,
+              width: laserWidthBase * 0.92,
+              state: "warning",
+              warningTimer: cfg.laserWarnTime,
+              fireTimer: 0.26,
+              color: "#ff1744"
+            });
+          }
+        }
+        if (beatStep % 4 === 0) {
+          const pN = revPrimes[Math.floor(beatStep / 4) % revPrimes.length];
+          const burst = Math.max(3, Math.round(Math.max(3, pN) * Math.pow(mapScale, 0.75)));
+          const baseA = -beatStep * 0.4;
+          for (let i = 0; i < burst; i++) {
+            const a = baseA + (i * Math.PI * 2 / burst);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 16 * mapScale,
+              y: cy + Math.sin(a) * 16 * mapScale,
+              vx: Math.cos(a) * (155 * speedMult),
+              vy: Math.sin(a) * (155 * speedMult),
+              radius: 7.8 * bulletSizeMult,
+              color: "#ff1744",
+              glow: "#ff8a80",
+              shape: "shuriken",
+              rot: a,
+              rotSpeed: 9.0,
+              life: 4.5
+            });
+          }
+        }
+        if (beatStep % 2 === 0) {
+          const infallingCount = Math.round((oneMinDifficulty === "insane" ? 4 : (oneMinDifficulty === "hard" ? 3 : 2)) * countScale);
+          for (let ic = 0; ic < infallingCount; ic++) {
+            const inA = Math.random() * Math.PI * 2;
+            const dist = Math.max(arenaW, arenaH) * 0.52;
+            const sx = cx + Math.cos(inA) * dist;
+            const sy = cy + Math.sin(inA) * dist;
+            const aimA = Math.atan2(cy - sy, cx - sx) + (Math.random() - 0.5) * 0.22;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(aimA) * (145 * speedMult),
+              vy: Math.sin(aimA) * (145 * speedMult),
+              radius: 7.8 * bulletSizeMult,
+              color: (ic % 2 === 0) ? "#00ffa3" : "#ff1744",
+              glow: "#ffffff",
+              shape: "circle",
+              isInfalling: true,
+              rot: 0,
+              rotSpeed: 0,
+              life: 5.5
+            });
+          }
+        }
+        break;
+      }
+      case 9: { // ARRIVAL: THEY'RE HERE — Mothership Fleet Climax!
+        oneMinWallContractFrac = 0;
+        if (beatStep % 4 === 0) {
+          const baseC = (oneMinDifficulty === "easy") ? 8 : ((oneMinDifficulty === "insane") ? 18 : (countMult >= 1.7 ? 13 : 10));
+          const count = Math.round(baseC * countScale);
+          const spd = 168 * speedMult;
+          for (let i = 0; i < count; i++) {
+            const a = (i * Math.PI * 2 / count) + (beatStep * 0.24);
+            const col = (i % 3 === 0) ? "#ffffff" : (i % 3 === 1 ? "#00ffa3" : "#ff1744");
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 16 * mapScale,
+              y: cy + Math.sin(a) * 16 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 9.2 * bulletSizeMult,
+              color: col,
+              glow: "#ffffff",
+              shape: "shuriken",
+              rot: a,
+              rotSpeed: 8.5,
+              life: 5.0,
+              spawnGrace: 0.22
+            });
+          }
+          oneMinShockwaves.push({
+            cx: cx,
+            cy: cy,
+            radius: 16 * mapScale,
+            maxRadius: Math.max(arenaW, arenaH) * 0.72,
+            speed: cfg.shockwaveSpd * 1.3 * mapScale,
+            thickness: 7 * mapScale,
+            color: (beatStep % 8 === 0) ? "#00ffa3" : "#ff1744",
+            alpha: 0.85
+          });
+        }
+        if (beatStep % 8 === 2) {
+          const sawCount = Math.max(1, Math.round((oneMinDifficulty === "insane" ? 3 : (oneMinDifficulty === "hard" ? 2 : 1)) * Math.pow(mapScale, 0.55)));
+          for (let sc = 0; sc < sawCount; sc++) {
+            const fromLeft = (sc % 2 === 0);
+            const targetY = arenaH * (0.22 + 0.56 * ((sc + 0.5) / sawCount));
+            oneMinBullets.push({
+              x: fromLeft ? -24 : arenaW + 24,
+              y: targetY,
+              vx: (fromLeft ? 1 : -1) * 205 * speedMult,
+              vy: Math.sin(beatStep + sc) * 35 * speedMult,
+              radius: 12.8 * bulletSizeMult,
+              color: (sc % 2 === 0) ? "#00ffa3" : "#ffaa00",
+              glow: "#ffffff",
+              shape: "saw",
+              teeth: 10,
+              rot: 0,
+              rotSpeed: fromLeft ? 12 : -12,
+              isShootingSaw: true,
+              shootColor: "#00ffa3",
+              shootAltColor: "#ff1744",
+              shootTimer: 0.12,
+              life: 5.2
+            });
+          }
+        }
+        if (beatStep % 8 === 6) {
+          const baseLanes = (oneMinDifficulty === "insane") ? 10 : (oneMinDifficulty === "hard" ? 8 : 6);
+          const laneCount = Math.max(5, Math.round(baseLanes * Math.pow(mapScale, 0.85)));
+          const safeLane = Math.floor(Math.random() * (laneCount - 2));
+          const laneW = arenaW / laneCount;
+          for (let l = 0; l < laneCount; l++) {
+            if (l === safeLane || l === safeLane + 1) continue;
+            oneMinBullets.push({
+              x: l * laneW + laneW / 2,
+              y: -12,
+              vx: 0,
+              vy: 225 * speedMult,
+              radius: 7.8 * bulletSizeMult,
+              color: "#00ffa3",
+              glow: "#ffffff",
+              shape: "needle",
+              rot: Math.PI,
+              rotSpeed: 0,
+              life: 3.4
+            });
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  // =========================================================================
+  // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
   function spawnOneMinStageAttack(stageIdx, beatStep, arenaW, arenaH) {
@@ -66173,6 +67135,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const speedMult = cfg.spdMult * mapScale;
     const cx = arenaW / 2;
     const cy = arenaH / 2;
+
+    if (oneMinLevel === "alien") {
+      return spawnAlienStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
 
     switch (stageIdx) {
       case 0: { // HYDROGEN: 4 -> 8 -> 12 Protons & Energy Shurikens (Chia đều 360 độ)
@@ -67365,7 +68333,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               vx: Math.cos(sa) * sparkSpeed,
               vy: Math.sin(sa) * sparkSpeed,
               radius: 4.6 * bulletSizeMult,
-              color: (sp % 2 === 0) ? "#e040fb" : "#ba68c8",
+              color: (sp % 2 === 0) ? (b.shootColor || "#e040fb") : (b.shootAltColor || "#ba68c8"),
               glow: "#ffffff",
               shape: "diamond",
               rot: sa,
@@ -67380,7 +68348,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             vx: (Math.random() - 0.5) * 45,
             vy: (Math.random() - 0.5) * 45,
             size: 2.8,
-            color: "#ea80fc",
+            color: b.shootColor || "#ea80fc",
             alpha: 0.75
           });
         }
@@ -67910,10 +68878,222 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.restore();
   }
 
+  // 17x11 Arecibo-style pixel glyph matrix for Stage 2 ("391 BITS")
+  const ALIEN_INVASION_GLYPH = [
+    "00001110001110000",
+    "00010001110001000",
+    "00101110001110100",
+    "01011111111111010",
+    "11110011111001111",
+    "11110011111001111",
+    "01111111011111110",
+    "00111111111111100",
+    "00011011111011000",
+    "00110000000001100",
+    "01100000000000110"
+  ];
+
+  function drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, stageIdx, stageProg, playTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+    const st = ALIEN_INVASION_STAGES[stageIdx] || ALIEN_INVASION_STAGES[0];
+    const beatPhase = (oneMinState === "playing") ? ((playTime * 2.1667) % 1) : ((pulseT * 0.35) % 1);
+    const beatKick = Math.pow(Math.max(0, 1 - beatPhase), 2.3);
+    const baseR = Math.max(24, (44 + beatKick * 7 + Math.sin(pulseT * 2.2) * 3) * starScale);
+
+    // 1. Subtle deep-space signal aura
+    if (!isGfxUltraLow) {
+      const auraR = Math.max(8, baseR * (2.05 + beatKick * 0.25));
+      const auraGrad = targetCtx.createRadialGradient(cx, cy, Math.max(2, baseR * 0.12), cx, cy, auraR);
+      auraGrad.addColorStop(0, st.color + "55");
+      auraGrad.addColorStop(0.45, st.color + "22");
+      auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      targetCtx.fillStyle = auraGrad;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, auraR, 0, Math.PI * 2);
+      targetCtx.fill();
+    }
+
+    // 2. Stage-specific abstract signal / glyph / spacecraft evolution
+    targetCtx.strokeStyle = st.color;
+    targetCtx.fillStyle = st.color;
+
+    if (stageIdx <= 1) {
+      // Stages 0-1: Dispersed deep-space pulse & 1420 MHz hydrogen carrier rings
+      const rings = isGfxUltraLow ? 2 : 4;
+      for (let r = 1; r <= rings; r++) {
+        const ringR = Math.max(4, baseR * (0.45 + r * 0.36) + beatKick * 4 * starScale);
+        targetCtx.lineWidth = (r === 1 ? 2.6 : 1.5) * starScale;
+        targetCtx.globalAlpha = Math.max(0.18, 0.72 - r * 0.13);
+        targetCtx.beginPath();
+        if (stageIdx === 0) {
+          targetCtx.arc(cx, cy, ringR, pulseT * 0.5 + r * 0.4, pulseT * 0.5 + r * 0.4 + Math.PI * 1.45);
+        } else {
+          targetCtx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        }
+        targetCtx.stroke();
+      }
+      targetCtx.globalAlpha = 0.92;
+      // Hydrogen dipole twin orbiting lobes (Stage 1)
+      const dipoleSep = baseR * 0.65;
+      const dAng = pulseT * (stageIdx === 1 ? 1.5 : 0.7);
+      for (let s = -1; s <= 1; s += 2) {
+        const lx = cx + Math.cos(dAng) * dipoleSep * s;
+        const ly = cy + Math.sin(dAng) * dipoleSep * s;
+        targetCtx.beginPath();
+        targetCtx.arc(lx, ly, Math.max(3, 8 * starScale), 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, Math.max(4, 11 * starScale), 0, Math.PI * 2);
+      targetCtx.fill();
+    } else if (stageIdx === 2) {
+      // Stage 2: 391 BITS (17x23) Folding Pixel Alien Glyph
+      const cellS = Math.max(2.5, 4.4 * starScale);
+      const gridW = 17 * cellS;
+      const gridH = 11 * cellS;
+      const gx0 = cx - gridW / 2;
+      const gy0 = cy - gridH / 2;
+      const revealRows = Math.ceil(11 * Math.min(1, 0.25 + stageProg * 0.9));
+      for (let r = 0; r < revealRows; r++) {
+        const rowStr = ALIEN_INVASION_GLYPH[r];
+        for (let c = 0; c < 17; c++) {
+          if (rowStr[c] === "1") {
+            targetCtx.globalAlpha = 0.78 + beatKick * 0.22;
+            targetCtx.fillRect(gx0 + c * cellS, gy0 + r * cellS, cellS - 0.8, cellS - 0.8);
+          }
+        }
+      }
+    } else if (stageIdx === 3 || stageIdx === 4) {
+      // Stage 3 (1.675s Clock) & Stage 4 (Primes 2,3,5,7,11 Polygon)
+      const sides = (stageIdx === 3) ? 12 : ([2, 3, 5, 7, 11][Math.min(4, Math.floor(stageProg * 5))]);
+      const polyR = Math.max(12, baseR * 1.15);
+      targetCtx.lineWidth = 2.6 * starScale;
+      if (stageIdx === 4 && sides === 2) {
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - polyR, cy);
+        targetCtx.lineTo(cx + polyR, cy);
+        targetCtx.stroke();
+      } else {
+        targetCtx.beginPath();
+        for (let i = 0; i <= sides; i++) {
+          const a = pulseT * 0.65 + (i / sides) * Math.PI * 2;
+          const px = cx + Math.cos(a) * polyR;
+          const py = cy + Math.sin(a) * polyR;
+          if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
+        }
+        targetCtx.closePath();
+        targetCtx.stroke();
+      }
+      // Clock sweep hand
+      const sweepA = (stageIdx === 3) ? ((playTime / 1.675) * Math.PI * 2 - Math.PI / 2) : (pulseT * 1.4);
+      targetCtx.beginPath();
+      targetCtx.moveTo(cx, cy);
+      targetCtx.lineTo(cx + Math.cos(sweepA) * polyR * 0.95, cy + Math.sin(sweepA) * polyR * 0.95);
+      targetCtx.stroke();
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, Math.max(3, 9 * starScale), 0, Math.PI * 2);
+      targetCtx.fill();
+    } else if (stageIdx === 5 || stageIdx === 6) {
+      // Stage 5 (Doppler approaching) & Stage 6 (Braking saucer)
+      const hullW = Math.max(24, (stageIdx === 6 ? 78 : 58) * starScale * (0.92 + stageProg * 0.25));
+      const hullH = hullW * 0.34;
+      const tilt = Math.sin(pulseT * 1.6) * (stageIdx === 6 ? 0.18 : 0.08);
+      targetCtx.save();
+      targetCtx.translate(cx, cy);
+      targetCtx.rotate(tilt);
+
+      // Doppler / braking shock arcs
+      const bowDir = (stageIdx === 6) ? 1 : -1;
+      targetCtx.lineWidth = 2.2 * starScale;
+      for (let b = 1; b <= 3; b++) {
+        targetCtx.globalAlpha = Math.max(0.18, 0.72 - b * 0.16);
+        targetCtx.beginPath();
+        targetCtx.arc(0, bowDir * hullH * (0.7 + b * 0.45), Math.max(10, hullW * (0.55 + b * 0.22)), 0.15 * Math.PI, 0.85 * Math.PI);
+        targetCtx.stroke();
+      }
+      targetCtx.globalAlpha = 0.92;
+      // Saucer fuselage & upper dome
+      targetCtx.fillStyle = st.color + "33";
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 0, hullW, hullH, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+      targetCtx.beginPath();
+      targetCtx.arc(0, -hullH * 0.25, hullW * 0.42, Math.PI, 0);
+      targetCtx.stroke();
+      // Underside reactor lights
+      targetCtx.fillStyle = "#ffffff";
+      for (let l = -2; l <= 2; l++) {
+        targetCtx.beginPath();
+        targetCtx.arc(l * (hullW * 0.30), hullH * 0.15, Math.max(2, 3.2 * starScale), 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+    } else if (stageIdx <= 8) {
+      // Stage 7 (LOUDER inverse-square) & Stage 8 (COUNTDOWN fleet eye + searchlights)
+      const loom = (stageIdx === 7 ? (0.85 + stageProg * 0.55) : (1.15 + beatKick * 0.25));
+      const discR = Math.max(18, baseR * loom * 1.25);
+      // Sweeping searchlight cones
+      if (!isGfxUltraLow) {
+        for (let b = 0; b < 3; b++) {
+          const sa = pulseT * 0.9 + (b * Math.PI * 2 / 3);
+          targetCtx.fillStyle = (stageIdx === 8) ? "rgba(255, 23, 68, 0.14)" : "rgba(255, 109, 0, 0.14)";
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx, cy);
+          targetCtx.arc(cx, cy, Math.max(20, discR * 2.4), sa - 0.14, sa + 0.14);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+      }
+      targetCtx.strokeStyle = st.color;
+      targetCtx.lineWidth = 3.2 * starScale;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, discR, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, Math.max(8, discR * 0.58), 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.fillStyle = (stageIdx === 8) ? "#ffffff" : "#ffaa00";
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, Math.max(5, discR * 0.24), 0, Math.PI * 2);
+      targetCtx.fill();
+    } else {
+      // Stage 9: ARRIVAL — THEY'RE HERE Giant Mothership Vortex
+      const motherR = Math.max(28, baseR * (1.45 + beatKick * 0.35));
+      const wings = isGfxLow ? 8 : 14;
+      for (let w = 0; w < wings; w++) {
+        const wa = pulseT * 0.75 + (w * Math.PI * 2 / wings);
+        targetCtx.strokeStyle = (w % 2 === 0) ? "#ffffff" : "#00ffa3";
+        targetCtx.lineWidth = (w % 2 === 0 ? 3.2 : 1.8) * starScale;
+        targetCtx.globalAlpha = 0.78;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx + Math.cos(wa) * (motherR * 0.3), cy + Math.sin(wa) * (motherR * 0.3));
+        targetCtx.lineTo(cx + Math.cos(wa) * (motherR * 1.9), cy + Math.sin(wa) * (motherR * 1.9));
+        targetCtx.stroke();
+      }
+      targetCtx.globalAlpha = 0.95;
+      targetCtx.strokeStyle = "#ff1744";
+      targetCtx.lineWidth = 3.6 * starScale;
+      targetCtx.beginPath();
+      targetCtx.ellipse(cx, cy, motherR * 1.4, motherR * 0.52, Math.sin(pulseT * 0.5) * 0.2, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, Math.max(8, 20 * starScale + beatKick * 6 * starScale), 0, Math.PI * 2);
+      targetCtx.fill();
+    }
+
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
-    const stage = ONE_MIN_STAGES[oneMinStageIdx];
+    const stages = getActiveOneMinStages();
+    const lvlCfg = getActiveOneMinLevelConfig();
+    const stage = stages[oneMinStageIdx] || ONE_MIN_STAGES[oneMinStageIdx];
     const cx = gw / 2;
     const cy = gh / 2;
     const uiScale = Math.max(1.0, (cols || 48) / 48);
@@ -67927,13 +69107,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // 1. Deep Space Observatory Background
     if (isGfxUltraLow) {
-      targetCtx.fillStyle = "#05020a";
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : "#05020a";
       targetCtx.fillRect(0, 0, gw, gh);
     } else {
       const bgGrad = targetCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(gw, gh) * 0.72);
-      bgGrad.addColorStop(0, "#0c0618");
-      bgGrad.addColorStop(0.55, "#06030c");
-      bgGrad.addColorStop(1.0, "#020106");
+      if (oneMinLevel === "alien") {
+        bgGrad.addColorStop(0, "#031c18");
+        bgGrad.addColorStop(0.55, "#020c0e");
+        bgGrad.addColorStop(1.0, "#010406");
+      } else {
+        bgGrad.addColorStop(0, "#0c0618");
+        bgGrad.addColorStop(0.55, "#06030c");
+        bgGrad.addColorStop(1.0, "#020106");
+      }
       targetCtx.fillStyle = bgGrad;
       targetCtx.fillRect(0, 0, gw, gh);
     }
@@ -67941,7 +69127,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     // 2. Observatory HUD Reticle & Grid
     if (!isGfxUltraLow) {
       targetCtx.save();
-      targetCtx.strokeStyle = "rgba(0, 229, 255, 0.04)";
+      targetCtx.strokeStyle = (oneMinLevel === "alien") ? "rgba(0, 255, 163, 0.05)" : "rgba(0, 229, 255, 0.04)";
       targetCtx.lineWidth = 1;
       const step = 40;
       targetCtx.beginPath();
@@ -67954,7 +69140,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.stroke();
 
       // Reticle Crosshairs (ĐÃ BỎ Ô XANH TRÒN Ở GIỮA ĐỂ ĐẤU TRƯỜNG THOÁNG ĐÃNG)
-      targetCtx.strokeStyle = "rgba(255, 51, 102, 0.08)";
+      targetCtx.strokeStyle = (oneMinLevel === "alien") ? "rgba(0, 255, 163, 0.10)" : "rgba(255, 51, 102, 0.08)";
       targetCtx.beginPath();
       targetCtx.moveTo(cx - 240, cy); targetCtx.lineTo(cx - 150, cy);
       targetCtx.moveTo(cx + 150, cy); targetCtx.lineTo(cx + 240, cy);
@@ -67964,9 +69150,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     }
 
-    // 3. THE EVOLVING STELLAR CORE - NGÔI SAO TRỪU TƯỢNG BIẾN ĐỔI THEO TỪNG GIAI ĐOẠN
+    // 3. EVOLVING CORE VISUAL (STAR EXPLODES VS ALIEN INVASION)
     const pulseT = oneMinIdlePhase * 1.5;
-    drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    if (oneMinLevel === "alien") {
+      drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else {
+      drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    }
 
     // 4. Oscilloscope Wave in background (optimized by graphics tier)
     if (!isGfxUltraLow) {
@@ -67985,7 +69175,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const waveSegments = isGfxLow ? 36 : 96;
       for (let i = 0; i <= waveSegments; i++) {
         const xVal = (i / waveSegments) * 4;
-        const yVal = evalOneMinStageWave(oneMinStageIdx, xVal);
+        const yVal = evalActiveOneMinWave(oneMinStageIdx, xVal);
         const px = waveStartX + (i / waveSegments) * wavePlotW;
         const py = waveMidY + (0.5 - yVal) * waveAmp;
         if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
@@ -67994,7 +69184,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       // Scanning Probe Bead tracking active beat progress
       const probeX = waveStartX + oneMinStageProgress * wavePlotW;
-      const probeY = waveMidY + (0.5 - evalOneMinStageWave(oneMinStageIdx, oneMinStageProgress * 4)) * waveAmp;
+      const probeY = waveMidY + (0.5 - evalActiveOneMinWave(oneMinStageIdx, oneMinStageProgress * 4)) * waveAmp;
       targetCtx.fillStyle = "#ffffff";
       if (isGfxHigh) {
         targetCtx.shadowColor = "#ffffff";
@@ -68241,7 +69431,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const hx = (head.x + 0.5) * gridSize;
       const hy = (head.y + 0.5) * gridSize;
       const streamT = performance.now() * 0.02;
-      targetCtx.strokeStyle = "rgba(128, 216, 255, 0.45)";
+      targetCtx.strokeStyle = (oneMinLevel === "alien") ? "rgba(0, 255, 163, 0.50)" : "rgba(128, 216, 255, 0.45)";
       targetCtx.lineWidth = 1.8;
       targetCtx.setLineDash([4, 8]);
       targetCtx.lineDashOffset = streamT;
@@ -68446,14 +69636,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const totalLampsW = lampCount * lampW + (lampCount - 1) * lampGap;
     const startLampX = (gw - totalLampsW) / 2;
     const lampY = gh - (padY + 18 * uiScale);
-    const STAGE_TAGS = ["H", "He", "C", "Ne", "O", "Si", "Fe", "1.44M☉", "COLLAPSE", "SUPERNOVA"];
+    const STAGE_TAGS = lvlCfg.stageTags || ["H", "He", "C", "Ne", "O", "Si", "Fe", "1.44M☉", "COLLAPSE", "SUPERNOVA"];
 
     targetCtx.save();
     for (let i = 0; i < lampCount; i++) {
       const lx = startLampX + i * (lampW + lampGap);
       const isPast = (i < oneMinStageIdx);
       const isCurrent = (i === oneMinStageIdx);
-      const stColor = ONE_MIN_STAGES[i] ? ONE_MIN_STAGES[i].color : "#00e5ff";
+      const stColor = stages[i] ? stages[i].color : "#00e5ff";
 
       if (isCurrent) {
         targetCtx.fillStyle = stColor;
