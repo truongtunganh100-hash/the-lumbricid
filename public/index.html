@@ -66540,32 +66540,62 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           }
         }
 
-        // 2. LƯỠI CƯA TÍM: GIẢM XUỐNG CHỈ 1-2 LƯỠI CƯA, DI CHUYỂN RÕ RÀNG DỄ NÉ
+        // 2. LƯỠI CƯA BẮN ĐẠN TÍM: THÊM VÀI QUẢ CƯA ĐAN XEN CÂN BẰNG THEO ĐỘ KHÓ & BẢN ĐỒ
         if (beatStep % 8 === 4) {
-          const baseSaws = (oneMinDifficulty === "insane") ? 2 : ((oneMinDifficulty === "hard") ? 2 : 1);
-          const sawCount = baseSaws;
+          const baseSaws = (oneMinDifficulty === "insane") ? 4 : ((oneMinDifficulty === "hard") ? 3 : 2);
+          const sawCount = Math.max(baseSaws, Math.round(baseSaws * Math.pow(mapScale, 0.35)));
+          const sawBaseSpd = 195 * speedMult;
+          const sawLife = Math.max(4.0, 6.2 / Math.max(0.65, cfg.spdMult));
           for (let sc = 0; sc < sawCount; sc++) {
             const fromLeft = (sc % 2 === 0);
-            const startX = fromLeft ? -30 : arenaW + 30;
+            const startX = fromLeft ? -30 * mapScale : arenaW + 30 * mapScale;
             const laneFrac = (sc + 0.5) / sawCount;
-            const targetY = arenaH * (0.25 + 0.50 * laneFrac);
-            const sawSpd = (fromLeft ? 170 : -170) * speedMult;
+            const targetY = arenaH * (0.16 + 0.68 * laneFrac);
+            const sawSpd = fromLeft ? sawBaseSpd : -sawBaseSpd;
 
             oneMinBullets.push({
               x: startX,
               y: targetY,
               vx: sawSpd,
-              vy: 0,
+              vy: Math.sin(beatStep * 0.45 + sc * 1.4) * 16 * speedMult,
               radius: 12.0 * bulletSizeMult,
               color: "#aa00ff",
               glow: "#e040fb",
               shape: "saw",
               teeth: 8,
               rot: 0,
-              rotSpeed: fromLeft ? 10.0 : -10.0,
+              rotSpeed: fromLeft ? 10.5 : -10.5,
               isShootingSaw: true,
-              shootTimer: 0.15,
-              life: 4.2
+              shootTimer: 0.16 + (sc % 2) * 0.18,
+              life: sawLife
+            });
+          }
+        }
+        // Thêm cưa đạn quét dọc xen kẽ để đa dạng hướng né ở Màn 6
+        if (beatStep % 16 === 8 && oneMinDifficulty !== "easy") {
+          const vSawCount = (oneMinDifficulty === "insane") ? 2 : 1;
+          const vSawLife = Math.max(3.6, 5.2 / Math.max(0.65, cfg.spdMult));
+          for (let vs = 0; vs < vSawCount; vs++) {
+            const fromTop = (vs % 2 === 0);
+            const startY = fromTop ? -30 * mapScale : arenaH + 30 * mapScale;
+            const targetX = arenaW * (0.28 + 0.44 * ((vs + 0.5) / vSawCount));
+            const vSpd = (fromTop ? 165 : -165) * speedMult;
+
+            oneMinBullets.push({
+              x: targetX,
+              y: startY,
+              vx: 0,
+              vy: vSpd,
+              radius: 11.5 * bulletSizeMult,
+              color: "#d500f9",
+              glow: "#f3e5f5",
+              shape: "saw",
+              teeth: 8,
+              rot: 0,
+              rotSpeed: fromTop ? 11.0 : -11.0,
+              isShootingSaw: true,
+              shootTimer: 0.24,
+              life: vSawLife
             });
           }
         }
@@ -67318,14 +67348,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       if (b.rotSpeed) b.rot += b.rotSpeed * dt;
 
       // 1. CƠ CHẾ LƯỠI CƯA BẮN ĐẠN XUNG QUANH MÀN (MÀN 6 - TÍM)
-      // Tăng thêm một chút đạn (bắn mỗi 0.52s, mỗi lần bắn 2 tia đạn kim cương tím đối xứng)
+      // Bắn đạn kim cương tím đối xứng đều đặn khi cưa xoay lướt qua đấu trường
       if (b.isShootingSaw) {
         b.shootTimer = (b.shootTimer || 0) + dt;
-        if (b.shootTimer >= 0.52) {
+        const shootInterval = (oneMinDifficulty === "insane") ? 0.46 : ((oneMinDifficulty === "hard") ? 0.52 : 0.60);
+        if (b.shootTimer >= shootInterval) {
           b.shootTimer = 0;
-          const sparkCount = (oneMinDifficulty === "insane") ? 3 : 2;
+          const sparkCount = (oneMinDifficulty === "insane") ? 4 : ((oneMinDifficulty === "hard") ? 3 : 2);
           const baseAngle = b.rot || 0;
-          const sparkSpeed = 115 * ((ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult) * mapScale;
+          const sparkSpeed = 120 * ((ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult) * mapScale;
           for (let sp = 0; sp < sparkCount; sp++) {
             const sa = baseAngle + (sp * Math.PI * 2 / sparkCount);
             oneMinBullets.push({
@@ -67536,6 +67567,349 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   // =========================================================================
   // WORLD RENDERER & VISUALS (HOW A STAR EXPLODES / PIXEL ART ATLAS STYLING)
   // =========================================================================
+  const ONE_MIN_STAR_STAGE_STYLES = [
+    { color: "#00e5ff", glow: "#33f6ff", coreColor: "#ffffff", rings: 2, ringColor: "rgba(0, 229, 255, 0.24)", lobes: 3, wobble: 0.055, spin: 0.55, instability: 0.10, flareCount: 5 },
+    { color: "#ff8800", glow: "#ffaa33", coreColor: "#fff3e0", rings: 3, ringColor: "rgba(255, 136, 0, 0.25)", lobes: 4, wobble: 0.070, spin: 0.75, instability: 0.20, flareCount: 6 },
+    { color: "#ffdd00", glow: "#ffee55", coreColor: "#ffffff", rings: 3, ringColor: "rgba(255, 221, 0, 0.26)", lobes: 5, wobble: 0.082, spin: 0.95, instability: 0.32, flareCount: 7 },
+    { color: "#00e676", glow: "#69f0ae", coreColor: "#e8f5e9", rings: 3, ringColor: "rgba(0, 230, 118, 0.28)", lobes: 6, wobble: 0.095, spin: 1.15, instability: 0.45, flareCount: 8 },
+    { color: "#00b0ff", glow: "#40c4ff", coreColor: "#ffffff", rings: 3, ringColor: "rgba(0, 176, 255, 0.28)", lobes: 5, wobble: 0.108, spin: 1.35, instability: 0.58, flareCount: 8 },
+    { color: "#b388ff", glow: "#e0b0ff", coreColor: "#f3e5f5", rings: 4, ringColor: "rgba(179, 136, 255, 0.30)", lobes: 7, wobble: 0.122, spin: 1.55, instability: 0.72, flareCount: 10 },
+    { color: "#ff1744", glow: "#ff6e7f", coreColor: "#ffffff", rings: 4, ringColor: "rgba(255, 23, 68, 0.32)", lobes: 8, wobble: 0.138, spin: 1.85, instability: 0.86, flareCount: 12 },
+    { color: "#ff0055", glow: "#ffffff", coreColor: "#ffffff", rings: 4, ringColor: "rgba(255, 0, 85, 0.38)", lobes: 9, wobble: 0.155, spin: 2.20, instability: 1.00, flareCount: 14 }
+  ];
+
+  function traceOneMinMorphRing(ctx, cx, cy, baseR, phase, lobes, amp1, amp2, steps) {
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const theta = (i / steps) * Math.PI * 2;
+      const harmonic = 1
+        + amp1 * Math.sin(lobes * theta + phase)
+        + amp2 * Math.cos((lobes + 2) * theta - phase * 1.45);
+      const r = baseR * harmonic;
+      const px = cx + Math.cos(theta) * r;
+      const py = cy + Math.sin(theta) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, stageIdx, stageProg, playTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+    const starMaxR = Math.min(gw, gh) * 0.35;
+    const beatPhase = (oneMinState === "playing") ? ((playTime * 2.1667) % 1) : ((pulseT * 0.35) % 1);
+    const beatKick = Math.pow(Math.max(0, 1 - beatPhase), 2.3);
+    const contourSteps = isGfxUltraLow ? 22 : (isGfxLow ? 34 : 56);
+
+    if (stageIdx < 8) {
+      const curStyle = ONE_MIN_STAR_STAGE_STYLES[stageIdx] || ONE_MIN_STAR_STAGE_STYLES[0];
+      const jitterAmt = curStyle.instability * 2.6 * starScale;
+      const jx = (stageIdx >= 6) ? Math.sin(pulseT * 19.3) * jitterAmt : 0;
+      const jy = (stageIdx >= 6) ? Math.cos(pulseT * 23.7) * jitterAmt : 0;
+      const scx = cx + jx;
+      const scy = cy + jy;
+
+      const stageGrowth = 1 + stageIdx * 0.045 + stageProg * 0.04;
+      const breathR = Math.sin(pulseT * 2.6) * 4.2 + beatKick * (5.5 + curStyle.instability * 5.0);
+      const coreR = (40 * stageGrowth + breathR) * starScale;
+
+      // 1. Vầng hào quang plasma khuếch tán theo nhịp đập
+      if (!isGfxUltraLow) {
+        const auraR = coreR * (1.95 + beatKick * 0.25);
+        const auraGrad = targetCtx.createRadialGradient(scx, scy, coreR * 0.12, scx, scy, auraR);
+        auraGrad.addColorStop(0, curStyle.coreColor);
+        auraGrad.addColorStop(0.28, curStyle.color + "55");
+        auraGrad.addColorStop(0.65, curStyle.color + "1c");
+        auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        targetCtx.fillStyle = auraGrad;
+        targetCtx.beginPath();
+        targetCtx.arc(scx, scy, auraR, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // 2. Các mặt phẳng quỹ đạo từ trường 3D nghiêng xoay ngược chiều nhau
+      for (let r = 1; r <= curStyle.rings; r++) {
+        const orbitR = coreR + (r * 25 + Math.sin(pulseT * 2.1 + r * 1.3) * 4) * starScale;
+        const tiltAngle = pulseT * (r % 2 === 0 ? 0.28 : -0.24) + r * (Math.PI / 4);
+        const tiltCompress = 0.36 + 0.18 * Math.sin(pulseT * 0.8 + r * 1.7);
+
+        targetCtx.save();
+        targetCtx.translate(scx, scy);
+        targetCtx.rotate(tiltAngle);
+        targetCtx.scale(1, tiltCompress);
+        targetCtx.strokeStyle = curStyle.ringColor;
+        targetCtx.lineWidth = (1.6 + beatKick * 0.6) * starScale;
+        if (!isGfxUltraLow) {
+          targetCtx.setLineDash([18 * starScale, 10 * starScale]);
+          targetCtx.lineDashOffset = (r % 2 === 0 ? 1 : -1) * pulseT * 24 * starScale;
+        }
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, orbitR, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+
+        // Hạt plasma năng lượng chạy dọc theo quỹ đạo nghiêng 3D
+        const orbAngle = pulseT * (1.35 / Math.sqrt(r)) * (r % 2 === 0 ? 1 : -1) + (r * Math.PI / 2);
+        const ox = Math.cos(orbAngle) * orbitR;
+        const oy = Math.sin(orbAngle) * orbitR;
+        targetCtx.fillStyle = curStyle.glow;
+        targetCtx.beginPath();
+        targetCtx.arc(ox, oy, (2.6 + beatKick * 0.9) * starScale, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+
+      // 3. Các lớp vỏ tổng hợp hạt nhân đồng tâm biến dạng hữu cơ (Onion-Skin Morphing Shells)
+      const visibleShells = Math.min(stageIdx + 2, 7);
+      for (let sh = visibleShells - 1; sh >= 0; sh--) {
+        const shellStyle = ONE_MIN_STAR_STAGE_STYLES[Math.min(stageIdx, sh)] || curStyle;
+        const layerFrac = (sh + 1) / visibleShells;
+        const birthScale = (sh === 0 && stageIdx > 0) ? (0.45 + 0.55 * stageProg) : 1.0;
+        const shellR = coreR * (0.28 + 0.72 * layerFrac) * birthScale;
+        const dirSign = (sh % 2 === 0) ? 1 : -1;
+        const phase = pulseT * curStyle.spin * dirSign * (1.0 + sh * 0.18) + sh * 1.1;
+        const wAmp1 = curStyle.wobble * (0.65 + 0.55 * layerFrac + beatKick * 0.28);
+        const wAmp2 = wAmp1 * 0.55;
+
+        traceOneMinMorphRing(targetCtx, scx, scy, shellR, phase, curStyle.lobes + (sh % 3), wAmp1, wAmp2, contourSteps);
+        targetCtx.fillStyle = shellStyle.color + (sh === visibleShells - 1 ? "18" : "24");
+        targetCtx.fill();
+        targetCtx.strokeStyle = (sh === visibleShells - 1) ? curStyle.color : (shellStyle.glow + "aa");
+        targetCtx.lineWidth = ((sh === visibleShells - 1) ? 2.5 : 1.5) * starScale;
+        if (isGfxHigh && sh === visibleShells - 1) {
+          targetCtx.shadowColor = curStyle.glow;
+          targetCtx.shadowBlur = 18;
+        } else {
+          targetCtx.shadowBlur = 0;
+        }
+        targetCtx.stroke();
+      }
+      targetCtx.shadowBlur = 0;
+
+      // 4. Lưới cộng hưởng hình học trừu tượng xoay ngược chiều bên trong lõi sao
+      const webVerts = Math.max(4, curStyle.lobes + 1);
+      for (let wLayer = 0; wLayer < 2; wLayer++) {
+        const wR = coreR * (wLayer === 0 ? 0.56 : 0.34) * (1 + beatKick * 0.12);
+        const wRot = pulseT * (wLayer === 0 ? 0.9 : -1.45) * curStyle.spin;
+        targetCtx.strokeStyle = wLayer === 0 ? (curStyle.glow + "88") : (curStyle.coreColor + "aa");
+        targetCtx.lineWidth = 1.2 * starScale;
+        targetCtx.beginPath();
+        const stepJump = (webVerts >= 5) ? 2 : 1;
+        for (let v = 0; v <= webVerts; v++) {
+          const idxV = (v * stepJump) % webVerts;
+          const a = wRot + (idxV / webVerts) * Math.PI * 2;
+          const wobble = 1 + 0.12 * Math.sin(pulseT * 3.5 + v * 1.4);
+          const px = scx + Math.cos(a) * wR * wobble;
+          const py = scy + Math.sin(a) * wR * wobble;
+          if (v === 0) targetCtx.moveTo(px, py);
+          else targetCtx.lineTo(px, py);
+        }
+        targetCtx.stroke();
+      }
+
+      // 5. Hạt nhân trắng trung tâm đập theo nhịp
+      const innerNucleusR = (9 + beatKick * 5 + stageIdx * 0.8) * starScale;
+      targetCtx.fillStyle = curStyle.coreColor;
+      if (isGfxHigh) {
+        targetCtx.shadowColor = curStyle.glow;
+        targetCtx.shadowBlur = 14;
+      }
+      targetCtx.beginPath();
+      targetCtx.arc(scx, scy, innerNucleusR, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.shadowBlur = 0;
+
+      // 6. Vòng cung tai lửa mặt trời (Solar Prominence Loops) & tia bức xạ uốn lượn
+      if (!isGfxUltraLow) {
+        const fCount = curStyle.flareCount;
+        targetCtx.strokeStyle = curStyle.glow + "aa";
+        targetCtx.lineWidth = 1.8 * starScale;
+        for (let f = 0; f < fCount; f++) {
+          const a1 = (f / fCount) * Math.PI * 2 + pulseT * 0.42;
+          const arcSpan = 0.34 + 0.12 * Math.sin(pulseT * 2.5 + f);
+          const a2 = a1 + arcSpan;
+          const midA = (a1 + a2) * 0.5;
+          const archH = coreR * (1.28 + 0.24 * Math.sin(pulseT * 4.2 + f * 1.7) + beatKick * 0.22);
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(scx + Math.cos(a1) * coreR * 0.94, scy + Math.sin(a1) * coreR * 0.94);
+          targetCtx.quadraticCurveTo(
+            scx + Math.cos(midA) * archH,
+            scy + Math.sin(midA) * archH,
+            scx + Math.cos(a2) * coreR * 0.94,
+            scy + Math.sin(a2) * coreR * 0.94
+          );
+          targetCtx.stroke();
+        }
+      }
+
+      // 7. Màn 7 & 8 (Iron -> Chandrasekhar 1.44 M☉): Sóng nén sụp đổ hút ngược vào tâm
+      if (stageIdx >= 6) {
+        const ringCount = (stageIdx === 7) ? 3 : 2;
+        for (let cr = 0; cr < ringCount; cr++) {
+          const cProg = (pulseT * (stageIdx === 7 ? 0.72 : 0.48) + cr / ringCount) % 1;
+          const cRad = coreR * (2.25 - cProg * 1.55);
+          const cAlpha = Math.sin(cProg * Math.PI) * (stageIdx === 7 ? 0.72 : 0.45);
+          targetCtx.strokeStyle = (stageIdx === 7) ? `rgba(255, 23, 68, ${cAlpha})` : `rgba(255, 110, 127, ${cAlpha})`;
+          targetCtx.lineWidth = 2.0 * starScale;
+          traceOneMinMorphRing(targetCtx, scx, scy, cRad, -pulseT * 2.4 + cr, 6, 0.08, 0.05, Math.min(36, contourSteps));
+          targetCtx.stroke();
+        }
+      }
+    } else if (stageIdx === 8) {
+      // =========================================================================
+      // MÀN 9: HỐ TRẮNG SIÊU KHỔNG LỒ SỤP ĐỔ (CORE COLLAPSE SINGULARITY)
+      // =========================================================================
+      const vortexTime = pulseT * 0.78;
+      const suctionR = starMaxR * 1.38;
+
+      if (!isGfxUltraLow) {
+        const suctionGrad = targetCtx.createRadialGradient(cx, cy, 10 * starScale, cx, cy, suctionR);
+        suctionGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        suctionGrad.addColorStop(0.18, "rgba(128, 216, 255, 0.48)");
+        suctionGrad.addColorStop(0.50, "rgba(224, 64, 251, 0.22)");
+        suctionGrad.addColorStop(0.85, "rgba(0, 229, 255, 0.08)");
+        suctionGrad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+        targetCtx.fillStyle = suctionGrad;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, suctionR, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // Các cánh xoắn ốc bồi tụ năng lượng cuộn tròn vào tâm
+      const armCount = isGfxLow ? 4 : 8;
+      targetCtx.lineWidth = 2.2 * starScale;
+      for (let a = 0; a < armCount; a++) {
+        const baseAngle = (a / armCount) * Math.PI * 2 - vortexTime * 2.2;
+        targetCtx.strokeStyle = (a % 2 === 0) ? "rgba(255, 255, 255, 0.75)" : "rgba(0, 229, 255, 0.65)";
+        targetCtx.beginPath();
+        for (let step = 0; step < 24; step++) {
+          const t = step / 24;
+          const r = suctionR * (1 - t * 0.92);
+          const spiralAngle = baseAngle + t * 2.9;
+          const px = cx + Math.cos(spiralAngle) * r;
+          const py = cy + Math.sin(spiralAngle) * r;
+          if (step === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
+        }
+        targetCtx.stroke();
+      }
+
+      // Các vòng Event Horizon méo mó co rút dồn dập vào điểm kỳ dị
+      for (let ring = 1; ring <= 3; ring++) {
+        const rFrac = 1 - ((vortexTime * 0.48 + ring * 0.33) % 1);
+        const rRad = Math.max(12 * starScale, rFrac * suctionR * 0.78);
+        const alpha = Math.sin(rFrac * Math.PI) * 0.75;
+        targetCtx.strokeStyle = `rgba(179, 136, 255, ${alpha})`;
+        targetCtx.lineWidth = 2.0 * starScale;
+        traceOneMinMorphRing(targetCtx, cx, cy, rRad, vortexTime * 3.0 + ring, 5, 0.09, 0.06, Math.min(36, contourSteps));
+        targetCtx.stroke();
+      }
+
+      // Chùm phản lực chuẩn tinh hình nón đối xứng xoay chuyển
+      const jetLen = suctionR * 0.98;
+      const jetAngle = pulseT * 0.85;
+      if (!isGfxUltraLow) {
+        targetCtx.fillStyle = "rgba(0, 229, 255, 0.16)";
+        for (let side = -1; side <= 1; side += 2) {
+          const ja = jetAngle + (side < 0 ? Math.PI : 0);
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx, cy);
+          targetCtx.lineTo(cx + Math.cos(ja - 0.09) * jetLen, cy + Math.sin(ja - 0.09) * jetLen);
+          targetCtx.lineTo(cx + Math.cos(ja + 0.09) * jetLen, cy + Math.sin(ja + 0.09) * jetLen);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+      }
+      targetCtx.strokeStyle = "rgba(0, 229, 255, 0.88)";
+      targetCtx.lineWidth = 3.0 * starScale;
+      targetCtx.beginPath();
+      targetCtx.moveTo(cx - Math.cos(jetAngle) * jetLen, cy - Math.sin(jetAngle) * jetLen);
+      targetCtx.lineTo(cx + Math.cos(jetAngle) * jetLen, cy + Math.sin(jetAngle) * jetLen);
+      targetCtx.stroke();
+
+      // Lõi Hố Trắng biến dạng rung động chói sáng
+      const whiteHoleR = (26 + Math.sin(vortexTime * 14) * 5 + beatKick * 6) * starScale;
+      targetCtx.fillStyle = "#ffffff";
+      if (isGfxHigh) {
+        targetCtx.shadowColor = "#00e5ff";
+        targetCtx.shadowBlur = 36;
+      }
+      traceOneMinMorphRing(targetCtx, cx, cy, whiteHoleR, -vortexTime * 5.0, 6, 0.09, 0.06, Math.min(32, contourSteps));
+      targetCtx.fill();
+      targetCtx.shadowBlur = 0;
+
+      targetCtx.strokeStyle = "#e040fb";
+      targetCtx.lineWidth = 3.4 * starScale;
+      traceOneMinMorphRing(targetCtx, cx, cy, whiteHoleR + 5 * starScale, vortexTime * 4.0, 6, 0.11, 0.07, Math.min(32, contourSteps));
+      targetCtx.stroke();
+    } else {
+      // =========================================================================
+      // MÀN 10: SUPERNOVA TOÀN CẢNH PHÁT NỔ CẦU VỒNG & SAO NEUTRON PULSAR
+      // =========================================================================
+      const waveProg = Math.min(1.0, stageProg);
+      const blastR = (gw * 0.72) * Math.pow(Math.max(0.04, waveProg), 0.40);
+
+      if (!isGfxUltraLow) {
+        const nebulaGrad = targetCtx.createRadialGradient(cx, cy, blastR * 0.12, cx, cy, blastR);
+        nebulaGrad.addColorStop(0, "rgba(255, 255, 255, 0.68)");
+        nebulaGrad.addColorStop(0.24, "rgba(224, 64, 251, 0.36)");
+        nebulaGrad.addColorStop(0.54, "rgba(0, 229, 255, 0.28)");
+        nebulaGrad.addColorStop(0.84, "rgba(255, 171, 0, 0.22)");
+        nebulaGrad.addColorStop(1.0, "rgba(124, 77, 255, 0.0)");
+        targetCtx.fillStyle = nebulaGrad;
+        traceOneMinMorphRing(targetCtx, cx, cy, blastR, pulseT * 1.1, 7, 0.07, 0.05, contourSteps);
+        targetCtx.fill();
+      }
+
+      // Mặt sóng xung kích bất đối xứng Rayleigh-Taylor giãn nở
+      targetCtx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      targetCtx.lineWidth = 3.5 * starScale;
+      if (isGfxHigh) {
+        targetCtx.shadowColor = "#ffffff";
+        targetCtx.shadowBlur = 24;
+      }
+      traceOneMinMorphRing(targetCtx, cx, cy, blastR, pulseT * 1.1, 7, 0.07, 0.05, contourSteps);
+      targetCtx.stroke();
+      targetCtx.shadowBlur = 0;
+
+      // Sóng xung kích thứ cấp xoay ngược chiều bên trong
+      targetCtx.strokeStyle = "rgba(0, 229, 255, 0.55)";
+      targetCtx.lineWidth = 2.0 * starScale;
+      traceOneMinMorphRing(targetCtx, cx, cy, blastR * 0.62, -pulseT * 1.6, 5, 0.11, 0.06, Math.min(40, contourSteps));
+      targetCtx.stroke();
+
+      // Vòng từ trường nghiêng của sao Neutron Pulsar
+      for (let pr = 0; pr < 2; pr++) {
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate(pulseT * (pr === 0 ? 1.8 : -1.5) + pr * Math.PI / 2);
+        targetCtx.scale(1, 0.34);
+        targetCtx.strokeStyle = pr === 0 ? "rgba(0, 229, 255, 0.72)" : "rgba(255, 51, 102, 0.72)";
+        targetCtx.lineWidth = 2.2 * starScale;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, (44 + beatKick * 10 + pr * 16) * starScale, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      // Chùm tia Pulsar xoay nhanh ở tâm
+      const jetAngle = pulseT * 3.4;
+      const jetLen = (95 + beatKick * 22) * starScale;
+      targetCtx.strokeStyle = "#00e5ff";
+      targetCtx.lineWidth = 3.2 * starScale;
+      targetCtx.beginPath();
+      targetCtx.moveTo(cx - Math.cos(jetAngle) * jetLen, cy - Math.sin(jetAngle) * jetLen);
+      targetCtx.lineTo(cx + Math.cos(jetAngle) * jetLen, cy + Math.sin(jetAngle) * jetLen);
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, (18 + beatKick * 5) * starScale, 0, Math.PI * 2);
+      targetCtx.fill();
+    }
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
@@ -67590,209 +67964,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     }
 
-    // 3. THE EVOLVING STELLAR CORE - Ô TRÒN VŨ TRỤ TRUNG TÂM ĐA DẠNG SẮC THÁI QUA TỪNG MÀN CHƠI
-    targetCtx.save();
-    const starMaxR = Math.min(gw, gh) * 0.35;
+    // 3. THE EVOLVING STELLAR CORE - NGÔI SAO TRỪU TƯỢNG BIẾN ĐỔI THEO TỪNG GIAI ĐOẠN
     const pulseT = oneMinIdlePhase * 1.5;
-
-    if (oneMinStageIdx < 8) {
-      // Cấu trúc hạch sao đa dạng theo 8 giai đoạn phân rã hạt nhân (Hydrogen -> Iron -> Chandrasekhar)
-      const stageStarStyles = [
-        { color: "#00e5ff", glow: "#33f6ff", coreColor: "#ffffff", rings: 2, ringColor: "rgba(0, 229, 255, 0.18)", flareCount: 4, name: "HYDROGEN" },
-        { color: "#ff8800", glow: "#ffaa33", coreColor: "#fff3e0", rings: 3, ringColor: "rgba(255, 136, 0, 0.20)", flareCount: 6, name: "HELIUM" },
-        { color: "#ffdd00", glow: "#ffee55", coreColor: "#ffffff", rings: 2, ringColor: "rgba(255, 221, 0, 0.22)", flareCount: 6, name: "CARBON" },
-        { color: "#00e676", glow: "#69f0ae", coreColor: "#e8f5e9", rings: 3, ringColor: "rgba(0, 230, 118, 0.22)", flareCount: 8, name: "NEON" },
-        { color: "#00b0ff", glow: "#40c4ff", coreColor: "#ffffff", rings: 2, ringColor: "rgba(0, 176, 255, 0.22)", flareCount: 6, name: "OXYGEN" },
-        { color: "#b388ff", glow: "#d1c4e9", coreColor: "#f3e5f5", rings: 3, ringColor: "rgba(179, 136, 255, 0.24)", flareCount: 8, name: "SILICON" },
-        { color: "#ff1744", glow: "#ff5252", coreColor: "#ffffff", rings: 3, ringColor: "rgba(255, 23, 68, 0.28)", flareCount: 10, name: "IRON" },
-        { color: "#ff0055", glow: "#ffffff", coreColor: "#ffffff", rings: 4, ringColor: "rgba(255, 0, 85, 0.35)", flareCount: 12, name: "CHANDRASEKHAR" }
-      ];
-      const curStyle = stageStarStyles[oneMinStageIdx] || stageStarStyles[0];
-
-      // A. Vành hào quang đồng tâm bán trong suốt (Semi-transparent Aura Ring)
-      const auraPulse = Math.sin(pulseT * 3.2) * 5;
-      const coreR = (38 + auraPulse) * starScale;
-
-      if (!isGfxUltraLow) {
-        const auraGrad = targetCtx.createRadialGradient(cx, cy, coreR * 0.2, cx, cy, coreR * 1.8);
-        auraGrad.addColorStop(0, curStyle.coreColor);
-        auraGrad.addColorStop(0.35, curStyle.color + "55");
-        auraGrad.addColorStop(0.75, curStyle.color + "18");
-        auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        targetCtx.fillStyle = auraGrad;
-        targetCtx.beginPath();
-        targetCtx.arc(cx, cy, coreR * 1.8, 0, Math.PI * 2);
-        targetCtx.fill();
-      }
-
-      // B. Các vòng quỹ đạo đồng tâm thanh mảnh tinh tế
-      for (let r = 1; r <= curStyle.rings; r++) {
-        const ringRad = coreR + (r * 28 + Math.sin(pulseT * 2 + r) * 3) * starScale;
-        targetCtx.strokeStyle = curStyle.ringColor;
-        targetCtx.lineWidth = 1.4 * starScale;
-        targetCtx.beginPath();
-        targetCtx.arc(cx, cy, ringRad, 0, Math.PI * 2);
-        targetCtx.stroke();
-
-        // Điểm hạt năng lượng chuyển động trên vòng
-        const orbAngle = pulseT * (1.2 / r) + (r * Math.PI / 3);
-        targetCtx.fillStyle = curStyle.glow;
-        targetCtx.beginPath();
-        targetCtx.arc(cx + Math.cos(orbAngle) * ringRad, cy + Math.sin(orbAngle) * ringRad, 2.5 * starScale, 0, Math.PI * 2);
-        targetCtx.fill();
-      }
-
-      // C. Lõi sao sáng trung tâm (Evolving Stellar Nucleus)
-      targetCtx.strokeStyle = curStyle.color;
-      targetCtx.lineWidth = 2.4 * starScale;
-      if (isGfxHigh) {
-        targetCtx.shadowColor = curStyle.glow;
-        targetCtx.shadowBlur = 18;
-      }
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      targetCtx.stroke();
-
-      // D. Các tia lửa bức xạ nhật hoa xoay tròn (Rotating Solar Corona Prominences)
-      if (!isGfxUltraLow) {
-        const fCount = curStyle.flareCount;
-        targetCtx.strokeStyle = curStyle.glow + "99";
-        targetCtx.lineWidth = 2.0 * starScale;
-        for (let f = 0; f < fCount; f++) {
-          const a = (f / fCount) * Math.PI * 2 + pulseT * 0.4;
-          const fLen = (14 + Math.sin(pulseT * 4 + f * 1.8) * 8) * starScale;
-          targetCtx.beginPath();
-          targetCtx.moveTo(cx + Math.cos(a) * coreR, cy + Math.sin(a) * coreR);
-          targetCtx.lineTo(cx + Math.cos(a) * (coreR + fLen), cy + Math.sin(a) * (coreR + fLen));
-          targetCtx.stroke();
-        }
-      }
-    } else if (oneMinStageIdx === 8) {
-      // =========================================================================
-      // MÀN 9: HỐ TRẮNG SIÊU KHỔNG LỒ SỤP ĐỔ (CORE COLLAPSE SINGULARITY) CỰC KỲ ẤN TƯỢNG
-      // =========================================================================
-      const vortexTime = performance.now() * 0.0035;
-
-      // 1. Vùng không thời gian biến dạng xoáy ốc (Swirling Inward Space-Time Grid)
-      const suctionR = starMaxR * 1.35;
-      if (!isGfxUltraLow) {
-        const suctionGrad = targetCtx.createRadialGradient(cx, cy, 10, cx, cy, suctionR);
-        suctionGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-        suctionGrad.addColorStop(0.18, "rgba(128, 216, 255, 0.45)");
-        suctionGrad.addColorStop(0.50, "rgba(224, 64, 251, 0.20)");
-        suctionGrad.addColorStop(0.85, "rgba(0, 229, 255, 0.08)");
-        suctionGrad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
-        targetCtx.fillStyle = suctionGrad;
-        targetCtx.beginPath();
-        targetCtx.arc(cx, cy, suctionR, 0, Math.PI * 2);
-        targetCtx.fill();
-      }
-
-      // 2. 8 cánh xoắn ốc bồi tụ năng lượng (8 Spiral Accretion Arms) cuộn tròn hút vào tâm
-      const armCount = isGfxLow ? 4 : 8;
-      targetCtx.lineWidth = 2.2;
-      for (let a = 0; a < armCount; a++) {
-        const baseAngle = (a / armCount) * Math.PI * 2 - vortexTime * 2.2;
-        targetCtx.strokeStyle = (a % 2 === 0) ? "rgba(255, 255, 255, 0.75)" : "rgba(0, 229, 255, 0.65)";
-        targetCtx.beginPath();
-        for (let step = 0; step < 24; step++) {
-          const t = step / 24;
-          const r = suctionR * (1 - t * 0.92);
-          const spiralAngle = baseAngle + t * 2.8;
-          const px = cx + Math.cos(spiralAngle) * r;
-          const py = cy + Math.sin(spiralAngle) * r;
-          if (step === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
-        }
-        targetCtx.stroke();
-      }
-
-      // 3. Các vòng Event Horizon chấn động co rút dồn dập
-      for (let ring = 1; ring <= 3; ring++) {
-        const rRad = ((vortexTime * 60 + ring * 45) % (suctionR * 0.75));
-        const alpha = Math.max(0, 1 - rRad / (suctionR * 0.75));
-        targetCtx.strokeStyle = `rgba(179, 136, 255, ${alpha * 0.7})`;
-        targetCtx.lineWidth = 2.0;
-        targetCtx.beginPath();
-        targetCtx.arc(cx, cy, Math.max(12, rRad), 0, Math.PI * 2);
-        targetCtx.stroke();
-      }
-
-      // 4. Lõi Hố Trắng cực quang sáng lóa chói mắt (Blinding Pure-White Core)
-      const whiteHoleR = (26 + Math.sin(vortexTime * 14) * 5) * starScale;
-      targetCtx.fillStyle = "#ffffff";
-      if (isGfxHigh) {
-        targetCtx.shadowColor = "#00e5ff";
-        targetCtx.shadowBlur = 36;
-      }
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, whiteHoleR, 0, Math.PI * 2);
-      targetCtx.fill();
-
-      // Vành quang sai sắc ký tím/hồng bọc ngoài lõi trắng
-      targetCtx.strokeStyle = "#e040fb";
-      targetCtx.lineWidth = 3.5 * starScale;
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, whiteHoleR + 4 * starScale, 0, Math.PI * 2);
-      targetCtx.stroke();
-
-      // 5. Luồng phản lực chuẩn tinh (Relativistic Polar Jets) phóng xuyên không gian
-      const jetLen = suctionR * 0.95;
-      const jetAngle = pulseT * 0.8;
-      targetCtx.strokeStyle = "rgba(0, 229, 255, 0.85)";
-      targetCtx.lineWidth = 3.0 * starScale;
-      targetCtx.beginPath();
-      targetCtx.moveTo(cx - Math.cos(jetAngle) * jetLen, cy - Math.sin(jetAngle) * jetLen);
-      targetCtx.lineTo(cx + Math.cos(jetAngle) * jetLen, cy + Math.sin(jetAngle) * jetLen);
-      targetCtx.stroke();
-
-    } else {
-      // =========================================================================
-      // MÀN 10: SUPERNOVA TOÀN CẢNH PHÁT NỔ CẦU VỒNG HOÀNH TRÁNG
-      // =========================================================================
-      const waveProg = Math.min(1.0, oneMinStageProgress);
-      const blastR = (gw * 0.72) * Math.pow(Math.max(0.04, waveProg), 0.40);
-
-      // Tinh vân tàn dư Supernova đa sắc cầu vồng
-      if (!isGfxUltraLow) {
-        const nebulaGrad = targetCtx.createRadialGradient(cx, cy, blastR * 0.15, cx, cy, blastR);
-        nebulaGrad.addColorStop(0, "rgba(255, 255, 255, 0.65)");
-        nebulaGrad.addColorStop(0.25, "rgba(224, 64, 251, 0.35)");
-        nebulaGrad.addColorStop(0.55, "rgba(0, 229, 255, 0.28)");
-        nebulaGrad.addColorStop(0.85, "rgba(255, 171, 0, 0.22)");
-        nebulaGrad.addColorStop(1.0, "rgba(124, 77, 255, 0.0)");
-        targetCtx.fillStyle = nebulaGrad;
-        targetCtx.beginPath();
-        targetCtx.arc(cx, cy, blastR, 0, Math.PI * 2);
-        targetCtx.fill();
-      }
-
-      // Vòng sóng xung kích tương đối tính sáng rực
-      targetCtx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-      targetCtx.lineWidth = 3.5;
-      if (isGfxHigh) {
-        targetCtx.shadowColor = "#ffffff";
-        targetCtx.shadowBlur = 24;
-      }
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, blastR, 0, Math.PI * 2);
-      targetCtx.stroke();
-
-      // Sao Neutron Pulsar xoay tít ở tâm
-      const jetAngle = pulseT * 3.2;
-      const jetLen = 95 * starScale;
-      targetCtx.strokeStyle = "#00e5ff";
-      targetCtx.lineWidth = 3.2 * starScale;
-      targetCtx.beginPath();
-      targetCtx.moveTo(cx - Math.cos(jetAngle) * jetLen, cy - Math.sin(jetAngle) * jetLen);
-      targetCtx.lineTo(cx + Math.cos(jetAngle) * jetLen, cy + Math.sin(jetAngle) * jetLen);
-      targetCtx.stroke();
-
-      targetCtx.fillStyle = "#ffffff";
-      targetCtx.beginPath();
-      targetCtx.arc(cx, cy, 18 * starScale, 0, Math.PI * 2);
-      targetCtx.fill();
-    }
-    targetCtx.restore();
+    drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
 
     // 4. Oscilloscope Wave in background (optimized by graphics tier)
     if (!isGfxUltraLow) {
