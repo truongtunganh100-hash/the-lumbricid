@@ -52,11 +52,43 @@ const server = http.createServer((req, res) => {
         return;
       }
       const ext = path.extname(filePath).toLowerCase();
-      res.writeHead(200, {
-        "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
+      const contentType = MIME_TYPES[ext] || "application/octet-stream";
+      const totalLen = data.length;
+      const rangeHeader = req.headers && req.headers.range;
+      const baseHeaders = {
+        "Content-Type": contentType,
+        "Accept-Ranges": "bytes",
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "Pragma": "no-cache",
         "Expires": "0"
+      };
+      if (rangeHeader && totalLen > 0) {
+        const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+        if (match) {
+          let start = match[1] === "" ? 0 : parseInt(match[1], 10);
+          let end = match[2] === "" ? totalLen - 1 : parseInt(match[2], 10);
+          if (match[1] === "" && match[2] !== "") {
+            start = Math.max(0, totalLen - end);
+            end = totalLen - 1;
+          }
+          if (isNaN(start) || isNaN(end) || start < 0 || end >= totalLen || start > end) {
+            res.writeHead(416, { "Content-Range": `bytes */${totalLen}` });
+            res.end();
+            return;
+          }
+          const chunk = data.subarray(start, end + 1);
+          res.writeHead(206, {
+            ...baseHeaders,
+            "Content-Range": `bytes ${start}-${end}/${totalLen}`,
+            "Content-Length": chunk.length
+          });
+          res.end(chunk);
+          return;
+        }
+      }
+      res.writeHead(200, {
+        ...baseHeaders,
+        "Content-Length": totalLen
       });
       res.end(data);
     });

@@ -19914,6 +19914,12 @@
       currentBgmVolume = val;
       menuBgm.volume = val;
       gameBgm.volume = val;
+      if (typeof oneMinAudio !== "undefined" && oneMinAudio) {
+        oneMinAudio.volume = val;
+      }
+      if (typeof oneMinSynth !== "undefined" && oneMinSynth && oneMinSynth.masterGain && oneMinSynth.audioCtx) {
+        oneMinSynth.masterGain.gain.setTargetAtTime(0.45 * val, oneMinSynth.audioCtx.currentTime, 0.02);
+      }
       if (save) localStorage.setItem(BGM_VOLUME_STORAGE_KEY, val.toString());
       updateMusicVolumeUI(val);
     }
@@ -45265,10 +45271,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       initAudio();
       if (isMenuMode || isPaused || gameOver) return;
       if (gameWin) {
+        if (e.target && e.target.closest && e.target.closest("#gamewin-overlay, #gameover-overlay, #pause-overlay, #control-panel")) return;
         returnToMainMenu();
         return;
       }
-      if (e.target.closest("#control-panel") || e.target.closest("#pause-overlay") || e.target.closest("#gameover-overlay") || e.target.closest("#gamewin-overlay") || e.target.closest("#dpad-container") || e.target.closest("#lan-opponent-pane") || e.target.closest("#pvp-hud") || e.target.closest("#pvp-exit-btn") || e.target.closest("#pvp-exit-confirm") || e.target.closest("#pvp-round-over-overlay")) return;
+      if (e.target.closest("#control-panel") || e.target.closest("#mobile-action-buttons") || e.target.closest("#roll-btn-fab") || e.target.closest("#pause-overlay") || e.target.closest("#gameover-overlay") || e.target.closest("#gamewin-overlay") || e.target.closest("#dpad-container") || e.target.closest("#lan-opponent-pane") || e.target.closest("#pvp-hud") || e.target.closest("#pvp-exit-btn") || e.target.closest("#pvp-exit-confirm") || e.target.closest("#pvp-round-over-overlay")) return;
       if (document.body.classList.contains("lan-split-view")) {
         const paneRect = getOwnPaneRect();
         if (e.clientX < paneRect.left || e.clientX > paneRect.right || e.clientY < paneRect.top || e.clientY > paneRect.bottom) return;
@@ -45385,6 +45392,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       // Chế độ 1 Mins: Đếm ngược 3-2-1 diễn ra trọn vẹn, không bị bỏ qua ngoài ý muốn khi chạm màn hình
       if (isMenuMode || isPaused || gameOver) return;
       if (gameWin) {
+        if (e.target && e.target.closest && e.target.closest("#gamewin-overlay, #gameover-overlay, #pause-overlay, #control-panel")) return;
         returnToMainMenu();
         return;
       }
@@ -45410,6 +45418,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const zoneHalf = (joystickZone.offsetWidth > 0 ? joystickZone.offsetWidth : defaultZoneSize) / 2;
           joystickZone.style.left = `${joystickStartX - zoneHalf}px`;
           joystickZone.style.top = `${joystickStartY - zoneHalf}px`;
+          joystickZone.style.bottom = "auto";
+          joystickZone.style.opacity = "1";
           joystickZone.style.display = "flex";
           joystickStick.classList.remove("joystick-releasing");
           joystickStick.style.transform = `translate(0px, 0px)`;
@@ -45615,10 +45625,6 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           y: nextY,
           chromaHue: takeUniqueChromaHue()
         };
-        if (isOneMinMode) {
-          head.x = Math.max(1, Math.min(cols - 2, head.x));
-          head.y = Math.max(1, Math.min(rows - 2, head.y));
-        }
         for (let i = obstacles.length - 1; i >= 0; i--) {
           let obs = obstacles[i];
           if (obs.hard) continue;
@@ -46194,7 +46200,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           activeDpadBtn.classList.remove("pressed");
           activeDpadBtn = null;
         }
-        if (typeof isOneMinMode !== "undefined" && isOneMinMode) {
+        if (typeof isOneMinMode !== "undefined" && isOneMinMode && oneMinDifficulty === "easy") {
           updateOneMinDirection(0, 0);
         }
       }
@@ -46443,7 +46449,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         worm.nextDir = { x: 0, y: 0 };
         hasStartedMoving = false;
       }
-      if (!isRevive && !isMenuMode && !hasShownStartObjectiveGuide) {
+      if (!isRevive && !isMenuMode && !isOneMinMode && !hasShownStartObjectiveGuide) {
         triggerStartObjectiveGuide();
       }
       playTime = 0;
@@ -46504,8 +46510,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       rollUnlockRemaining = isTwoPlayerFrame ? twoPlayerRollDelay : 0;
       rollCooldownRemaining = 0;
       freeRollPending = false;
-      generateObstacles(false);
-      spawnAllFoods();
+      if (!isOneMinMode) {
+        generateObstacles(false);
+        spawnAllFoods();
+      } else {
+        obstacles = [];
+        foods = [];
+      }
       if (isInfiniteMapMode) {
         rebuildInfiniteBuckets();
       }
@@ -46863,6 +46874,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         });
       }
       worm.body = [];
+      const goTitleEl = document.getElementById("go-title");
+      if (goTitleEl && !isTwoPlayerFrame && !(typeof wasOneMinMode !== "undefined" && wasOneMinMode)) {
+        goTitleEl.textContent = "💀 GAME OVER 💀";
+      }
       const reviveBtn = document.getElementById("btn-revive");
       if (reviveBtn) {
         reviveBtn.textContent = "🔄 CHƠI LẠI TỪ ĐẦU";
@@ -47034,7 +47049,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           if (oneMinDifficulty === "insane") {
             unlockSkin("twilightHorizon");
           }
-        } else if (isDarkNightMode) {
+        } else {
+          const winReplayBtn = document.getElementById("btn-win-replay");
+          if (winReplayBtn) winReplayBtn.textContent = "🔄 CHƠI LẠI";
+          if (isDarkNightMode) {
           winSubTitleEl.textContent = `🌌 Thu Thập Đủ Mảnh Linh Hồn - Triệu Hồi Bình Minh! 🌌`;
         } else if (isRaceMode) {
           const goalM = getBossRushGoalHeight();
@@ -47042,6 +47060,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         } else {
           const winGoalHeight = getWinningHeightForDifficulty(currentDifficulty);
           winSubTitleEl.textContent = `✨ Chinh Phục Mốc ${winGoalHeight}m Bầu Trời ✨`;
+        }
         }
       }
       setTimeout(() => {
@@ -47077,8 +47096,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       worm.shieldTimer = 0;
       dashCooldownTimer = 0;
       particles = [];
-      generateObstacles(false);
-      spawnAllFoods();
+      if (!isOneMinMode) {
+        generateObstacles(false);
+        spawnAllFoods();
+      } else {
+        obstacles = [];
+        foods = [];
+      }
       sendLanMapState();
     }
 
@@ -48524,7 +48548,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         dashCooldownTimer -= dt;
         if (dashCooldownTimer < 0) dashCooldownTimer = 0;
       }
-      const shouldDisableDash = isOneMinMode ? (isMenuMode || oneMinDashCooldown > 0) : (isMenuMode || worm.body.length <= 3 || dashCooldownTimer > 0);
+      const shouldDisableDash = isOneMinMode ? (isMenuMode || oneMinDashCooldown > 0 || oneMinState === "countdown" || oneMinState === "dying" || oneMinState === "victory") : (isMenuMode || worm.body.length <= 3 || dashCooldownTimer > 0);
       if (mBtnDash.disabled !== shouldDisableDash) {
         mBtnDash.disabled = shouldDisableDash;
       }
@@ -48756,18 +48780,22 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       if (worm.isImmobilized) finalCalculatedSpeed = 0;
       if (isOneMinMode) {
         while (worm.body && worm.body.length > 3) worm.body.pop();
-        // Tăng tốc độ giun theo độ khó và tỷ lệ kích thước bản đồ (mapWormScale = cols / 48)
-        // Đảm bảo thời gian giun di chuyển qua lại giữa các khu vực trên màn hình luôn đồng nhất ở mọi kích thước bản đồ
-        const diffWormMult = (oneMinDifficulty === "insane") ? 1.50 : (oneMinDifficulty === "hard" ? 1.20 : 1.0);
-        const mapWormScale = (cols || 48) / 48;
-        if (oneMinDashTimer > 0) {
-          finalCalculatedSpeed = 38 * (oneMinDifficulty === "insane" ? 1.30 : (oneMinDifficulty === "hard" ? 1.15 : 1.0)) * mapWormScale;
-        } else if (!oneMinMoving) {
-          // Khi mới vào đếm số 1 2 3: giun đứng yên tuyệt đối cho đến khi người chơi bắt đầu ấn / vuốt điều khiển!
+        if (oneMinState === "dying" || oneMinState === "victory") {
           finalCalculatedSpeed = 0;
         } else {
-          const spdBoost = (typeof oneMinSpeedMultiplier !== "undefined" ? oneMinSpeedMultiplier : 1.0) * (worm.speedMultiplier || 1.0);
-          finalCalculatedSpeed = 16 * diffWormMult * spdBoost * mapWormScale;
+          // Tăng tốc độ giun theo độ khó và tỷ lệ kích thước bản đồ (mapWormScale = cols / 48)
+          // Đảm bảo thời gian giun di chuyển qua lại giữa các khu vực trên màn hình luôn đồng nhất ở mọi kích thước bản đồ
+          const diffWormMult = (oneMinDifficulty === "insane") ? 1.50 : (oneMinDifficulty === "hard" ? 1.20 : 1.0);
+          const mapWormScale = (cols || 48) / 48;
+          if (oneMinDashTimer > 0) {
+            finalCalculatedSpeed = 38 * (oneMinDifficulty === "insane" ? 1.30 : (oneMinDifficulty === "hard" ? 1.15 : 1.0)) * mapWormScale;
+          } else if (!oneMinMoving) {
+            // Khi mới vào đếm số 1 2 3: giun đứng yên tuyệt đối cho đến khi người chơi bắt đầu ấn / vuốt điều khiển!
+            finalCalculatedSpeed = 0;
+          } else {
+            const spdBoost = (typeof oneMinSpeedMultiplier !== "undefined" ? oneMinSpeedMultiplier : 1.0) * (worm.speedMultiplier || 1.0);
+            finalCalculatedSpeed = 16 * diffWormMult * spdBoost * mapWormScale;
+          }
         }
       }
       const safeSpeed = finalCalculatedSpeed > 0 ? finalCalculatedSpeed : 1;
@@ -48827,6 +48855,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const padRows = Math.floor(rows * oneMinWallContractFrac);
           head.x = Math.max(padCols + 1, Math.min(cols - 2 - padCols, head.x));
           head.y = Math.max(padRows + 1, Math.min(rows - 2 - padRows, head.y));
+          if (head.x === worm.body[0].x && head.y === worm.body[0].y) {
+            continue;
+          }
           worm.body.unshift(head);
           worm.body.pop();
           continue;
@@ -64877,6 +64908,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   let oneMinDeathTimer = 0; // Bộ đếm thời gian tử trận hoành tráng
   let oneMinDeathPos = null; // Tọa độ tử trận để tạo tâm nổ Nova
   let oneMinDeathShards = []; // Mảnh vỡ tinh thể phát quang nổ tung khi chết
+  let oneMinGravPullTimer = 0;
+  let oneMinSupernovaTriggered = false;
+  let oneMinVictoryTimeoutId = null;
+  let oneMinAudioPlayPending = false;
 
   // Difficulty Presets
   const ONE_MIN_DIFF_CONFIG = {
@@ -65104,6 +65139,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     arpOsc: null,
     subOsc: null,
     isActive: false,
+    lastBeatKey: -1,
 
     init() {
       try {
@@ -65128,9 +65164,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       try {
         const now = this.audioCtx.currentTime;
+        const bgmMul = (typeof currentBgmVolume === "number") ? currentBgmVolume : 0.7;
         this.masterGain = this.audioCtx.createGain();
-        this.masterGain.gain.setValueAtTime(0.38, now);
+        this.masterGain.gain.setValueAtTime(0.45 * bgmMul, now);
         this.masterGain.connect(this.audioCtx.destination);
+        this.lastBeatKey = -1;
 
         // Main Lead Filter & Gain
         this.filterNode = this.audioCtx.createBiquadFilter();
@@ -65241,8 +65279,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       // Rhythmic Drum Machine (Kick, Snare, Hi-hat)
       const beatStep = Math.floor(currentX * 8);
-      if (beatStep !== oneMinLastBeatStep) {
-        oneMinLastBeatStep = beatStep;
+      const beatKey = stageIdx * 32 + beatStep;
+      if (beatKey !== this.lastBeatKey) {
+        this.lastBeatKey = beatKey;
         this.triggerDrums(beatStep, stageIdx, now);
       }
     },
@@ -65337,8 +65376,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     triggerSupernovaExplosion() {
       if (!this.audioCtx) return;
+      if (typeof currentSfxVolume !== "undefined" && currentSfxVolume <= 0) return;
       try {
         const now = this.audioCtx.currentTime;
+        const sfxMul = (typeof currentSfxVolume === "number") ? currentSfxVolume : 0.7;
         const dur = 2.2;
         const bufferSize = Math.floor(this.audioCtx.sampleRate * dur);
         const buffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
@@ -65355,7 +65396,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         boomFilter.frequency.exponentialRampToValueAtTime(60, now + dur);
 
         const boomGain = this.audioCtx.createGain();
-        boomGain.gain.setValueAtTime(0.98, now);
+        boomGain.gain.setValueAtTime(0.98 * sfxMul, now);
         boomGain.gain.exponentialRampToValueAtTime(0.005, now + dur);
 
         const subDrop = this.audioCtx.createOscillator();
@@ -65363,30 +65404,32 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         subDrop.type = "sine";
         subDrop.frequency.setValueAtTime(120, now);
         subDrop.frequency.exponentialRampToValueAtTime(28, now + dur * 0.8);
-        subDropGain.gain.setValueAtTime(0.75, now);
+        subDropGain.gain.setValueAtTime(0.75 * sfxMul, now);
         subDropGain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.9);
         subDrop.connect(subDropGain);
-        subDropGain.connect(this.masterGain || this.audioCtx.destination);
+        subDropGain.connect(this.audioCtx.destination);
         subDrop.start(now);
         subDrop.stop(now + dur);
 
         noise.connect(boomFilter);
         boomFilter.connect(boomGain);
-        boomGain.connect(this.masterGain || this.audioCtx.destination);
+        boomGain.connect(this.audioCtx.destination);
         noise.start(now);
       } catch (e) {}
     },
 
     playCountdownBeep(freq = 600, dur = 0.14) {
+      if (typeof currentSfxVolume !== "undefined" && currentSfxVolume <= 0) return;
       try {
         this.init();
         if (!this.audioCtx) return;
         const now = this.audioCtx.currentTime;
+        const sfxMul = (typeof currentSfxVolume === "number") ? currentSfxVolume : 0.7;
         const osc = this.audioCtx.createOscillator();
         const g = this.audioCtx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.32, now);
+        g.gain.setValueAtTime(0.32 * sfxMul, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(g);
         g.connect(this.audioCtx.destination);
@@ -65421,6 +65464,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     stop() {
       this.isActive = false;
+      this.lastBeatKey = -1;
       try {
         if (this.voiceGain && this.audioCtx) {
           this.voiceGain.gain.setValueAtTime(0.0001, this.audioCtx.currentTime);
@@ -65448,8 +65492,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (!oneMinAudio) {
       oneMinAudio = new Audio("audio/how_a_star_explodes.mp3");
       oneMinAudio.preload = "auto";
+      oneMinAudio.volume = (typeof currentBgmVolume === "number") ? currentBgmVolume : 0.7;
       oneMinAudio.addEventListener("ended", () => {
         if (isOneMinMode && oneMinState === "playing") {
+          const mapScale = (cols || 48) / 48;
           oneMinState = "core_spawned";
           oneMinBullets = [];
           oneMinLasers = [];
@@ -65459,7 +65505,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinVictoryCore = {
             x: (cols * gridSize) / 2,
             y: (rows * gridSize) / 2,
-            radius: 28,
+            radius: 26 * mapScale,
             pulse: 0,
             glow: 1.0
           };
@@ -65469,7 +65515,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       });
       oneMinAudio.addEventListener("error", (e) => {
         console.warn("1 Mins authentic audio load error, fallback to synth:", e);
+        oneMinAudioPlayPending = false;
+        if (isOneMinMode && oneMinState === "playing" && typeof oneMinSynth !== "undefined" && oneMinSynth.start && !oneMinSynth.isActive) {
+          oneMinSynth.start();
+        }
       });
+    } else {
+      oneMinAudio.volume = (typeof currentBgmVolume === "number") ? currentBgmVolume : 0.7;
     }
     return oneMinAudio;
   }
@@ -65595,20 +65647,36 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   // Direction & Dash Handlers (Manual movement - JS&B style)
   function updateOneMinDirection(dx, dy) {
     if (!isOneMinMode || isMenuMode || gameOver || gameWin || isPaused) return;
-    if (dx !== 0 || dy !== 0) {
-      oneMinMoving = true;
-      hasStartedMoving = true;
-      const sx = Math.sign(dx);
-      const sy = Math.sign(dy);
-      worm.dir = { x: sx, y: sy };
-      worm.nextDir = { x: sx, y: sy };
-      oneMinFacingDir = { x: sx, y: sy };
+    if (oneMinState === "dying" || oneMinState === "victory") return;
+    if (dx === 0 && dy === 0) {
+      if (oneMinDifficulty === "easy") {
+        oneMinMoving = false;
+        worm.dir = { x: 0, y: 0 };
+        worm.nextDir = { x: 0, y: 0 };
+        moveCounter = 0;
+      }
+      return;
     }
+    oneMinMoving = true;
+    hasStartedMoving = true;
+    const sx = Math.sign(dx);
+    const sy = Math.sign(dy);
+    worm.dir = { x: sx, y: sy };
+    worm.nextDir = { x: sx, y: sy };
+    oneMinFacingDir = { x: sx, y: sy };
   }
 
   function triggerOneMinDash() {
     if (!isOneMinMode || isMenuMode || gameOver || gameWin || isPaused) return;
+    if (oneMinState === "countdown" || oneMinState === "dying" || oneMinState === "victory") return;
     if (oneMinDashCooldown > 0) return;
+    if (!worm.dir || (worm.dir.x === 0 && worm.dir.y === 0)) {
+      const fDir = (oneMinFacingDir && (oneMinFacingDir.x !== 0 || oneMinFacingDir.y !== 0)) ? oneMinFacingDir : { x: 1, y: 0 };
+      worm.dir = { x: fDir.x, y: fDir.y };
+      worm.nextDir = { x: fDir.x, y: fDir.y };
+      oneMinMoving = true;
+      hasStartedMoving = true;
+    }
     oneMinDashCooldown = oneMinDashCooldownMax;
     oneMinDashTimer = 0.32;
     // Kích hoạt toàn bộ hiệu ứng lướt chuẩn như chế độ mặc định (zoom camera, punch FOV, bóng ma cyan/magenta)
@@ -65817,6 +65885,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       diffStat.textContent = `1 MINS (${oneMinDifficulty.toUpperCase()})`;
       diffStat.style.color = "#ff3366";
     }
+    const mapStat = document.getElementById("stat-map-size");
+    if (mapStat) {
+      const mCfg = ONE_MIN_MAP_CONFIGS[pendingOneMinMapSizeChoice] || ONE_MIN_MAP_CONFIGS.small;
+      mapStat.textContent = mCfg.label;
+    }
     const timeStat = document.getElementById("stat-time");
     if (timeStat) {
       timeStat.textContent = `${oneMinPlayTime.toFixed(1)}s / 67.0s`;
@@ -65824,6 +65897,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const heightStat = document.getElementById("stat-height");
     if (heightStat) {
       heightStat.textContent = `Màn ${oneMinStageIdx + 1}/10`;
+    }
+    const horizStat = document.getElementById("stat-horizontal");
+    if (horizStat) horizStat.textContent = `${oneMinHp}/${oneMinMaxHp} ❤`;
+    const scoreStat = document.getElementById("stat-score");
+    if (scoreStat) scoreStat.textContent = `${Math.min(100, Math.round((oneMinPlayTime / 67.0) * 100))}%`;
+    const stepsStat = document.getElementById("stat-steps");
+    if (stepsStat) stepsStat.textContent = `${totalStepsWalked} ô`;
+    const rocksStat = document.getElementById("stat-rocks");
+    if (rocksStat) rocksStat.textContent = "0";
+    const speedStat = document.getElementById("stat-topspeed");
+    if (speedStat) {
+      const diffWormMult = (oneMinDifficulty === "insane") ? 1.50 : (oneMinDifficulty === "hard" ? 1.20 : 1.0);
+      speedStat.textContent = String(Math.round(16 * diffWormMult));
     }
 
     setTimeout(() => {
@@ -65877,7 +65963,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       maxLife: 2.5
     });
 
-    setTimeout(() => {
+    if (oneMinVictoryTimeoutId) {
+      clearTimeout(oneMinVictoryTimeoutId);
+      oneMinVictoryTimeoutId = null;
+    }
+    oneMinVictoryTimeoutId = setTimeout(() => {
+      oneMinVictoryTimeoutId = null;
+      if (!wasOneMinMode || isMenuMode) return;
       stopOneMinMode();
       wasOneMinMode = true; // Bảo lưu cờ sau stop
       triggerGameWin();
@@ -65937,6 +66029,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinDeathTimer = 0;
     oneMinDeathPos = null;
     oneMinDeathShards = [];
+    oneMinGravPullTimer = 0;
+    oneMinSupernovaTriggered = false;
+    oneMinAudioPlayPending = false;
+    if (oneMinVictoryTimeoutId) {
+      clearTimeout(oneMinVictoryTimeoutId);
+      oneMinVictoryTimeoutId = null;
+    }
     controlsReverseTimer = 0;
 
     isMenuMode = false;
@@ -66005,6 +66104,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   function stopOneMinMode() {
     isOneMinMode = false;
     oneMinState = "idle";
+    oneMinAudioPlayPending = false;
+    if (oneMinVictoryTimeoutId) {
+      clearTimeout(oneMinVictoryTimeoutId);
+      oneMinVictoryTimeoutId = null;
+    }
     if (oneMinAudio) {
       try {
         oneMinAudio.pause();
@@ -66036,6 +66140,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinDeathTimer = 0;
     oneMinDeathPos = null;
     oneMinDeathShards = [];
+    oneMinGravPullTimer = 0;
+    oneMinSupernovaTriggered = false;
+    oneMinLastBeatStep = -1;
   }
 
   // =========================================================================
@@ -66298,7 +66405,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#00e676",
               glow: "#ffffff",
               shape: "needle",
-              rot: da,
+              rot: da + Math.PI / 2,
               rotSpeed: 0,
               life: 4.2
             });
@@ -66324,7 +66431,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#44ccff",
               glow: "#aaeeff",
               shape: "needle",
-              rot: Math.PI / 2,
+              rot: Math.PI,
               rotSpeed: 0,
               life: 3.4
             });
@@ -66348,7 +66455,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#00e5ff",
               glow: "#ffffff",
               shape: "needle",
-              rot: fromLeft ? 0 : Math.PI,
+              rot: fromLeft ? Math.PI / 2 : -Math.PI / 2,
               rotSpeed: 0,
               life: 3.6
             });
@@ -66400,7 +66507,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#38bdf8",
               glow: "#ffffff",
               shape: "needle",
-              rot: angleToHead,
+              rot: angleToHead + Math.PI / 2,
               rotSpeed: 0,
               life: 3.8
             });
@@ -66692,7 +66799,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#00e5ff",
               glow: "#ffffff",
               shape: "needle",
-              rot: Math.PI / 2,
+              rot: Math.PI,
               rotSpeed: 0,
               life: 3.2
             });
@@ -66869,33 +66976,50 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       if (oneMinCountdownTimer <= 0) {
         oneMinState = "playing";
         oneMinPlayTime = 0;
+        oneMinLastBeatStep = -1;
+        oneMinSupernovaTriggered = false;
         oneMinScreenFlash = 1.0;
         screenShake = 26;
-        // Hết đếm ngược: giun tiếp tục đứng yên và chỉ bắt đầu di chuyển khi người chơi ấn phím / gạt cần
-        oneMinMoving = false;
-        hasStartedMoving = false;
-        worm.dir = { x: 0, y: 0 };
-        worm.nextDir = { x: 0, y: 0 };
-        oneMinFacingDir = { x: 1, y: 0 };
+        // Giữ nguyên hướng đang bấm/vuốt nếu người chơi đã thao tác, chỉ đứng yên khi chưa có input
+        if (!oneMinMoving) {
+          hasStartedMoving = false;
+          worm.dir = { x: 0, y: 0 };
+          worm.nextDir = { x: 0, y: 0 };
+          if (!oneMinFacingDir || (oneMinFacingDir.x === 0 && oneMinFacingDir.y === 0)) {
+            oneMinFacingDir = { x: 1, y: 0 };
+          }
+        }
+        if (typeof updateKeyboardDirection === "function") {
+          updateKeyboardDirection();
+        }
 
-        let audioStarted = false;
         try {
           const audio = getOneMinAudio();
           audio.currentTime = 0;
+          oneMinAudioPlayPending = true;
           const playPromise = audio.play();
           if (playPromise !== undefined) {
             playPromise.then(() => {
-              audioStarted = true;
+              oneMinAudioPlayPending = false;
+              if (!isOneMinMode || oneMinState !== "playing") {
+                try { audio.pause(); } catch (_) {}
+              } else if (typeof oneMinSynth !== 'undefined' && oneMinSynth.isActive) {
+                oneMinSynth.stop();
+              }
             }).catch(err => {
+              oneMinAudioPlayPending = false;
               console.warn("Autoplay blocked or failed, falling back to synth:", err);
-              if (typeof oneMinSynth !== 'undefined' && oneMinSynth.start) oneMinSynth.start();
+              if (isOneMinMode && oneMinState === "playing" && typeof oneMinSynth !== 'undefined' && oneMinSynth.start && !oneMinSynth.isActive) {
+                oneMinSynth.start();
+              }
             });
           } else {
-            audioStarted = true;
+            oneMinAudioPlayPending = false;
           }
         } catch (err) {
+          oneMinAudioPlayPending = false;
           console.warn("Audio play exception:", err);
-          if (typeof oneMinSynth !== 'undefined' && oneMinSynth.start) oneMinSynth.start();
+          if (typeof oneMinSynth !== 'undefined' && oneMinSynth.start && !oneMinSynth.isActive) oneMinSynth.start();
         }
       }
     }
@@ -66904,12 +67028,18 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinState === "playing") {
       // Đảm bảo thời gian trận đấu luôn tăng mượt mà theo dt thực tế, không bao giờ bị đứng đơ do audio buffer/stall
       oneMinPlayTime += dt;
-      if (oneMinAudio && !oneMinAudio.paused && !oneMinAudio.ended && !isNaN(oneMinAudio.currentTime) && oneMinAudio.currentTime > 0) {
+      if (oneMinAudio && !oneMinAudio.paused && !oneMinAudio.ended && !oneMinAudio.error && !isNaN(oneMinAudio.currentTime) && oneMinAudio.currentTime > 0) {
+        if (typeof oneMinSynth !== 'undefined' && oneMinSynth.isActive) {
+          oneMinSynth.stop();
+        }
         const audioDiff = oneMinAudio.currentTime - oneMinPlayTime;
         if (Math.abs(audioDiff) > 0.05 && Math.abs(audioDiff) < 1.5) {
           oneMinPlayTime += audioDiff * Math.min(1.0, dt * 4.0);
         }
       } else {
+        if (!oneMinAudioPlayPending && (!oneMinAudio || oneMinAudio.paused || oneMinAudio.error) && typeof oneMinSynth !== 'undefined' && oneMinSynth.start && !oneMinSynth.isActive) {
+          oneMinSynth.start();
+        }
         if (typeof oneMinSynth !== 'undefined' && oneMinSynth.update) {
           oneMinSynth.update(oneMinPlayTime, dt);
         }
@@ -66917,9 +67047,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       oneMinStageIdx = Math.min(9, Math.floor(oneMinPlayTime / 6.7));
       oneMinStageProgress = (oneMinPlayTime % 6.7) / 6.7;
+      if (oneMinStageIdx < 7 || oneMinStageIdx >= 9) {
+        oneMinWallContractFrac = 0;
+      }
 
       // Trigger Supernova explosion flash on reaching stage 9
-      if (oneMinStageIdx === 9 && oneMinPlayTime - dt < 6.7 * 9) {
+      if (oneMinStageIdx === 9 && !oneMinSupernovaTriggered) {
+        oneMinSupernovaTriggered = true;
         oneMinScreenFlash = 1.0;
         screenShake = 45;
         oneMinSynth.triggerSupernovaExplosion();
@@ -66927,9 +67061,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       const currentX = ((oneMinPlayTime % 6.7) / 6.7) * 4;
       const beatStep = Math.floor(currentX * 8);
+      const attackBeatKey = oneMinStageIdx * 32 + beatStep;
       const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < 3.0);
-      if (beatStep !== oneMinLastBeatStep && !isInitialGrace) {
-        oneMinLastBeatStep = beatStep;
+      if (attackBeatKey !== oneMinLastBeatStep && !isInitialGrace) {
+        oneMinLastBeatStep = attackBeatKey;
         try {
           spawnOneMinStageAttack(oneMinStageIdx, beatStep, arenaW, arenaH);
         } catch (err) {
@@ -66937,12 +67072,35 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
       }
 
+      // Đảm bảo giun không bị kẹt ngoài ranh giới khi tường đấu trường thu hẹp ở Màn 8-9
+      if (oneMinWallContractFrac > 0 && worm.body && worm.body.length > 0) {
+        const padCols = Math.floor(cols * oneMinWallContractFrac);
+        const padRows = Math.floor(rows * oneMinWallContractFrac);
+        const minC = padCols + 1, maxC = cols - 2 - padCols;
+        const minR = padRows + 1, maxR = rows - 2 - padRows;
+        const h0 = worm.body[0];
+        let shiftX = 0, shiftY = 0;
+        if (h0.x < minC) shiftX = minC - h0.x;
+        else if (h0.x > maxC) shiftX = maxC - h0.x;
+        if (h0.y < minR) shiftY = minR - h0.y;
+        else if (h0.y > maxR) shiftY = maxR - h0.y;
+        if (shiftX !== 0 || shiftY !== 0) {
+          for (let s = 0; s < worm.body.length; s++) {
+            worm.body[s].x = Math.max(minC, Math.min(maxC, worm.body[s].x + shiftX));
+            worm.body[s].y = Math.max(minR, Math.min(maxR, worm.body[s].y + shiftY));
+            if (prevWormBody && prevWormBody[s]) {
+              prevWormBody[s].x = worm.body[s].x;
+              prevWormBody[s].y = worm.body[s].y;
+            }
+          }
+        }
+      }
+
       // HỐ TRẮNG HẤP DẪN (GRAVITATIONAL SINGULARITY PULL) Ở MÀN 9 (COLLAPSE - 53s ĐẾN 60s):
-      // Kéo giun dồn dập, mạnh mẽ và liên tục về phía tâm hố trắng (midX, midY)!
+      // Kéo giun về phía tâm hố trắng với cường độ cân bằng theo độ khó, luôn cho phép người chơi phản kháng
       if (oneMinStageIdx === 8 && worm.body && worm.body[0]) {
-        if (typeof oneMinGravPullTimer === "undefined") oneMinGravPullTimer = 0;
         oneMinGravPullTimer += dt;
-        const pullCycle = (oneMinDifficulty === "easy") ? 0.18 : (oneMinDifficulty === "insane" ? 0.05 : (oneMinDifficulty === "hard" ? 0.08 : 0.12));
+        const pullCycle = (oneMinDifficulty === "easy") ? 0.30 : (oneMinDifficulty === "insane" ? 0.10 : (oneMinDifficulty === "hard" ? 0.14 : 0.20));
         if (oneMinGravPullTimer >= pullCycle) {
           oneMinGravPullTimer = 0;
           const midGridX = Math.floor(cols / 2);
@@ -66950,22 +67108,25 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const h = worm.body[0];
           const gdx = midGridX - h.x;
           const gdy = midGridY - h.y;
+          const gridMapScale = Math.max(1, Math.round((cols || 48) / 48));
           const distToCenter = Math.hypot(gdx, gdy);
-          if (Math.abs(gdx) > 1 || Math.abs(gdy) > 1) {
+          if (distToCenter > 2 * gridMapScale) {
             const stepX = Math.sign(gdx);
             const stepY = Math.sign(gdy);
-            const gridMapScale = Math.max(1, Math.round((cols || 48) / 48));
-            // Càng gần tâm hố trắng lực hút càng tăng gấp đôi (hố sâu hấp dẫn)
-            const pullTiles = (distToCenter < 14 * gridMapScale) ? 2 : 1;
-            const px = (Math.abs(gdx) >= Math.abs(gdy) ? stepX : 0) * gridMapScale * pullTiles;
-            const py = (Math.abs(gdx) < Math.abs(gdy) ? stepY : 0) * gridMapScale * pullTiles;
+            const stepMag = gridMapScale;
+            const px = Math.abs(gdx) >= Math.abs(gdy) ? stepX * Math.min(Math.abs(gdx), stepMag) : 0;
+            const py = Math.abs(gdx) < Math.abs(gdy) ? stepY * Math.min(Math.abs(gdy), stepMag) : 0;
+            const padCols = Math.floor(cols * oneMinWallContractFrac);
+            const padRows = Math.floor(rows * oneMinWallContractFrac);
+            const minC = padCols + 1, maxC = cols - 2 - padCols;
+            const minR = padRows + 1, maxR = rows - 2 - padRows;
             for (let s = 0; s < worm.body.length; s++) {
+              worm.body[s].x = Math.max(minC, Math.min(maxC, worm.body[s].x + px));
+              worm.body[s].y = Math.max(minR, Math.min(maxR, worm.body[s].y + py));
               if (prevWormBody && prevWormBody[s]) {
                 prevWormBody[s].x = worm.body[s].x;
                 prevWormBody[s].y = worm.body[s].y;
               }
-              worm.body[s].x += px;
-              worm.body[s].y += py;
             }
             screenShake = Math.max(screenShake, 5);
             // Luồng hạt bụi sao bị hút từ thân giun vào tâm hố trắng
@@ -66997,7 +67158,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinVictoryCore = {
           x: cx,
           y: cy,
-          radius: 26,
+          radius: 26 * mapScale,
           pulse: 0
         };
         oneMinScreenFlash = 0.8;
@@ -67007,7 +67168,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           text: "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟",
           color: "#00e5ff",
           x: cx,
-          y: cy - 38,
+          y: cy - 38 * mapScale,
           life: 3.5,
           maxLife: 3.5
         });
@@ -67021,7 +67182,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         const hx = (worm.body[0].x + 0.5) * gridSize;
         const hy = (worm.body[0].y + 0.5) * gridSize;
         const dist = Math.hypot(hx - oneMinVictoryCore.x, hy - oneMinVictoryCore.y);
-        if (dist <= oneMinVictoryCore.radius + 15) {
+        if (dist <= oneMinVictoryCore.radius + 15 * mapScale) {
           triggerOneMinVictory();
         }
       }
@@ -67041,7 +67202,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         type: isShield ? "shield" : "berserk",
         x: px,
         y: py,
-        radius: 12,
+        radius: 12 * mapScale,
         life: 7.0,
         maxLife: 7.0,
         pulse: 0,
@@ -67060,7 +67221,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         const hx = (worm.body[0].x + 0.5) * gridSize;
         const hy = (worm.body[0].y + 0.5) * gridSize;
         const dist = Math.hypot(hx - p.x, hy - p.y);
-        if (dist <= p.radius + 15) {
+        if (dist <= p.radius + 15 * mapScale) {
           if (p.type === "shield") {
             oneMinInvincibleTimer = Math.max(oneMinInvincibleTimer, 5.0);
             worm.isShielded = true;
@@ -67127,7 +67288,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const d = distToSegment({ x: hx, y: hy }, { x: l.x1, y: l.y1 }, { x: l.x2, y: l.y2 });
           const hitMargin = 7 * Math.pow(Math.max(1.0, mapScale), 0.75);
           if (d <= l.width / 2 + hitMargin) {
-            if (oneMinDashTimer > 0 || oneMinInvincibleTimer > 0) {
+            if (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0) {
               spawnOneMinGrazeSpark(hx, hy);
             } else {
               oneMinTakeDamage();
@@ -67381,6 +67542,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const stage = ONE_MIN_STAGES[oneMinStageIdx];
     const cx = gw / 2;
     const cy = gh / 2;
+    const uiScale = Math.max(1.0, (cols || 48) / 48);
+    const starScale = Math.pow(uiScale, 0.72);
 
     // Multi-tier Graphics Optimization
     const isGfxUltraLow = (graphicsQuality === "ultralow");
@@ -67448,7 +67611,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       // A. Vành hào quang đồng tâm bán trong suốt (Semi-transparent Aura Ring)
       const auraPulse = Math.sin(pulseT * 3.2) * 5;
-      const coreR = 38 + auraPulse;
+      const coreR = (38 + auraPulse) * starScale;
 
       if (!isGfxUltraLow) {
         const auraGrad = targetCtx.createRadialGradient(cx, cy, coreR * 0.2, cx, cy, coreR * 1.8);
@@ -67464,9 +67627,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       // B. Các vòng quỹ đạo đồng tâm thanh mảnh tinh tế
       for (let r = 1; r <= curStyle.rings; r++) {
-        const ringRad = coreR + r * 28 + Math.sin(pulseT * 2 + r) * 3;
+        const ringRad = coreR + (r * 28 + Math.sin(pulseT * 2 + r) * 3) * starScale;
         targetCtx.strokeStyle = curStyle.ringColor;
-        targetCtx.lineWidth = 1.4;
+        targetCtx.lineWidth = 1.4 * starScale;
         targetCtx.beginPath();
         targetCtx.arc(cx, cy, ringRad, 0, Math.PI * 2);
         targetCtx.stroke();
@@ -67475,13 +67638,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         const orbAngle = pulseT * (1.2 / r) + (r * Math.PI / 3);
         targetCtx.fillStyle = curStyle.glow;
         targetCtx.beginPath();
-        targetCtx.arc(cx, cy + ringRad, 2.5, 0, Math.PI * 2);
+        targetCtx.arc(cx + Math.cos(orbAngle) * ringRad, cy + Math.sin(orbAngle) * ringRad, 2.5 * starScale, 0, Math.PI * 2);
         targetCtx.fill();
       }
 
       // C. Lõi sao sáng trung tâm (Evolving Stellar Nucleus)
       targetCtx.strokeStyle = curStyle.color;
-      targetCtx.lineWidth = 2.4;
+      targetCtx.lineWidth = 2.4 * starScale;
       if (isGfxHigh) {
         targetCtx.shadowColor = curStyle.glow;
         targetCtx.shadowBlur = 18;
@@ -67494,10 +67657,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       if (!isGfxUltraLow) {
         const fCount = curStyle.flareCount;
         targetCtx.strokeStyle = curStyle.glow + "99";
-        targetCtx.lineWidth = 2.0;
+        targetCtx.lineWidth = 2.0 * starScale;
         for (let f = 0; f < fCount; f++) {
           const a = (f / fCount) * Math.PI * 2 + pulseT * 0.4;
-          const fLen = 14 + Math.sin(pulseT * 4 + f * 1.8) * 8;
+          const fLen = (14 + Math.sin(pulseT * 4 + f * 1.8) * 8) * starScale;
           targetCtx.beginPath();
           targetCtx.moveTo(cx + Math.cos(a) * coreR, cy + Math.sin(a) * coreR);
           targetCtx.lineTo(cx + Math.cos(a) * (coreR + fLen), cy + Math.sin(a) * (coreR + fLen));
@@ -67555,7 +67718,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       }
 
       // 4. Lõi Hố Trắng cực quang sáng lóa chói mắt (Blinding Pure-White Core)
-      const whiteHoleR = 26 + Math.sin(vortexTime * 14) * 5;
+      const whiteHoleR = (26 + Math.sin(vortexTime * 14) * 5) * starScale;
       targetCtx.fillStyle = "#ffffff";
       if (isGfxHigh) {
         targetCtx.shadowColor = "#00e5ff";
@@ -67567,16 +67730,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       // Vành quang sai sắc ký tím/hồng bọc ngoài lõi trắng
       targetCtx.strokeStyle = "#e040fb";
-      targetCtx.lineWidth = 3.5;
+      targetCtx.lineWidth = 3.5 * starScale;
       targetCtx.beginPath();
-      targetCtx.arc(cx, cy, whiteHoleR + 4, 0, Math.PI * 2);
+      targetCtx.arc(cx, cy, whiteHoleR + 4 * starScale, 0, Math.PI * 2);
       targetCtx.stroke();
 
       // 5. Luồng phản lực chuẩn tinh (Relativistic Polar Jets) phóng xuyên không gian
       const jetLen = suctionR * 0.95;
       const jetAngle = pulseT * 0.8;
       targetCtx.strokeStyle = "rgba(0, 229, 255, 0.85)";
-      targetCtx.lineWidth = 3.0;
+      targetCtx.lineWidth = 3.0 * starScale;
       targetCtx.beginPath();
       targetCtx.moveTo(cx - Math.cos(jetAngle) * jetLen, cy - Math.sin(jetAngle) * jetLen);
       targetCtx.lineTo(cx + Math.cos(jetAngle) * jetLen, cy + Math.sin(jetAngle) * jetLen);
@@ -67616,9 +67779,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       // Sao Neutron Pulsar xoay tít ở tâm
       const jetAngle = pulseT * 3.2;
-      const jetLen = 95;
+      const jetLen = 95 * starScale;
       targetCtx.strokeStyle = "#00e5ff";
-      targetCtx.lineWidth = 3.2;
+      targetCtx.lineWidth = 3.2 * starScale;
       targetCtx.beginPath();
       targetCtx.moveTo(cx - Math.cos(jetAngle) * jetLen, cy - Math.sin(jetAngle) * jetLen);
       targetCtx.lineTo(cx + Math.cos(jetAngle) * jetLen, cy + Math.sin(jetAngle) * jetLen);
@@ -67626,7 +67789,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       targetCtx.fillStyle = "#ffffff";
       targetCtx.beginPath();
-      targetCtx.arc(cx, cy, 18, 0, Math.PI * 2);
+      targetCtx.arc(cx, cy, 18 * starScale, 0, Math.PI * 2);
       targetCtx.fill();
     }
     targetCtx.restore();
@@ -67635,7 +67798,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (!isGfxUltraLow) {
       targetCtx.save();
       targetCtx.strokeStyle = stage.color + (isGfxHigh ? "60" : "40");
-      targetCtx.lineWidth = isGfxLow ? 1.8 : 2.5;
+      targetCtx.lineWidth = (isGfxLow ? 1.8 : 2.5) * starScale;
       if (isGfxHigh) {
         targetCtx.shadowColor = stage.color;
         targetCtx.shadowBlur = 8;
@@ -67644,26 +67807,27 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const wavePlotW = gw * 0.88;
       const waveStartX = gw * 0.06;
       const waveMidY = gh * 0.52;
+      const waveAmp = 115 * uiScale;
       const waveSegments = isGfxLow ? 36 : 96;
       for (let i = 0; i <= waveSegments; i++) {
         const xVal = (i / waveSegments) * 4;
         const yVal = evalOneMinStageWave(oneMinStageIdx, xVal);
         const px = waveStartX + (i / waveSegments) * wavePlotW;
-        const py = waveMidY + (0.5 - yVal) * 115;
+        const py = waveMidY + (0.5 - yVal) * waveAmp;
         if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
       }
       targetCtx.stroke();
 
       // Scanning Probe Bead tracking active beat progress
       const probeX = waveStartX + oneMinStageProgress * wavePlotW;
-      const probeY = waveMidY + (0.5 - evalOneMinStageWave(oneMinStageIdx, oneMinStageProgress * 4)) * 115;
+      const probeY = waveMidY + (0.5 - evalOneMinStageWave(oneMinStageIdx, oneMinStageProgress * 4)) * waveAmp;
       targetCtx.fillStyle = "#ffffff";
       if (isGfxHigh) {
         targetCtx.shadowColor = "#ffffff";
         targetCtx.shadowBlur = 14;
       }
       targetCtx.beginPath();
-      targetCtx.arc(probeX, probeY, 4.5, 0, Math.PI * 2);
+      targetCtx.arc(probeX, probeY, 4.5 * starScale, 0, Math.PI * 2);
       targetCtx.fill();
       targetCtx.restore();
     }
@@ -67732,15 +67896,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // 7. Shockwaves
     oneMinShockwaves.forEach(sw => {
+      const sx = (sw.cx !== undefined) ? sw.cx : sw.x;
+      const sy = (sw.cy !== undefined) ? sw.cy : sw.y;
+      if (sx === undefined || sy === undefined) return;
       targetCtx.save();
+      targetCtx.globalAlpha = (sw.alpha !== undefined) ? Math.max(0, Math.min(1, sw.alpha)) : 1.0;
       targetCtx.strokeStyle = sw.color;
-      targetCtx.lineWidth = 3.2;
+      targetCtx.lineWidth = sw.thickness || (3.2 * uiScale);
       if (isGfxHigh) {
         targetCtx.shadowColor = sw.color;
         targetCtx.shadowBlur = 14;
       }
       targetCtx.beginPath();
-      targetCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+      targetCtx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
       targetCtx.stroke();
       targetCtx.restore();
     });
@@ -67983,7 +68151,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     // 11. Pickups: Cục Bất Tử & Cục Đỏ Điên Loạn
     oneMinPickups.forEach(p => {
       targetCtx.save();
-      const floatY = Math.sin(p.floatPhase) * 4;
+      const floatY = Math.sin(p.floatPhase) * 4 * uiScale;
       const py = p.y + floatY;
       const pulseScale = 1.0 + Math.sin(p.pulse) * 0.12;
 
@@ -67997,7 +68165,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.fill();
 
         targetCtx.strokeStyle = "#00e5ff";
-        targetCtx.lineWidth = 3.0;
+        targetCtx.lineWidth = 3.0 * uiScale;
         if (isGfxHigh) {
           targetCtx.shadowColor = "#00e5ff";
           targetCtx.shadowBlur = 20;
@@ -68007,14 +68175,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.stroke();
 
         targetCtx.fillStyle = "#ffffff";
-        targetCtx.font = "bold 15px sans-serif";
+        targetCtx.font = `bold ${Math.round(15 * uiScale)}px sans-serif`;
         targetCtx.textAlign = "center";
         targetCtx.textBaseline = "middle";
         targetCtx.fillText("🛡", 0, 1);
 
-        targetCtx.font = "bold 10px sans-serif";
+        targetCtx.font = `bold ${Math.round(10 * uiScale)}px sans-serif`;
         targetCtx.fillStyle = "#00e5ff";
-        targetCtx.fillText("BẤT TỬ", 0, p.radius + 14);
+        targetCtx.fillText("BẤT TỬ", 0, p.radius + 14 * uiScale);
       } else {
         targetCtx.fillStyle = "rgba(255, 23, 68, 0.28)";
         targetCtx.beginPath();
@@ -68022,7 +68190,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.fill();
 
         targetCtx.strokeStyle = "#ff1744";
-        targetCtx.lineWidth = 3.0;
+        targetCtx.lineWidth = 3.0 * uiScale;
         if (isGfxHigh) {
           targetCtx.shadowColor = "#ff1744";
           targetCtx.shadowBlur = 20;
@@ -68032,14 +68200,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.stroke();
 
         targetCtx.fillStyle = "#ffffff";
-        targetCtx.font = "bold 15px sans-serif";
+        targetCtx.font = `bold ${Math.round(15 * uiScale)}px sans-serif`;
         targetCtx.textAlign = "center";
         targetCtx.textBaseline = "middle";
         targetCtx.fillText("⚡", 0, 1);
 
-        targetCtx.font = "bold 10px sans-serif";
+        targetCtx.font = `bold ${Math.round(10 * uiScale)}px sans-serif`;
         targetCtx.fillStyle = "#ff1744";
-        targetCtx.fillText("TỐC ĐỘ", 0, p.radius + 14);
+        targetCtx.fillText("TỐC ĐỘ", 0, p.radius + 14 * uiScale);
       }
       targetCtx.restore();
     });
@@ -68049,7 +68217,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.save();
       const alpha = Math.max(0, fb.life / fb.maxLife);
       targetCtx.globalAlpha = alpha;
-      targetCtx.font = "900 16px sans-serif";
+      targetCtx.font = `900 ${Math.round(16 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = fb.color;
       targetCtx.textAlign = "center";
       if (isGfxHigh) {
@@ -68064,9 +68232,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinState === "core_spawned" && oneMinVictoryCore) {
       targetCtx.save();
       const vc = oneMinVictoryCore;
-      const pulseR = vc.radius + Math.sin(vc.pulse) * 6;
+      const pulseR = vc.radius + Math.sin(vc.pulse) * 6 * uiScale;
 
-      const grad = targetCtx.createRadialGradient(vc.x, vc.y, 4, vc.x, vc.y, pulseR * 1.6);
+      const grad = targetCtx.createRadialGradient(vc.x, vc.y, 4 * uiScale, vc.x, vc.y, pulseR * 1.6);
       grad.addColorStop(0, "#ffffff");
       grad.addColorStop(0.35, "#ff007f");
       grad.addColorStop(0.7, "#00e5ff");
@@ -68077,7 +68245,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.fill();
 
       targetCtx.strokeStyle = "#ffffff";
-      targetCtx.lineWidth = 3.5;
+      targetCtx.lineWidth = 3.5 * uiScale;
       if (isGfxHigh) {
         targetCtx.shadowColor = "#00e5ff";
         targetCtx.shadowBlur = 28;
@@ -68086,28 +68254,29 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.arc(vc.x, vc.y, pulseR, 0, Math.PI * 2);
       targetCtx.stroke();
 
-      targetCtx.font = "900 15px sans-serif";
+      targetCtx.font = `900 ${Math.round(15 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.textAlign = "center";
-      targetCtx.fillText("🌟 LÕI CHIẾN THẮNG 🌟", vc.x, vc.y - pulseR - 12);
-      targetCtx.font = "bold 12px sans-serif";
+      targetCtx.fillText("🌟 LÕI CHIẾN THẮNG 🌟", vc.x, vc.y - pulseR - 12 * uiScale);
+      targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#00e5ff";
-      targetCtx.fillText("CHẠM ĐỂ HOÀN THÀNH MÀN CHƠI!", vc.x, vc.y + pulseR + 22);
+      targetCtx.fillText("CHẠM ĐỂ HOÀN THÀNH MÀN CHƠI!", vc.x, vc.y + pulseR + 22 * uiScale);
       targetCtx.restore();
     }
 
     // 14. 10 LED Stage Status Indicator Lamps (Bottom of Arena)
     const lampCount = 10;
-    const lampW = Math.min(46, (gw * 0.88) / lampCount - 5);
-    const lampH = 12;
-    const totalLampsW = lampCount * lampW + (lampCount - 1) * 5;
+    const lampGap = 5 * uiScale;
+    const lampW = Math.min(46 * uiScale, (gw * 0.88) / lampCount - lampGap);
+    const lampH = 12 * uiScale;
+    const totalLampsW = lampCount * lampW + (lampCount - 1) * lampGap;
     const startLampX = (gw - totalLampsW) / 2;
-    const lampY = gh - (padY + 18);
+    const lampY = gh - (padY + 18 * uiScale);
     const STAGE_TAGS = ["H", "He", "C", "Ne", "O", "Si", "Fe", "1.44M☉", "COLLAPSE", "SUPERNOVA"];
 
     targetCtx.save();
     for (let i = 0; i < lampCount; i++) {
-      const lx = startLampX + i * (lampW + 5);
+      const lx = startLampX + i * (lampW + lampGap);
       const isPast = (i < oneMinStageIdx);
       const isCurrent = (i === oneMinStageIdx);
       const stColor = ONE_MIN_STAGES[i] ? ONE_MIN_STAGES[i].color : "#00e5ff";
@@ -68120,7 +68289,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         targetCtx.fillRect(lx, lampY, lampW, lampH);
         targetCtx.strokeStyle = "#ffffff";
-        targetCtx.lineWidth = 1.8;
+        targetCtx.lineWidth = 1.8 * uiScale;
         targetCtx.strokeRect(lx, lampY, lampW, lampH);
       } else if (isPast) {
         targetCtx.fillStyle = stColor + "66";
@@ -68131,36 +68300,36 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.shadowBlur = 0;
         targetCtx.fillRect(lx, lampY, lampW, lampH);
         targetCtx.strokeStyle = "rgba(255, 255, 255, 0.20)";
-        targetCtx.lineWidth = 1.0;
+        targetCtx.lineWidth = 1.0 * uiScale;
         targetCtx.strokeRect(lx, lampY, lampW, lampH);
       }
 
-      targetCtx.font = "bold 8px monospace";
+      targetCtx.font = `bold ${Math.round(8 * uiScale)}px monospace`;
       targetCtx.fillStyle = isCurrent ? "#000000" : isPast ? "#ffffff" : "rgba(255, 255, 255, 0.45)";
       targetCtx.textAlign = "center";
-      targetCtx.fillText(STAGE_TAGS[i], lx + lampW / 2, lampY + 9);
+      targetCtx.fillText(STAGE_TAGS[i], lx + lampW / 2, lampY + 9 * uiScale);
     }
     targetCtx.restore();
 
     // 15. HUD Display - GIAO DIỆN HIỂN THỊ CAO CẤP, TINH GỌN, DỄ NHÌN
     targetCtx.save();
-    const hudTop = Math.max(14, padY + 12);
+    const hudTop = Math.max(14 * uiScale, padY + 12 * uiScale);
 
     // [Góc Trên Bên Trái]: Huy hiệu Giai đoạn Ngôi Sao với viền phát quang
     const stageNum = String(oneMinStageIdx + 1).padStart(2, "0");
     const badgeText = `GIAI ĐOẠN ${stageNum}/10 · ${stage.id}`;
-    targetCtx.font = "900 12px sans-serif";
-    const badgeW = targetCtx.measureText(badgeText).width + 24;
-    const badgeH = 24;
-    const badgeX = padX + 16;
+    targetCtx.font = `900 ${Math.round(12 * uiScale)}px sans-serif`;
+    const badgeW = targetCtx.measureText(badgeText).width + 24 * uiScale;
+    const badgeH = 24 * uiScale;
+    const badgeX = padX + 16 * uiScale;
     const badgeY = hudTop;
 
     // Nền huy hiệu bán trong suốt
     targetCtx.fillStyle = "rgba(10, 8, 20, 0.85)";
     targetCtx.strokeStyle = stage.color;
-    targetCtx.lineWidth = 1.5;
+    targetCtx.lineWidth = 1.5 * uiScale;
     targetCtx.beginPath();
-    targetCtx.roundRect ? targetCtx.roundRect(badgeX, badgeY, badgeW, badgeH, 12) : targetCtx.rect(badgeX, badgeY, badgeW, badgeH);
+    targetCtx.roundRect ? targetCtx.roundRect(badgeX, badgeY, badgeW, badgeH, 12 * uiScale) : targetCtx.rect(badgeX, badgeY, badgeW, badgeH);
     targetCtx.fill();
     targetCtx.stroke();
 
@@ -68168,7 +68337,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.fillStyle = stage.color;
     targetCtx.textAlign = "left";
     targetCtx.textBaseline = "middle";
-    targetCtx.fillText(badgeText, badgeX + 12, badgeY + badgeH / 2);
+    targetCtx.fillText(badgeText, badgeX + 12 * uiScale, badgeY + badgeH / 2);
 
     // [Góc Trên Bên Phải]: Đồng hồ thời gian số & Trái tim máu to rõ
     targetCtx.textAlign = "right";
@@ -68176,16 +68345,17 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // Đồng hồ số 00.0s / 67.0s
     const timeFormatted = oneMinPlayTime.toFixed(1).padStart(4, "0") + "s / 67.0s";
-    targetCtx.font = "900 14px monospace";
+    targetCtx.font = `900 ${Math.round(14 * uiScale)}px monospace`;
     targetCtx.fillStyle = "#ffffff";
-    const timeX = gw - padX - (oneMinMaxHp * 22) - 30;
+    const heartStep = 22 * uiScale;
+    const timeX = gw - padX - (oneMinMaxHp * heartStep) - 30 * uiScale;
     targetCtx.fillText(timeFormatted, timeX, badgeY + badgeH / 2);
 
     // Chuỗi trái tim phát quang neon
     for (let i = 0; i < oneMinMaxHp; i++) {
-      const hX = gw - padX - ((oneMinMaxHp - i) * 22) + 2;
+      const hX = gw - padX - ((oneMinMaxHp - i) * heartStep) + 2 * uiScale;
       const isAlive = (i < oneMinHp);
-      targetCtx.font = "bold 17px sans-serif";
+      targetCtx.font = `bold ${Math.round(17 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = isAlive ? "#ff1744" : "rgba(255, 255, 255, 0.18)";
       if (isGfxHigh && isAlive) {
         targetCtx.shadowColor = "#ff1744";
@@ -68199,13 +68369,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // Trạng thái Lướt (Hiển thị ngay dưới đồng hồ)
     targetCtx.textAlign = "right";
-    targetCtx.font = "bold 10px monospace";
+    targetCtx.font = `bold ${Math.round(10 * uiScale)}px monospace`;
     if (oneMinDashCooldown > 0) {
       targetCtx.fillStyle = "#ffaa00";
-      targetCtx.fillText(`⚡ HỒI LƯỚT: ${oneMinDashCooldown.toFixed(1)}s`, gw - padX - 16, badgeY + badgeH + 14);
+      targetCtx.fillText(`⚡ HỒI LƯỚT: ${oneMinDashCooldown.toFixed(1)}s`, gw - padX - 16 * uiScale, badgeY + badgeH + 14 * uiScale);
     } else {
       targetCtx.fillStyle = "#00e5ff";
-      targetCtx.fillText("⚡ LƯỚT SẴN SÀNG", gw - padX - 16, badgeY + badgeH + 14);
+      targetCtx.fillText("⚡ LƯỚT SẴN SÀNG", gw - padX - 16 * uiScale, badgeY + badgeH + 14 * uiScale);
     }
 
     targetCtx.restore();
@@ -68217,7 +68387,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.fillRect(0, 0, gw, gh);
 
       const sec = Math.ceil(Math.max(0.01, oneMinCountdownTimer));
-      const frac = Math.max(0, Math.min(1, oneMinCountdownTimer - Math.floor(oneMinCountdownTimer)));
+      const frac = oneMinCountdownTimer > 0 ? Math.max(0, Math.min(1, oneMinCountdownTimer - (Math.ceil(oneMinCountdownTimer) - 1))) : 0;
       const pulseScale = 1.0 + (1.0 - frac) * 0.28;
 
       const colors = {
@@ -68229,39 +68399,39 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       // Vòng tròn tiến trình đếm ngược thời gian thực
       targetCtx.strokeStyle = mainCol;
-      targetCtx.lineWidth = 4;
+      targetCtx.lineWidth = 4 * uiScale;
       targetCtx.shadowColor = mainCol;
       targetCtx.shadowBlur = isGfxHigh ? 22 : 8;
       targetCtx.beginPath();
-      targetCtx.arc(gw / 2, gh / 2 - 10, 68, -Math.PI / 2, -Math.PI / 2 + (1.0 - frac) * Math.PI * 2);
+      targetCtx.arc(gw / 2, gh / 2 - 10 * uiScale, 68 * uiScale, -Math.PI / 2, -Math.PI / 2 + (1.0 - frac) * Math.PI * 2);
       targetCtx.stroke();
 
       // Số đếm ngược phóng to nhịp nhàng
       targetCtx.save();
       targetCtx.textAlign = "center";
-      targetCtx.translate(gw / 2, gh / 2 - 10);
+      targetCtx.translate(gw / 2, gh / 2 - 10 * uiScale);
       targetCtx.scale(pulseScale, pulseScale);
       targetCtx.fillStyle = mainCol;
-      targetCtx.font = "900 84px sans-serif";
-      targetCtx.fillText(String(Math.min(3, sec)), 0, 26);
+      targetCtx.font = `900 ${Math.round(84 * uiScale)}px sans-serif`;
+      targetCtx.fillText(String(Math.min(3, sec)), 0, 26 * uiScale);
       targetCtx.restore();
 
       // Hướng dẫn thao tác
       targetCtx.textAlign = "center";
-      targetCtx.font = "bold 16px sans-serif";
+      targetCtx.font = `bold ${Math.round(16 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.shadowColor = "rgba(0, 0, 0, 0.8)";
       targetCtx.shadowBlur = 6;
-      targetCtx.fillText("VUỐT ĐỂ DI CHUYỂN!", gw / 2, gh / 2 + 82);
+      targetCtx.fillText("VUỐT ĐỂ DI CHUYỂN!", gw / 2, gh / 2 + 82 * uiScale);
 
-      targetCtx.font = "12px sans-serif";
+      targetCtx.font = `${Math.round(12 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#00e5ff";
-      targetCtx.fillText("JOYSTICK / WASD ĐỂ DI CHUYỂN · SPACE / NÚT LƯỚT ĐỂ NÉ", gw / 2, gh / 2 + 104);
+      targetCtx.fillText("JOYSTICK / WASD ĐỂ DI CHUYỂN · SPACE / NÚT LƯỚT ĐỂ NÉ", gw / 2, gh / 2 + 104 * uiScale);
 
       // Lời nhắc chạm để bắt đầu ngay
-      targetCtx.font = "bold 11px sans-serif";
+      targetCtx.font = `bold ${Math.round(11 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "rgba(255, 255, 255, 0.72)";
-      targetCtx.fillText("⚡ CHUẨN BỊ CHIẾN ĐẤU (3 - 2 - 1) ⚡", gw / 2, gh / 2 + 126);
+      targetCtx.fillText("⚡ CHUẨN BỊ CHIẾN ĐẤU (3 - 2 - 1) ⚡", gw / 2, gh / 2 + 126 * uiScale);
       targetCtx.restore();
     }
 
