@@ -2742,6 +2742,11 @@
       border: 2px solid #38bdf8 !important;
       box-shadow: 0 0 24px rgba(56, 189, 248, 0.48) !important;
     }
+    #panel-fastbeat #btn-fastbeat-level-animals {
+      background: linear-gradient(145deg, rgba(10, 7, 18, 0.98) 0%, rgba(88, 28, 135, 0.90) 52%, rgba(220, 38, 38, 0.84) 100%) !important;
+      border: 2px solid #ef4444 !important;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.50) !important;
+    }
     #panel-fastbeat .fastbeat-lvl-badge {
       font-size: 9px;
       font-weight: 900;
@@ -2766,6 +2771,10 @@
     #panel-fastbeat #btn-fastbeat-level-flight .fastbeat-lvl-badge {
       background: linear-gradient(90deg, #38bdf8, #ff6b00);
       color: #020617;
+    }
+    #panel-fastbeat #btn-fastbeat-level-animals .fastbeat-lvl-badge {
+      background: linear-gradient(90deg, #38bdf8 0%, #a855f7 34%, #4ade80 66%, #ef4444 100%);
+      color: #06070c;
     }
     #panel-fastbeat .fastbeat-lvl-title {
       font-size: 12px;
@@ -2814,6 +2823,10 @@
       border-color: #38bdf8 !important;
       box-shadow: 0 0 45px rgba(56, 189, 248, 0.45), inset 0 0 28px rgba(2, 6, 23, 0.92) !important;
     }
+    #panel-onemin .onemin-modal-card.level-animals {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 45px rgba(239, 68, 68, 0.46), inset 0 0 28px rgba(10, 6, 16, 0.94) !important;
+    }
     #panel-onemin .onemin-selected-badge {
       font-size: 9.5px;
       font-weight: 900;
@@ -2844,6 +2857,11 @@
       border-color: #38bdf8;
       color: #bae6fd;
     }
+    #panel-onemin .onemin-modal-card.level-animals .onemin-selected-badge {
+      background: rgba(239, 68, 68, 0.20);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
     #panel-onemin #btn-start-onemin {
       background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%) !important;
       color: #ffffff !important;
@@ -2869,6 +2887,11 @@
       background: linear-gradient(135deg, #0284c7 0%, #ea580c 100%) !important;
       color: #ffffff !important;
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.62) !important;
+    }
+    #panel-onemin .onemin-modal-card.level-animals #btn-start-onemin {
+      background: linear-gradient(135deg, #7e22ce 0%, #dc2626 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.65) !important;
     }
     #panel-onemin #btn-start-onemin:hover {
       box-shadow: 0 0 32px rgba(255, 0, 85, 0.95) !important;
@@ -18180,9 +18203,14 @@
               <span class="fastbeat-lvl-sub">10 kỷ nguyên tử thần (Sốt rét → Cái Chết Đen → Cúm 1918 → COVID-19 → Hàng Tỷ Sinh Mệnh &amp; Disease X)</span>
             </button>
             <button id="btn-fastbeat-level-flight" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 05 · 67S · MỚI</span>
+              <span class="fastbeat-lvl-badge">LEVEL 05 · 67S · FL370</span>
               <span class="fastbeat-lvl-title">✈️ HOW A PLANE CRASHES</span>
               <span class="fastbeat-lvl-sub">Buồng lái đêm FL370: Sét rạch bão, gió giật (1-cos), đóng băng Pitot, Stall α&gt;16° &amp; Hộp Đen 37.5 kHz</span>
+            </button>
+            <button id="btn-fastbeat-level-animals" class="menu-btn fastbeat-level-card" type="button">
+              <span class="fastbeat-lvl-badge">LEVEL 06 · 73.5S · MỚI</span>
+              <span class="fastbeat-lvl-title">🦈 DEADLIEST ANIMALS ON EARTH 🦟</span>
+              <span class="fastbeat-lvl-sub">Bảng xếp hạng #8→#1 (Cá mập, Hà mã, Cá sấu, Bọ xít, Chó dại, Rắn, Con người, Muỗi) &amp; Beat-Site lặp lại!</span>
             </button>
           </div>
           <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI SẢNH CHÍNH</button>
@@ -65280,6 +65308,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   let oneMinFlightBolts = [];
   let oneMinFlightCorridors = [];
   let oneMinFlightBeacons = [];
+  let oneMinAnimalBites = [];
+  let oneMinAnimalStrikes = [];
+  let oneMinAnimalSites = [];
+  let oneMinAnimalBeatSiteIdx = -1;
   let oneMinZombieNodeIdSeq = 1;
 
   // Difficulty Presets (Balanced speed, HP & density scaling across all 4 tiers)
@@ -66108,7 +66140,153 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
-  // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak, Deadliest Plagues & Plane Crash)
+  // =========================================================================
+  // LEVEL 6 CONFIG & WAVEFORMS ("DEADLIEST ANIMALS ON EARTH" - 73.5s)
+  // 10 Infographic Chapters @ 7.35s/stage + Recurring 3.75s Specimen Beat-Site
+  // =========================================================================
+  const ANIMAL_BEAT_SITE_PERIOD = 3.75; // Exact 5 x 0.75s = 160/80 BPM groove + 15.0s macro cycle
+  const ANIMAL_RANK_STAGES = [
+    {
+      id: "TOP 8 RANKED",
+      rank: "#8 → #1",
+      kills: "THE 8 DEADLIEST",
+      color: "#38bdf8",
+      accent2: "#ef4444",
+      species: "SPECIMEN ARCHIVE · OPEN",
+      subtitle: "8 loài sinh vật cướp nhiều sinh mạng con người nhất mỗi năm — từ Cá mập đến #1 bí ẩn!",
+      statText: "8 SPECIES · LET'S COUNT DOWN",
+      midiRoot: 48,
+      chordOffsets: [0, 3, 7, 10]
+    },
+    {
+      id: "#8 GREAT WHITE",
+      rank: "#8",
+      kills: "~7 / NĂM",
+      color: "#38bdf8",
+      accent2: "#0ea5e9",
+      species: "Carcharodon carcharias",
+      subtitle: "Săn mồi từ bên dưới · Cảm nhận điện trường mặt nước (Ta giết ~100 triệu con/năm)",
+      statText: "ATTACKS FROM BELOW · ~10 / YR",
+      midiRoot: 50,
+      chordOffsets: [0, 3, 7, 12]
+    },
+    {
+      id: "#7 HIPPOPOTAMUS",
+      rank: "#7",
+      kills: "~499 / NĂM",
+      color: "#a855f7",
+      accent2: "#c084fc",
+      species: "Hippopotamus amphibius",
+      subtitle: "Lao tốc 30 km/h · Há hàm rộng 150° nghiền nát với lực cắn 1.800 PSI",
+      statText: "30 KM/H · JAWS 150° · 1,800 PSI",
+      midiRoot: 52,
+      chordOffsets: [0, 4, 7, 11]
+    },
+    {
+      id: "#6 CROCODILE",
+      rank: "#6",
+      kills: "~738 / NĂM",
+      color: "#4ade80",
+      accent2: "#22c55e",
+      species: "Crocodylus niloticus · porosus",
+      subtitle: "Lực cắn mạnh nhất từng đo (3.700 PSI) & Cú Xoay Tử Thần (Death Roll)",
+      statText: "3,700 PSI #1 · DEATH ROLL",
+      midiRoot: 49,
+      chordOffsets: [0, 3, 7, 10]
+    },
+    {
+      id: "#5 KISSING BUG",
+      rank: "#5",
+      kills: "~9,982 / NĂM",
+      color: "#fb923c",
+      accent2: "#f97316",
+      species: "Triatominae (Chagas disease)",
+      subtitle: "Cắn vùng môi khi ngủ · Ký sinh trùng Chagas ẩn âm thầm suốt 20 năm trong tim",
+      statText: "CHAGAS · YEAR 6 → YEAR 20 HEART",
+      midiRoot: 53,
+      chordOffsets: [0, 3, 6, 10]
+    },
+    {
+      id: "#4 RABID DOG",
+      rank: "#4",
+      kills: "~43,558 / NĂM",
+      color: "#facc15",
+      accent2: "#eab308",
+      species: "Canis familiaris · Rabies",
+      subtitle: "Virus dại bò dọc dây thần kinh lên não (Ngày 9 → 90: ~100% tử vong nếu phát bệnh)",
+      statText: "DAY 9 → 90 NERVES · ~100% FATAL",
+      midiRoot: 51,
+      chordOffsets: [0, 1, 5, 8]
+    },
+    {
+      id: "#3 VENOMOUS SNAKES",
+      rank: "#3",
+      kills: "~109,804 / NĂM",
+      color: "#2dd4bf",
+      accent2: "#14b8a6",
+      species: "Serpentes · Elapids & Vipers",
+      subtitle: "Nanh tiêm nọc < 0.1 giây · Tê liệt thần kinh (Neurotoxin) & phá đông máu (Haemotoxin)",
+      statText: "STRIKE < 0.1S · 5.4M BITES / YR",
+      midiRoot: 50,
+      chordOffsets: [0, 3, 6, 9]
+    },
+    {
+      id: "#2 HUMANS",
+      rank: "#2",
+      kills: "~332,221 / NĂM",
+      color: "#f8fafc",
+      accent2: "#fb923c",
+      species: "Homo sapiens (UNODC)",
+      subtitle: "Không cần răng nanh hay vuốt — chế tạo Giáo (500K năm) → Tên lửa → Bom Hạt Nhân",
+      statText: "SPEAR → MISSILE → NUKE",
+      midiRoot: 48,
+      chordOffsets: [0, 2, 7, 10]
+    },
+    {
+      id: "#1 MOSQUITO",
+      rank: "#1",
+      kills: "~598,933 / NĂM",
+      color: "#ef4444",
+      accent2: "#f43f5e",
+      species: "Anopheles · Malaria (WHO)",
+      subtitle: "Chỉ muỗi cái đốt · 6 kim chích xuyên mạch máu bơm ký sinh vào gan & hồng cầu",
+      statText: "6 NEEDLES · SKIN → LIVER → BLOOD",
+      midiRoot: 47,
+      chordOffsets: [0, 1, 6, 10]
+    },
+    {
+      id: "APEX #0: IS US",
+      rank: "APEX #0",
+      kills: "79,999,935,608 / NĂM",
+      color: "#dc2626",
+      accent2: "#ffffff",
+      species: "THE DEADLIEST ANIMAL IS US",
+      subtitle: "Với mọi loài khác: 79,999,935,608 sinh vật bị con người sát hại mỗi năm · Cú ngoạm kết màn!",
+      statText: "79,999,935,608 ANIMALS / YR · SNAP!",
+      midiRoot: 45,
+      chordOffsets: [0, 3, 7, 10, 14]
+    }
+  ];
+
+  function evalAnimalsStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const p = u / 4;
+    switch (stageIdx) {
+      case 0: return 0.5 + 0.28 * Math.sin(u * Math.PI * 1.5) * Math.exp(-0.25 * (u % 1));
+      case 1: return 0.5 + 0.34 * Math.sin(p * Math.PI * 4) * (0.5 + 0.5 * Math.cos(u * 2));
+      case 2: return 0.25 + 0.58 * Math.abs(Math.sin(p * Math.PI * 2));
+      case 3: return 0.5 + 0.42 * Math.sin(u * 7.5) * Math.cos(u * 1.8);
+      case 4: return 0.5 + 0.36 * (Math.exp(-Math.pow(((u * 1.6) % 1) - 0.25, 2) * 45) - 0.3 * Math.exp(-Math.pow(((u * 1.6) % 1) - 0.45, 2) * 35));
+      case 5: return 0.5 + 0.40 * ((u % 0.75) < 0.14 ? 0.9 : Math.sin(u * 14) * 0.28);
+      case 6: return 0.5 + (p < 0.25 ? 0.44 * Math.sin(p * Math.PI * 4) : -0.32 * Math.sin(u * 6));
+      case 7: return Math.max(0.08, Math.min(0.92, 0.22 + 0.68 * Math.exp(-Math.pow(p - 0.5, 2) * 18) + 0.08 * Math.sin(u * 16)));
+      case 8: return 0.5 + 0.38 * Math.sin(u * 19) * Math.sin(p * Math.PI * 3);
+      case 9: return Math.max(0.06, Math.min(0.94, 0.5 + 0.44 * ((u % 1) < 0.5 ? 1 : -1) * Math.sin(u * Math.PI * 4)));
+      default: return 0.5;
+    }
+  }
+
+  // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak, Deadliest Plagues, Plane Crash & Deadliest Animals)
   const ONE_MIN_LEVEL_CONFIGS = {
     star: {
       id: "star",
@@ -66184,6 +66362,21 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       pullText: "⚠️ STALL WARNING · PULL UP!",
       winBanner: "✈️ THU HỒI HỘP ĐEN 37.5 KHZ (D₅)! 📡",
       winSubtitle: "✈️ GIẢI MÃ TOÀN BỘ THÔNG SỐ BAY FL370 & SỐNG SÓT QUA 67.0S THẢM HỌA BUỒNG LÁI! 📡"
+    },
+    animals: {
+      id: "animals",
+      totalDuration: 73.5,
+      badge: "FAST BEAT · LEVEL 06 · 73.5S (APEX RANKING)",
+      shortName: "DEADLIEST ANIMALS ON EARTH",
+      title: "🦈 DEADLIEST ANIMALS ON EARTH 🦟",
+      desc: "Bảng xếp hạng 8 loài nguy hiểm nhất hành tinh (#8 Cá mập → #7 Hà mã 150° → #6 Cá sấu 3.700 PSI → #5 Bọ xít Chagas → #4 Chó dại → #3 Rắn độc → #2 Con người → #1 Muỗi → Cú lật kèo 80 Tỷ Sinh Vật). Mỗi khi lặp lại nhịp Beat-Site đầu, toàn bộ cụm đạn Specimen đặc trưng sẽ tái kích hoạt theo tiết tấu!",
+      audioSrc: "audio/deadliest_animals_earth.m4a",
+      accentColor: "#ef4444",
+      stages: ANIMAL_RANK_STAGES,
+      stageTags: ["TOP 8", "#8 SHARK", "#7 HIPPO", "#6 CROC", "#5 BUG", "#4 DOG", "#3 SNAKE", "#2 HUMAN", "#1 MOSQ", "IS US"],
+      pullText: "⚠ SPECIMEN BEAT-SITE LOCK!",
+      winBanner: "🦈 SỐNG SÓT BẢNG XẾP HẠNG TỬ THẦN! 🦟",
+      winSubtitle: "🏆 CHINH PHỤC 73.5S · VƯỢT QUA TOÀN BỘ 8 LOÀI NGUY HIỂM NHẤT & NHỊP BEAT-SITE ĐỘC BẢN! 🦈"
     }
   };
 
@@ -66206,6 +66399,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinLevel === "zombie") return evalZombieStageWave(stageIdx, x);
     if (oneMinLevel === "plague") return evalPlagueStageWave(stageIdx, x);
     if (oneMinLevel === "flight") return evalFlightStageWave(stageIdx, x);
+    if (oneMinLevel === "animals") return evalAnimalsStageWave(stageIdx, x);
     return evalOneMinStageWave(stageIdx, x);
   }
 
@@ -66479,6 +66673,26 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
       }
 
+      // In Deadliest Animals ("animals"), punch crisp infographic kick + syncopated specimen snap
+      if (oneMinLevel === "animals") {
+        if (stepIndex % 8 === 0 || stepIndex % 8 === 3 || stepIndex % 8 === 5 || stepIndex % 8 === 7) {
+          try {
+            const osc = this.audioCtx.createOscillator();
+            const g = this.audioCtx.createGain();
+            osc.type = (stepIndex % 8 === 0) ? "sine" : "triangle";
+            osc.frequency.setValueAtTime((stepIndex % 8 === 0) ? 132 : ((stepIndex % 8 === 5) ? 520 : 280), now);
+            osc.frequency.exponentialRampToValueAtTime((stepIndex % 8 === 0) ? 42 : 95, now + 0.11);
+            g.gain.setValueAtTime((stepIndex % 8 === 0) ? 0.36 : 0.20, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(g);
+            g.connect(this.masterGain || this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          } catch (_) {}
+        }
+        return;
+      }
+
       // 1. Kick on beat 1 and 3 (stepIndex % 4 === 0)
       if (stepIndex % 4 === 0 || stageIdx === 8) {
         try {
@@ -66716,6 +66930,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinFlightBolts = [];
           oneMinFlightCorridors = [];
           oneMinFlightBeacons = [];
+          oneMinAnimalBites = [];
+          oneMinAnimalStrikes = [];
+          oneMinAnimalSites = [];
+          oneMinAnimalBeatSiteIdx = -1;
           oneMinWallContractFrac = 0;
           oneMinVictoryCore = {
             x: (cols * gridSize) / 2,
@@ -66769,6 +66987,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       card.classList.toggle("level-zombie", levelId === "zombie");
       card.classList.toggle("level-plague", levelId === "plague");
       card.classList.toggle("level-flight", levelId === "flight");
+      card.classList.toggle("level-animals", levelId === "animals");
     }
     const titleEl = document.getElementById("onemin-panel-title");
     if (titleEl) {
@@ -66779,7 +66998,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const descEl = document.getElementById("onemin-panel-desc");
     if (descEl) {
       descEl.textContent = cfg.desc;
-      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : ((levelId === "flight") ? "#bae6fd" : "#fce4ec")));
+      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : ((levelId === "flight") ? "#bae6fd" : ((levelId === "animals") ? "#fecaca" : "#fce4ec"))));
     }
   }
 
@@ -66821,7 +67040,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
   let oneMinNavGuardUntil = 0;
 
-  ["star", "alien", "zombie", "plague", "flight"].forEach(lvl => {
+  ["star", "alien", "zombie", "plague", "flight", "animals"].forEach(lvl => {
     const b = document.getElementById("btn-fastbeat-level-" + lvl);
     if (b) {
       b.addEventListener("click", () => {
@@ -67188,6 +67407,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinFlightBolts = [];
     oneMinFlightCorridors = [];
     oneMinFlightBeacons = [];
+    oneMinAnimalBites = [];
+    oneMinAnimalStrikes = [];
+    oneMinAnimalSites = [];
+    oneMinAnimalBeatSiteIdx = -1;
     oneMinWallContractFrac = 0;
 
     const gw = cols * gridSize, gh = rows * gridSize;
@@ -67316,6 +67539,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinFlightBolts = [];
     oneMinFlightCorridors = [];
     oneMinFlightBeacons = [];
+    oneMinAnimalBites = [];
+    oneMinAnimalStrikes = [];
+    oneMinAnimalSites = [];
+    oneMinAnimalBeatSiteIdx = -1;
     oneMinZombieNodeIdSeq = 1;
     oneMinZombiePatient = (oneMinLevel === "zombie") ? {
       x: (cols * gridSize) / 2,
@@ -67459,6 +67686,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinFlightBolts = [];
     oneMinFlightCorridors = [];
     oneMinFlightBeacons = [];
+    oneMinAnimalBites = [];
+    oneMinAnimalStrikes = [];
+    oneMinAnimalSites = [];
+    oneMinAnimalBeatSiteIdx = -1;
     oneMinZombieNodeIdSeq = 1;
   }
 
@@ -70491,6 +70722,795 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // =========================================================================
+  // LEVEL 6 ENGINE ("DEADLIEST ANIMALS ON EARTH" - RANK #8 TO #1 + PLOT TWIST)
+  // Signature Repeating 3.75s Specimen Beat-Site + 3 Exclusive Hazard Systems:
+  //   1. oneMinAnimalSites    (Repeating 4-pulse Beat-Site Starburst + Lattice Sequencers)
+  //   2. oneMinAnimalBites    (150°/3700 PSI Hinged Jaws, Shark Ambush, Fangs & Finale Screen-Jaws)
+  //   3. oneMinAnimalStrikes  (Sonar Electric Fields, 30km/h Charge Lanes, Heart/Nerve Paths & Blood Vessel)
+  // =========================================================================
+  function pushAnimalBite(opts) {
+    const warnDur = Math.max(0.26, typeof opts.warnDur === "number" ? opts.warnDur : 0.48);
+    const activeDur = Math.max(0.18, typeof opts.activeDur === "number" ? opts.activeDur : 0.34);
+    oneMinAnimalBites.push({
+      kind: opts.kind || "hinge150", // "hinge150" | "sharkUp" | "fangPair" | "screenJaw"
+      x: opts.x,
+      y: opts.y,
+      aimAngle: typeof opts.aimAngle === "number" ? opts.aimAngle : 0,
+      openSpread: typeof opts.openSpread === "number" ? opts.openSpread : (150 * Math.PI / 180),
+      jawLen: typeof opts.jawLen === "number" ? opts.jawLen : 130,
+      toothWidth: typeof opts.toothWidth === "number" ? opts.toothWidth : 18,
+      bandDepth: typeof opts.bandDepth === "number" ? opts.bandDepth : 70,
+      arenaW: opts.arenaW || 960,
+      arenaH: opts.arenaH || 540,
+      color: opts.color || "#a855f7",
+      label: opts.label || "BITE!",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.24,
+      hitPlayer: false,
+      snapFrac: 0
+    });
+  }
+
+  function pushAnimalStrike(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.46);
+    const activeDur = Math.max(0.22, typeof opts.activeDur === "number" ? opts.activeDur : 0.42);
+    oneMinAnimalStrikes.push({
+      kind: opts.kind || "chargeLane", // "sonarRing" | "chargeLane" | "heartPulse" | "nervePath" | "bloodVessel" | "nukeRing"
+      x: opts.x,
+      y: opts.y,
+      w: opts.w || 200,
+      h: opts.h || 50,
+      vx: typeof opts.vx === "number" ? opts.vx : 0,
+      vy: typeof opts.vy === "number" ? opts.vy : 0,
+      points: opts.points || null,
+      radius: typeof opts.radius === "number" ? opts.radius : 18,
+      maxRadius: typeof opts.maxRadius === "number" ? opts.maxRadius : 220,
+      expandSpeed: typeof opts.expandSpeed === "number" ? opts.expandSpeed : 210,
+      ringWidth: typeof opts.ringWidth === "number" ? opts.ringWidth : 11,
+      pathWidth: typeof opts.pathWidth === "number" ? opts.pathWidth : 18,
+      color: opts.color || "#38bdf8",
+      accent2: opts.accent2 || "#ffffff",
+      label: opts.label || "",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.24,
+      alpha: 1.0,
+      phase: 0,
+      hitPlayer: false
+    });
+  }
+
+  function pushAnimalBeatSite(loopIdx, arenaW, arenaH, s) {
+    const stage = ANIMAL_RANK_STAGES[oneMinStageIdx] || ANIMAL_RANK_STAGES[0];
+    const col = stage.color || "#38bdf8";
+    const col2 = stage.accent2 || "#ffffff";
+    const { mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const hubs = (mapScale >= 2.2)
+      ? [{ x: arenaW * 0.28, y: cy }, { x: arenaW * 0.72, y: cy }]
+      : [{ x: cx, y: cy }];
+    const sitePerHub = Math.max(4, Math.round((6 / hubs.length) * countMult * countScale));
+
+    if (loopIdx === 0 || loopIdx === 1 || loopIdx % 4 === 0) {
+      oneMinFloatingBanners.push({
+        text: `⚡ BEAT-SITE LẶP #${loopIdx + 1} · ${stage.rank} ⚡`,
+        color: col,
+        x: cx,
+        y: cy - 52 * mapScale,
+        life: 1.25,
+        maxLife: 1.25
+      });
+    }
+
+    hubs.forEach((hub, hIdx) => {
+      oneMinAnimalSites.push({
+        loopIdx,
+        hubIdx: hIdx,
+        x: hub.x,
+        y: hub.y,
+        color: col,
+        accent2: col2,
+        elapsed: 0,
+        nextSubBeat: 0,
+        maxLife: 0.92,
+        maxRadius: 112 * mapScale,
+        ringCount: sitePerHub,
+        speedMult,
+        bulletSizeMult,
+        mapScale,
+        arenaW,
+        arenaH
+      });
+    });
+  }
+
+  function fireAnimalBeatSiteSubStep(site, subStep) {
+    const { x, y, color, accent2, ringCount, speedMult, bulletSizeMult, mapScale, arenaW, arenaH, hubIdx } = site;
+    const baseR = 20 * mapScale;
+
+    if (subStep === 0) {
+      // Sub-beat 0 (+0.00s): Starburst Octagon/Polygon Ring A with brief dashed lock telegraph
+      for (let i = 0; i < ringCount; i++) {
+        const a = (i * Math.PI * 2) / ringCount;
+        const spd = 158 * speedMult;
+        oneMinBullets.push({
+          x: x + Math.cos(a) * baseR,
+          y: y + Math.sin(a) * baseR,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          radius: 8.8 * bulletSizeMult,
+          color: (i % 2 === 0) ? color : accent2,
+          glow: "#ffffff",
+          shape: "animalGlyph",
+          rot: a + Math.PI / 2,
+          rotSpeed: 0,
+          warnTimer: 0.18,
+          warnMax: 0.18,
+          spawnGrace: 0.12,
+          life: 4.6,
+          isBeatSiteWeave: true,
+          weaveTimer: 0.24
+        });
+      }
+      spawnOneMinGrazeSpark(x, y, color, 8);
+    } else if (subStep === 1) {
+      // Sub-beat 1 (+0.28s - Kick Transient): Counter-rotated Interleaved Ring B
+      const halfOff = Math.PI / Math.max(1, ringCount);
+      for (let i = 0; i < ringCount; i++) {
+        const a = (i * Math.PI * 2) / ringCount + halfOff;
+        const spd = 186 * speedMult;
+        oneMinBullets.push({
+          x: x + Math.cos(a) * (baseR * 1.15),
+          y: y + Math.sin(a) * (baseR * 1.15),
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          radius: 8.0 * bulletSizeMult,
+          color: "#ffffff",
+          glow: color,
+          shape: "animalGlyph",
+          rot: a + Math.PI / 2,
+          rotSpeed: 0,
+          spawnGrace: 0.14,
+          life: 4.4,
+          isBeatSiteWeave: true,
+          weaveTimer: 0.18
+        });
+      }
+    } else if (subStep === 2) {
+      // Sub-beat 2 (+0.47s - Syncopated Tick Transient): Tight Inner Swirl Star
+      const innerN = Math.max(3, Math.round(ringCount * 0.65));
+      for (let i = 0; i < innerN; i++) {
+        const a = (i * Math.PI * 2) / innerN + 0.24;
+        const spd = 142 * speedMult;
+        oneMinBullets.push({
+          x: x + Math.cos(a) * (baseR * 0.7),
+          y: y + Math.sin(a) * (baseR * 0.7),
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          radius: 7.4 * bulletSizeMult,
+          color,
+          glow: accent2,
+          shape: "animalGlyph",
+          rot: a + Math.PI / 2,
+          rotSpeed: 4.0,
+          spawnGrace: 0.14,
+          life: 4.2
+        });
+      }
+    } else if (subStep === 3 && hubIdx === 0) {
+      // Sub-beat 3 (+0.66s - Snare Specimen Card Frame Finish): Symmetric top & bottom banner bolts
+      const frameOffset = arenaH * 0.28;
+      [-frameOffset, frameOffset].forEach((dy, bandIdx) => {
+        const py = Math.max(24 * mapScale, Math.min(arenaH - 24 * mapScale, arenaH / 2 + dy));
+        [-1, 1].forEach(dir => {
+          const sx = dir > 0 ? (14 * mapScale) : (arenaW - 14 * mapScale);
+          const spd = 205 * speedMult;
+          oneMinBullets.push({
+            x: sx,
+            y: py,
+            vx: dir * spd,
+            vy: 0,
+            radius: 8.4 * bulletSizeMult,
+            color: (bandIdx % 2 === 0) ? color : "#ffffff",
+            glow: color,
+            shape: "animalGlyph",
+            rot: (dir > 0 ? 0 : Math.PI) + Math.PI / 2,
+            rotSpeed: 0,
+            warnTimer: 0.16,
+            warnMax: 0.16,
+            spawnGrace: 0.12,
+            life: 4.5
+          });
+        });
+      });
+    }
+  }
+
+  function spawnAnimalsStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
+    const { mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const bCnt = (n) => Math.max(1, Math.round(n * countMult * countScale));
+    const hx = (worm && worm.body && worm.body[0]) ? (worm.body[0].x + 0.5) * gridSize : cx;
+    const hy = (worm && worm.body && worm.body[0]) ? (worm.body[0].y + 0.5) * gridSize : cy;
+    const stage = ANIMAL_RANK_STAGES[stageIdx] || ANIMAL_RANK_STAGES[0];
+    const col = stage.color;
+
+    switch (stageIdx) {
+      case 0: { // STAGE 0: THE 8 DEADLIEST RANKING LINEUP (Intro countdown shards & silhouette orbs)
+        if (beatStep >= 10 && beatStep % 6 === 0) {
+          const rankCols = ["#38bdf8", "#a855f7", "#4ade80", "#fb923c", "#facc15", "#2dd4bf", "#f8fafc", "#ef4444"];
+          const n = bCnt(4);
+          for (let i = 0; i < n; i++) {
+            const xFrac = (0.14 + (i / Math.max(1, n - 1)) * 0.72);
+            const sx = arenaW * xFrac;
+            const sy = arenaH * 0.22;
+            const a = Math.atan2(hy - sy, hx - sx) + (Math.random() - 0.5) * 0.35;
+            const spd = 148 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              radius: 8.6 * bulletSizeMult,
+              color: rankCols[i % rankCols.length],
+              glow: "#ffffff",
+              shape: "animalGlyph",
+              rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.24, warnMax: 0.24, spawnGrace: 0.14, life: 4.6
+            });
+          }
+        }
+        break;
+      }
+      case 1: { // STAGE 1: #8 GREAT WHITE SHARK — Electric Field sonar rings + ambush from below + shark jaws
+        if (beatStep % 10 === 0) {
+          pushAnimalStrike({
+            kind: "sonarRing",
+            x: cx + (Math.random() - 0.5) * arenaW * 0.36,
+            y: arenaH * 0.78,
+            radius: 16 * mapScale,
+            maxRadius: Math.hypot(arenaW, arenaH) * 0.45,
+            expandSpeed: 215 * speedMult,
+            ringWidth: 10 * mapScale,
+            color: "#38bdf8",
+            label: "ELECTRIC FIELD",
+            warnDur: 0.44
+          });
+        }
+        if (beatStep % 12 === 4) {
+          const biteX = Math.max(60 * mapScale, Math.min(arenaW - 60 * mapScale, hx));
+          pushAnimalBite({
+            kind: "sharkUp",
+            x: biteX,
+            y: arenaH,
+            jawLen: 155 * mapScale,
+            toothWidth: 52 * mapScale,
+            color: "#38bdf8",
+            label: "AMBUSH FROM BELOW",
+            warnDur: 0.52,
+            activeDur: 0.34
+          });
+        }
+        if (beatStep % 4 === 2) {
+          const sharkN = bCnt(5);
+          for (let i = 0; i < sharkN; i++) {
+            const sx = arenaW * (0.10 + ((i + 0.4) / sharkN) * 0.80);
+            const ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.40;
+            const spd = 110 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: arenaH - 14 * mapScale,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              radius: 9.6 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#38bdf8" : "#ffffff",
+              glow: "#0ea5e9",
+              shape: "sharkFin",
+              rot: ang + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.24, warnMax: 0.24, spawnGrace: 0.14, life: 4.5,
+              isSharkAmbush: true,
+              ambushAccel: 210 * speedMult
+            });
+          }
+        }
+        break;
+      }
+      case 2: { // STAGE 2: #7 HIPPOPOTAMUS — 30 km/h Charge lanes + 150° Jaws Bite (1,800 PSI)
+        if (beatStep % 10 === 0) {
+          const fromLeft = ((beatStep / 10) % 2 === 0);
+          const ly = Math.max(60 * mapScale, Math.min(arenaH - 60 * mapScale, hy));
+          pushAnimalStrike({
+            kind: "chargeLane",
+            x: 0, y: ly - 26 * mapScale,
+            w: arenaW, h: 52 * mapScale,
+            color: "#a855f7",
+            label: "💨 CHARGE 30 KM/H · 1,800 PSI",
+            warnDur: 0.50, activeDur: 0.38
+          });
+          // Also fire heavy charge projectiles along flank
+          const chN = bCnt(4);
+          for (let i = 0; i < chN; i++) {
+            const sy = arenaH * (0.16 + (i / Math.max(1, chN - 1)) * 0.68);
+            const sx = fromLeft ? (16 * mapScale) : (arenaW - 16 * mapScale);
+            const spd = 145 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: (fromLeft ? 1 : -1) * spd, vy: 0,
+              radius: 10.2 * bulletSizeMult,
+              color: "#a855f7", glow: "#e9d5ff",
+              shape: "animalGlyph",
+              rot: (fromLeft ? 0 : Math.PI) + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.22, warnMax: 0.22, spawnGrace: 0.14, life: 4.5,
+              isHippoCharge: true,
+              chargeAccel: 175 * speedMult
+            });
+          }
+        }
+        if (beatStep % 8 === 4) {
+          const hingeX = cx + ((beatStep % 16 === 4) ? -arenaW * 0.22 : arenaW * 0.22);
+          const aimA = Math.atan2(hy - cy, hx - hingeX);
+          pushAnimalBite({
+            kind: "hinge150",
+            x: hingeX, y: cy,
+            aimAngle: aimA,
+            openSpread: 150 * Math.PI / 180,
+            jawLen: 145 * Math.pow(Math.max(1.0, mapScale), 0.90),
+            toothWidth: 22 * mapScale,
+            color: "#c084fc",
+            label: "JAWS 150° · 1,800 PSI",
+            warnDur: 0.56,
+            activeDur: 0.36
+          });
+        }
+        break;
+      }
+      case 3: { // STAGE 3: #6 CROCODILE — 3,700 PSI Bite + Death Roll spinning vortex streams
+        if (beatStep % 10 === 0) {
+          const aimA = Math.atan2(hy - cy, hx - cx);
+          pushAnimalBite({
+            kind: "hinge150",
+            x: cx, y: cy,
+            aimAngle: aimA,
+            openSpread: 92 * Math.PI / 180,
+            jawLen: 185 * Math.pow(Math.max(1.0, mapScale), 0.90),
+            toothWidth: 26 * mapScale,
+            color: "#4ade80",
+            label: "3,700 PSI · #1 BITE FORCE",
+            warnDur: 0.54,
+            activeDur: 0.38
+          });
+        }
+        if (beatStep % 4 === 2) {
+          const rollN = bCnt(6);
+          const basePhase = beatStep * 0.45;
+          for (let i = 0; i < rollN; i++) {
+            const a = (i * Math.PI * 2) / rollN + basePhase;
+            const rOut = 28 * mapScale;
+            const spd = 140 * speedMult;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * rOut,
+              y: cy + Math.sin(a) * rOut,
+              vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              radius: 9.2 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#4ade80" : "#ffffff",
+              glow: "#22c55e",
+              shape: "fangDrop",
+              rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 4.8,
+              isDeathRoll: true,
+              rollSpin: ((beatStep % 8 === 2) ? 1 : -1) * 1.95
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // STAGE 4: #5 KISSING BUG (CHAGAS) — Nocturnal sleepers + Parasites burrowing into Beating Heart
+        if (beatStep % 10 === 0) {
+          pushAnimalStrike({
+            kind: "heartPulse",
+            x: cx, y: cy,
+            radius: 36 * mapScale,
+            maxRadius: 92 * mapScale,
+            color: "#fb923c",
+            accent2: "#ef4444",
+            label: "CHAGAS · YEAR 20 HEART",
+            warnDur: 0.52,
+            activeDur: 0.45
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const bugN = bCnt(5);
+          for (let i = 0; i < bugN; i++) {
+            const edgeA = (i * Math.PI * 2) / bugN + beatStep * 0.25;
+            const spawnR = Math.min(arenaW, arenaH) * 0.46;
+            const sx = Math.max(20, Math.min(arenaW - 20, cx + Math.cos(edgeA) * spawnR));
+            const sy = Math.max(20, Math.min(arenaH - 20, cy + Math.sin(edgeA) * spawnR));
+            const aimA = Math.atan2(cy - sy, cx - sx) + (Math.random() - 0.5) * 0.45;
+            const spd = 165 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(aimA) * spd, vy: Math.sin(aimA) * spd,
+              radius: 9.4 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#fb923c" : "#ef4444",
+              glow: "#fed7aa",
+              shape: "parasiteWorm",
+              rot: aimA + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.22, warnMax: 0.22, spawnGrace: 0.14, life: 4.6
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // STAGE 5: #4 RABID DOG — Virus climbing yellow Nerve->Brain paths + hopping nerve bolts
+        if (beatStep % 10 === 0) {
+          const startX = arenaW * (0.18 + Math.random() * 0.64);
+          const midX = cx + (Math.random() - 0.5) * 90 * mapScale;
+          const pts = [
+            { x: startX, y: arenaH * 0.90 },
+            { x: (startX + midX) / 2 + (Math.random() - 0.5) * 60 * mapScale, y: arenaH * 0.66 },
+            { x: midX, y: arenaH * 0.42 },
+            { x: cx, y: arenaH * 0.16 }
+          ];
+          pushAnimalStrike({
+            kind: "nervePath",
+            points: pts,
+            pathWidth: 16 * Math.pow(Math.max(1.0, mapScale), 0.85),
+            color: "#facc15",
+            accent2: "#ef4444",
+            label: "RABIES · DAY 9 → 90 BRAIN",
+            warnDur: 0.50,
+            activeDur: 0.42
+          });
+        }
+        if (beatStep % 4 === 2) {
+          const hopN = bCnt(5);
+          for (let i = 0; i < hopN; i++) {
+            const sx = arenaW * (0.14 + (i / Math.max(1, hopN - 1)) * 0.72);
+            const aimA = Math.atan2(hy - (arenaH - 18 * mapScale), hx - sx) + (Math.random() - 0.5) * 0.28;
+            const spd = 185 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: arenaH - 18 * mapScale,
+              vx: Math.cos(aimA) * spd, vy: Math.sin(aimA) * spd,
+              radius: 9.0 * bulletSizeMult,
+              color: (i % 3 === 0) ? "#ef4444" : "#facc15",
+              glow: "#fef08a",
+              shape: "parasiteWorm",
+              rot: aimA + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.20, warnMax: 0.20, spawnGrace: 0.14, life: 4.5,
+              isNerveHop: true,
+              hopTimer: 0.36,
+              hopSign: (i % 2 === 0) ? 1 : -1
+            });
+          }
+        }
+        break;
+      }
+      case 6: { // STAGE 6: #3 VENOMOUS SNAKES — <0.1s Fang strike + Splitting Neurotoxin & Haemotoxin drops
+        if (beatStep % 10 === 0) {
+          const fromLeft = ((beatStep / 10) % 2 === 0);
+          const ox = fromLeft ? arenaW * 0.14 : arenaW * 0.86;
+          const oy = cy;
+          const aimA = Math.atan2(hy - oy, hx - ox);
+          pushAnimalBite({
+            kind: "fangPair",
+            x: ox, y: oy,
+            aimAngle: aimA,
+            openSpread: 78 * Math.PI / 180,
+            jawLen: 155 * Math.pow(Math.max(1.0, mapScale), 0.90),
+            toothWidth: 20 * mapScale,
+            color: "#2dd4bf",
+            label: "FANG STRIKE < 0.1S",
+            warnDur: 0.44,
+            activeDur: 0.34
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const venN = bCnt(6);
+          for (let i = 0; i < venN; i++) {
+            const isNeuro = (i % 2 === 0);
+            const sx = isNeuro ? (arenaW * 0.24) : (arenaW * 0.76);
+            const sy = arenaH * (0.20 + (i / venN) * 0.60);
+            const ang = Math.atan2(hy - sy, hx - sx) + (Math.random() - 0.5) * 0.35;
+            const spd = 195 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              radius: 9.2 * bulletSizeMult,
+              color: isNeuro ? "#2dd4bf" : "#ef4444",
+              glow: "#ffffff",
+              shape: "fangDrop",
+              rot: ang + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.20, warnMax: 0.20, spawnGrace: 0.14, life: 4.5,
+              isToxinSplit: true,
+              toxinKind: isNeuro ? "neuro" : "haemo",
+              splitTimer: 0.68
+            });
+          }
+        }
+        break;
+      }
+      case 7: { // STAGE 7: #2 HUMANS — Spear -> Missile (homing curve) -> Nuclear Shockwave Ring
+        if (beatStep % 12 === 0) {
+          pushAnimalStrike({
+            kind: "nukeRing",
+            x: cx, y: cy,
+            radius: 18 * mapScale,
+            maxRadius: Math.hypot(arenaW, arenaH) * 0.52,
+            expandSpeed: 235 * speedMult,
+            ringWidth: 13 * mapScale,
+            color: "#fb923c",
+            accent2: "#f8fafc",
+            label: "⚛ MUSHROOM CLOUD SHOCKWAVE",
+            warnDur: 0.46
+          });
+        }
+        if (beatStep % 4 === 0 || beatStep % 4 === 2) {
+          const phaseIdx = Math.floor(beatStep / 11); // 0=Spear, 1=Missile, 2=Nuke Shrapnel
+          const weapN = bCnt(5);
+          for (let i = 0; i < weapN; i++) {
+            const a = (i * Math.PI * 2) / weapN + beatStep * 0.30;
+            const edgeDist = Math.min(arenaW, arenaH) * 0.44;
+            const sx = (phaseIdx === 2) ? cx : (cx + Math.cos(a) * edgeDist);
+            const sy = (phaseIdx === 2) ? cy : (cy + Math.sin(a) * edgeDist);
+            const aimA = (phaseIdx === 2) ? a : Math.atan2(hy - sy, hx - sx);
+            const spd = (phaseIdx === 0 ? 225 : (phaseIdx === 1 ? 175 : 195)) * speedMult;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(aimA) * spd, vy: Math.sin(aimA) * spd,
+              radius: (phaseIdx === 2 ? 10.2 : 9.0) * bulletSizeMult,
+              color: (phaseIdx === 2) ? "#fb923c" : "#f8fafc",
+              glow: (phaseIdx === 2) ? "#fef08a" : "#ffffff",
+              shape: (phaseIdx === 2) ? "nukeCore" : "proboscisNeedle",
+              rot: aimA + Math.PI / 2,
+              rotSpeed: (phaseIdx === 2) ? 4.5 : 0,
+              warnTimer: 0.22, warnMax: 0.22, spawnGrace: 0.14, life: 4.6,
+              isHomingCurve: (phaseIdx === 1),
+              curveTimer: (phaseIdx === 1) ? 0.62 : 0,
+              turnRate: 1.55
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // STAGE 8: #1 MOSQUITO (Anopheles) — Blood Vessel highway + 6 Needles + Malaria bursting swarm
+        if (beatStep % 10 === 0) {
+          pushAnimalStrike({
+            kind: "bloodVessel",
+            x: 0, y: cy - 32 * mapScale,
+            w: arenaW, h: 64 * mapScale,
+            color: "#ef4444",
+            accent2: "#fda4af",
+            label: "BLOOD VESSEL · 6 NEEDLES · MALARIA",
+            warnDur: 0.48,
+            activeDur: 0.44
+          });
+        }
+        if (beatStep % 6 === 2) {
+          // Parallel 6-needle proboscis lance volley!
+          const needleN = Math.max(3, Math.min(6, bCnt(6)));
+          const baseAim = Math.atan2(hy - cy * 0.4, hx - arenaW * 0.12);
+          for (let k = 0; k < needleN; k++) {
+            const perpOff = (k - (needleN - 1) / 2) * 18 * mapScale;
+            const ox = arenaW * 0.10 - Math.sin(baseAim) * perpOff;
+            const oy = arenaH * 0.22 + Math.cos(baseAim) * perpOff;
+            const spd = 218 * speedMult;
+            oneMinBullets.push({
+              x: ox, y: oy,
+              vx: Math.cos(baseAim) * spd, vy: Math.sin(baseAim) * spd,
+              radius: 8.6 * bulletSizeMult,
+              color: "#ef4444", glow: "#ffffff",
+              shape: "proboscisNeedle",
+              rot: baseAim + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.20, warnMax: 0.20, spawnGrace: 0.14, life: 4.4
+            });
+          }
+        }
+        if (beatStep % 4 === 0) {
+          const malN = bCnt(5);
+          for (let i = 0; i < malN; i++) {
+            const a = (i * Math.PI * 2) / malN + beatStep * 0.4;
+            const spd = 172 * speedMult;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 24 * mapScale,
+              y: cy + Math.sin(a) * 24 * mapScale,
+              vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              radius: 9.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#f43f5e" : "#ffffff",
+              glow: "#ef4444",
+              shape: "parasiteWorm",
+              rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 4.5
+            });
+          }
+        }
+        break;
+      }
+      case 9: { // STAGE 9: PLOT TWIST #0 "THE DEADLIEST ANIMAL IS US" — Convergence + 80B Bursts + GIANT JAWS SNAP
+        if (beatStep === 14 || beatStep === 24) {
+          pushAnimalBite({
+            kind: "screenJaw",
+            x: cx, y: cy,
+            arenaW, arenaH,
+            bandDepth: arenaH * 0.22,
+            color: "#dc2626",
+            label: "CHOMP! · DEADLIEST PREDATOR",
+            warnDur: 0.56,
+            activeDur: 0.48
+          });
+        }
+        if (beatStep % 4 === 0 || beatStep % 4 === 2) {
+          const allShapes = ["sharkFin", "fangDrop", "parasiteWorm", "proboscisNeedle", "nukeCore", "animalGlyph"];
+          const allCols = ["#38bdf8", "#a855f7", "#4ade80", "#fb923c", "#facc15", "#2dd4bf", "#f8fafc", "#ef4444"];
+          const verdictN = bCnt(7);
+          for (let i = 0; i < verdictN; i++) {
+            const a = (i * Math.PI * 2) / verdictN + beatStep * 0.34;
+            const spd = (175 + (beatStep % 8) * 6) * speedMult;
+            const shp = allShapes[i % allShapes.length];
+            oneMinBullets.push({
+              x: cx, y: cy,
+              vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              radius: 9.2 * bulletSizeMult,
+              color: allCols[(i + beatStep) % allCols.length],
+              glow: "#ffffff",
+              shape: shp,
+              rot: a + Math.PI / 2,
+              rotSpeed: (shp === "nukeCore") ? 4.5 : 0,
+              spawnGrace: 0.16,
+              life: 4.5
+            });
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  function updateAnimalsEntities(dt, arenaW, arenaH, mapScale, speedMult, bulletSizeMult) {
+    const hasHead = Boolean(worm && worm.body && worm.body[0]);
+    const hx = hasHead ? (worm.body[0].x + 0.5) * gridSize : arenaW / 2;
+    const hy = hasHead ? (worm.body[0].y + 0.5) * gridSize : arenaH / 2;
+    const isDashingOrInv = (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0);
+    const cfg = ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal;
+    const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < 3.0);
+
+    // 0. Repeating 3.75s Signature Specimen Beat-Site Scheduler ("Beat đầu lặp lại")
+    const curBeatIdx = Math.floor(oneMinPlayTime / ANIMAL_BEAT_SITE_PERIOD);
+    if (curBeatIdx !== oneMinAnimalBeatSiteIdx && !isInitialGrace && oneMinPlayTime < getActiveOneMinDuration("animals") - 0.6) {
+      oneMinAnimalBeatSiteIdx = curBeatIdx;
+      const countScale = Math.pow(Math.max(1.0, mapScale), 0.90);
+      pushAnimalBeatSite(curBeatIdx, arenaW, arenaH, {
+        mapScale,
+        bulletSizeMult,
+        countScale,
+        countMult: cfg.densityMult || 0.85,
+        speedMult,
+        cx: arenaW / 2,
+        cy: arenaH / 2
+      });
+    }
+
+    // 1. Update Active Beat-Site Sequencer Nodes (sub-beats +0.00, +0.28, +0.47, +0.66)
+    const subTimes = [0.0, 0.28, 0.47, 0.66];
+    for (let i = oneMinAnimalSites.length - 1; i >= 0; i--) {
+      const site = oneMinAnimalSites[i];
+      site.elapsed += dt;
+      while (site.nextSubBeat < subTimes.length && site.elapsed >= subTimes[site.nextSubBeat]) {
+        fireAnimalBeatSiteSubStep(site, site.nextSubBeat);
+        site.nextSubBeat++;
+      }
+      if (site.elapsed >= site.maxLife) {
+        oneMinAnimalSites.splice(i, 1);
+      }
+    }
+
+    // 2. Update Predator Jaws & Angle Bites
+    for (let i = oneMinAnimalBites.length - 1; i >= 0; i--) {
+      const bt = oneMinAnimalBites[i];
+      if (bt.state === "warning") {
+        bt.warnTimer -= dt;
+        if (bt.warnTimer <= 0) {
+          bt.state = "active";
+          bt.snapFrac = 0;
+          spawnOneMinGrazeSpark(bt.x, bt.y, bt.color, 8);
+          screenShake = Math.max(screenShake, bt.kind === "screenJaw" ? 26 : 12);
+        }
+      } else if (bt.state === "active") {
+        bt.activeTimer -= dt;
+        bt.snapFrac = Math.min(1, 1 - Math.max(0, bt.activeTimer / Math.max(0.05, bt.activeMax)));
+        if (hasHead && !bt.hitPlayer) {
+          let hit = false;
+          if (bt.kind === "screenJaw") {
+            if (hy <= bt.bandDepth + 4 * mapScale || hy >= bt.arenaH - bt.bandDepth - 4 * mapScale) {
+              hit = true;
+            }
+          } else if (bt.kind === "sharkUp") {
+            const reachY = bt.y - bt.jawLen * (0.45 + 0.55 * Math.sin(bt.snapFrac * Math.PI * 0.5));
+            if (distToSegment({ x: hx, y: hy }, { x: bt.x, y: bt.y }, { x: bt.x, y: reachY }) <= bt.toothWidth * 0.55 + 4 * mapScale) {
+              hit = true;
+            }
+          } else {
+            const curHalf = (bt.openSpread * 0.5) * (1 - Math.min(1, bt.snapFrac * 1.85));
+            const j1 = { x: bt.x + Math.cos(bt.aimAngle - curHalf) * bt.jawLen, y: bt.y + Math.sin(bt.aimAngle - curHalf) * bt.jawLen };
+            const j2 = { x: bt.x + Math.cos(bt.aimAngle + curHalf) * bt.jawLen, y: bt.y + Math.sin(bt.aimAngle + curHalf) * bt.jawLen };
+            const tol = bt.toothWidth * 0.58 + 4 * mapScale;
+            if (distToSegment({ x: hx, y: hy }, { x: bt.x, y: bt.y }, j1) <= tol || distToSegment({ x: hx, y: hy }, { x: bt.x, y: bt.y }, j2) <= tol) {
+              hit = true;
+            }
+          }
+          if (hit) {
+            bt.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, bt.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (bt.activeTimer <= 0) bt.state = "fading";
+      } else {
+        bt.fadeTimer -= dt;
+        if (bt.fadeTimer <= 0) oneMinAnimalBites.splice(i, 1);
+      }
+    }
+
+    // 3. Update Infographic Vector Strikes (Sonar Rings, Charge Lanes, Heart Node, Nerve Paths, Blood Vessel)
+    for (let i = oneMinAnimalStrikes.length - 1; i >= 0; i--) {
+      const st = oneMinAnimalStrikes[i];
+      st.phase += dt * 7.0;
+      if (st.state === "warning") {
+        st.warnTimer -= dt;
+        if (st.warnTimer <= 0) {
+          st.state = "active";
+          spawnOneMinGrazeSpark(st.x, st.y, st.color, 6);
+        }
+      } else if (st.state === "active") {
+        if (st.kind === "sonarRing" || st.kind === "nukeRing") {
+          st.radius += st.expandSpeed * dt;
+          st.alpha = Math.max(0, 1 - st.radius / Math.max(1, st.maxRadius));
+          if (hasHead && !st.hitPlayer && st.alpha > 0.28) {
+            const dist = Math.hypot(hx - st.x, hy - st.y);
+            if (Math.abs(dist - st.radius) <= st.ringWidth * 0.58 + 4 * mapScale) {
+              st.hitPlayer = true;
+              if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, st.color, 4);
+              else oneMinTakeDamage();
+            }
+          }
+          if (st.radius >= st.maxRadius || st.alpha <= 0.04) {
+            oneMinAnimalStrikes.splice(i, 1);
+          }
+        } else {
+          st.activeTimer -= dt;
+          if (hasHead && !st.hitPlayer) {
+            let hit = false;
+            if (st.kind === "nervePath" && st.points && st.points.length >= 2) {
+              const tol = st.pathWidth * 0.52 + 4 * mapScale;
+              for (let p = 0; p < st.points.length - 1; p++) {
+                if (distToSegment({ x: hx, y: hy }, st.points[p], st.points[p + 1]) <= tol) {
+                  hit = true;
+                  break;
+                }
+              }
+            } else if (st.kind === "heartPulse") {
+              const beatR = st.radius + (1 - Math.max(0, st.activeTimer / Math.max(0.05, st.activeMax))) * (st.maxRadius - st.radius);
+              if (Math.hypot(hx - st.x, hy - st.y) <= beatR + 4 * mapScale) hit = true;
+            } else {
+              const pad = 3 * mapScale;
+              if (hx >= st.x - pad && hx <= st.x + st.w + pad && hy >= st.y - pad && hy <= st.y + st.h + pad) hit = true;
+            }
+            if (hit) {
+              st.hitPlayer = true;
+              if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, st.color, 4);
+              else oneMinTakeDamage();
+            }
+          }
+          if (st.activeTimer <= 0) st.state = "fading";
+        }
+      } else {
+        st.fadeTimer -= dt;
+        if (st.fadeTimer <= 0) oneMinAnimalStrikes.splice(i, 1);
+      }
+    }
+  }
+
+  // =========================================================================
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
@@ -70508,7 +71528,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // Số lượng đạn cân bằng theo độ khó & diện tích bản đồ (giảm bớt đạn cho độ khó thấp)
     const diffCountMult = cfg.densityMult || 0.85;
-    const countScale = Math.pow(Math.max(1.0, mapScale), (oneMinLevel === "alien" || oneMinLevel === "zombie" || oneMinLevel === "plague" || oneMinLevel === "flight") ? 0.90 : 1.05);
+    const countScale = Math.pow(Math.max(1.0, mapScale), (oneMinLevel === "alien" || oneMinLevel === "zombie" || oneMinLevel === "plague" || oneMinLevel === "flight" || oneMinLevel === "animals") ? 0.90 : 1.05);
     const countMult = diffCountMult;
 
     // Độ dày và số làn tia laser tăng theo cấp số nhân cho bản đồ lớn
@@ -70536,6 +71556,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
     if (oneMinLevel === "flight") {
       return spawnFlightStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
+    if (oneMinLevel === "animals") {
+      return spawnAnimalsStageAttack(stageIdx, beatStep, arenaW, arenaH, {
         cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
       });
     }
@@ -71564,6 +72589,29 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinFloatingBanners.push({ text: "📡 BLACK BOX · 37.5 KHZ (586 HZ = D₅)", color: "#ff6b00", x: cx, y: cy - 42 * mapScale, life: 2.4, maxLife: 2.4 });
         }
       }
+      if (oneMinLevel === "animals" && oneMinStageIdx !== oneMinZombieStageTracker) {
+        oneMinZombieStageTracker = oneMinStageIdx;
+        const aStage = ANIMAL_RANK_STAGES[oneMinStageIdx];
+        if (aStage) {
+          if (oneMinStageIdx >= 1 && oneMinStageIdx <= 8) {
+            oneMinScreenFlash = (oneMinStageIdx >= 7) ? 0.50 : 0.34;
+            screenShake = Math.max(screenShake, 12 + oneMinStageIdx * 2);
+            oneMinFloatingBanners.push({
+              text: `${aStage.id} · ${aStage.kills}`,
+              color: aStage.color,
+              x: cx, y: cy - 40 * mapScale, life: 1.9, maxLife: 1.9
+            });
+          } else if (oneMinStageIdx === 9) {
+            oneMinScreenFlash = 0.78;
+            screenShake = 36;
+            oneMinFloatingBanners.push({
+              text: "⚠️ APEX #0: THE DEADLIEST IS US (79.99B/YR)!",
+              color: "#dc2626",
+              x: cx, y: cy - 42 * mapScale, life: 2.4, maxLife: 2.4
+            });
+          }
+        }
+      }
       if (oneMinStageIdx === 9 && !oneMinSupernovaTriggered) {
         oneMinSupernovaTriggered = true;
         oneMinScreenFlash = 1.0;
@@ -71596,6 +72644,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       } else if (oneMinLevel === "flight") {
         const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
         updateFlightEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
+      } else if (oneMinLevel === "animals") {
+        const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
+        updateAnimalsEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
       }
 
       // Đảm bảo giun không bị kẹt ngoài ranh giới khi tường đấu trường thu hẹp ở Màn 8-9
@@ -71694,6 +72745,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinFlightBolts = [];
         oneMinFlightCorridors = [];
         oneMinFlightBeacons = [];
+        oneMinAnimalBites = [];
+        oneMinAnimalStrikes = [];
+        oneMinAnimalSites = [];
+        oneMinAnimalBeatSiteIdx = -1;
         oneMinWallContractFrac = 0;
         oneMinVictoryCore = {
           x: cx,
@@ -71705,8 +72760,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         screenShake = 24;
         playSound("powerup");
         oneMinFloatingBanners.push({
-          text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : ((oneMinLevel === "flight") ? "✈️ CHẠM HỘP ĐEN 37.5 KHZ (D₅)! 📡" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟"))),
-          color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : "#00e5ff"))),
+          text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : ((oneMinLevel === "flight") ? "✈️ CHẠM HỘP ĐEN 37.5 KHZ (D₅)! 📡" : ((oneMinLevel === "animals") ? "🦈 CHẠM CÚP XẾP HẠNG TỬ THẦN #0! 🏆" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟")))),
+          color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : "#00e5ff")))),
           x: cx,
           y: cy - 38 * mapScale,
           life: 3.5,
@@ -72340,6 +73395,89 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               shape: b.shape,
               rot: ca + Math.PI / 2,
               rotSpeed: b.rotSpeed || 0,
+              spawnGrace: 0.14,
+              life: Math.max(1.2, b.life)
+            });
+          });
+          spawnOneMinGrazeSpark(b.x, b.y, b.color, 5);
+        }
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isBeatSiteWeave) {
+        b.weaveTimer = (b.weaveTimer !== undefined ? b.weaveTimer : 0.24) - dt;
+        if (b.weaveTimer <= 0) {
+          b.isBeatSiteWeave = false;
+          b.vx *= 1.15;
+          b.vy *= 1.15;
+        }
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isSharkAmbush) {
+        b.vy -= (b.ambushAccel || 180) * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isHippoCharge) {
+        const dirSign = b.vx >= 0 ? 1 : -1;
+        b.vx += dirSign * (b.chargeAccel || 160) * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isDeathRoll) {
+        const spin = (b.rollSpin || 1.8) * dt;
+        const nvx = b.vx * Math.cos(spin) - b.vy * Math.sin(spin);
+        const nvy = b.vx * Math.sin(spin) + b.vy * Math.cos(spin);
+        b.vx = nvx;
+        b.vy = nvy;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isNerveHop) {
+        b.hopTimer = (b.hopTimer !== undefined ? b.hopTimer : 0.36) - dt;
+        if (b.hopTimer <= 0) {
+          b.hopTimer = 0.34;
+          const sign = b.hopSign || 1;
+          b.hopSign = -sign;
+          const curA = Math.atan2(b.vy, b.vx);
+          const spd = Math.hypot(b.vx, b.vy);
+          const nextA = curA + sign * 0.48;
+          b.vx = Math.cos(nextA) * spd;
+          b.vy = Math.sin(nextA) * spd;
+          b.rot = nextA + Math.PI / 2;
+          spawnOneMinGrazeSpark(b.x, b.y, "#facc15", 2);
+        }
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isToxinSplit) {
+        b.splitTimer = (b.splitTimer !== undefined ? b.splitTimer : 0.65) - dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.splitTimer <= 0) {
+          b.isToxinSplit = false;
+          const baseA = Math.atan2(b.vy, b.vx);
+          const baseSpd = Math.hypot(b.vx, b.vy);
+          const offsets = (b.toxinKind === "haemo") ? [-0.65, 0, 0.65] : [-0.45, 0.45];
+          offsets.forEach((dA, idx) => {
+            const ca = baseA + dA;
+            oneMinBullets.push({
+              x: b.x, y: b.y,
+              vx: Math.cos(ca) * baseSpd * (b.toxinKind === "haemo" ? 0.92 : 1.05),
+              vy: Math.sin(ca) * baseSpd * (b.toxinKind === "haemo" ? 0.92 : 1.05),
+              radius: b.radius * 0.82,
+              color: (b.toxinKind === "neuro") ? "#2dd4bf" : (idx % 2 === 0 ? "#ef4444" : "#fda4af"),
+              glow: "#ffffff",
+              shape: "fangDrop",
+              rot: ca + Math.PI / 2,
+              rotSpeed: 0,
               spawnGrace: 0.14,
               life: Math.max(1.2, b.life)
             });
@@ -74707,6 +75845,394 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.restore();
   }
 
+  // =========================================================================
+  // LEVEL 6 RENDERERS ("DEADLIEST ANIMALS ON EARTH" - SPECIMEN RANK HUD)
+  // =========================================================================
+  function drawAnimalsArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+    const stCol = stage.color || "#38bdf8";
+
+    // 1. Subtle 12-ray Specimen Starburst behind center matching the graphic documentary reveal cards
+    if (!isGfxUltraLow) {
+      targetCtx.save();
+      targetCtx.translate(cx, cy);
+      const raySpin = oneMinPlayTime * 0.14;
+      const rayR = Math.max(gw, gh) * 0.42;
+      const rayCount = isGfxHigh ? 12 : 8;
+      targetCtx.fillStyle = stCol;
+      targetCtx.globalAlpha = 0.055;
+      for (let i = 0; i < rayCount; i++) {
+        const a0 = raySpin + (i * Math.PI * 2) / rayCount;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, 0);
+        targetCtx.lineTo(Math.cos(a0 - 0.06) * rayR, Math.sin(a0 - 0.06) * rayR);
+        targetCtx.lineTo(Math.cos(a0 + 0.06) * rayR, Math.sin(a0 + 0.06) * rayR);
+        targetCtx.closePath();
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+    }
+
+    // 2. Top 8-Rank Spectrum Bar (#8 -> #1) showing progress through the Deadliest countdown
+    if (!isGfxUltraLow) {
+      const rankCols = ["#38bdf8", "#a855f7", "#4ade80", "#fb923c", "#facc15", "#2dd4bf", "#f8fafc", "#ef4444"];
+      const barW = Math.min(30 * uiScale, (gw * 0.48) / 8);
+      const barGap = 4 * uiScale;
+      const totW = rankCols.length * (barW + barGap) - barGap;
+      const sx = cx - totW / 2;
+      const sy = gh * 0.105;
+      rankCols.forEach((rc, idx) => {
+        const rankStage = idx + 1;
+        const active = (oneMinStageIdx === rankStage);
+        const passed = (oneMinStageIdx > rankStage);
+        targetCtx.fillStyle = rc;
+        targetCtx.globalAlpha = active ? 0.92 : (passed ? 0.55 : 0.18);
+        targetCtx.fillRect(sx + idx * (barW + barGap), sy, barW, active ? 5.5 * uiScale : 3.2 * uiScale);
+      });
+    }
+
+    // 3. Stage-Specific Specimen Infographic Watermarks (Stages 0..9)
+    if (!isGfxLow) {
+      targetCtx.save();
+      targetCtx.strokeStyle = stCol;
+      targetCtx.fillStyle = stCol;
+      if (oneMinStageIdx === 0) {
+        // #8..#1 mystery '?' glyph & converging reticle
+        targetCtx.globalAlpha = 0.24;
+        targetCtx.font = `900 ${Math.round(54 * starScale)}px sans-serif`;
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillStyle = "#ef4444";
+        targetCtx.fillText("?", cx, cy);
+      } else if (oneMinStageIdx === 1) {
+        // #8 Great White Shark: surface thermocline & dorsal fin silhouette
+        targetCtx.globalAlpha = 0.22;
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, gh * 0.28); targetCtx.lineTo(gw, gh * 0.28);
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - 32 * starScale, gh * 0.28);
+        targetCtx.quadraticCurveTo(cx - 4 * starScale, gh * 0.16, cx + 18 * starScale, gh * 0.19);
+        targetCtx.lineTo(cx + 8 * starScale, gh * 0.28);
+        targetCtx.closePath();
+        targetCtx.fill();
+      } else if (oneMinStageIdx === 2) {
+        // #7 Hippo: 30 km/h semicircle speedometer gauge + 150 deg protractor ticks
+        targetCtx.globalAlpha = 0.22;
+        targetCtx.lineWidth = 2.6 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy + 20 * starScale, 76 * starScale, Math.PI, 0, false);
+        targetCtx.stroke();
+        const needleA = -Math.PI + 0.72 * Math.PI + Math.sin(oneMinPlayTime * 4) * 0.08;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, cy + 20 * starScale);
+        targetCtx.lineTo(cx + Math.cos(needleA) * 68 * starScale, cy + 20 * starScale + Math.sin(needleA) * 68 * starScale);
+        targetCtx.stroke();
+      } else if (oneMinStageIdx === 3) {
+        // #6 Crocodile: Death Roll helical ovals + riverbank waterline
+        targetCtx.globalAlpha = 0.20;
+        targetCtx.lineWidth = 1.8 * uiScale;
+        for (let e = 0; e < 3; e++) {
+          targetCtx.beginPath();
+          targetCtx.ellipse(cx, cy, (56 + e * 28) * starScale, (22 + e * 12) * starScale, (e - 1) * 0.28 + oneMinPlayTime * 0.5, 0, Math.PI * 2);
+          targetCtx.stroke();
+        }
+      } else if (oneMinStageIdx === 4) {
+        // #5 Kissing Bug: Beating crimson heart contour + Year 20 fracture crack
+        const hb = 1 + 0.08 * Math.sin(oneMinPlayTime * 6.5);
+        targetCtx.globalAlpha = 0.25;
+        targetCtx.strokeStyle = "#ef4444";
+        targetCtx.lineWidth = 2.6 * uiScale;
+        targetCtx.beginPath();
+        const hs = 48 * starScale * hb;
+        targetCtx.moveTo(cx, cy + hs * 0.68);
+        targetCtx.quadraticCurveTo(cx - hs * 1.15, cy - hs * 0.15, cx - hs * 0.52, cy - hs * 0.62);
+        targetCtx.quadraticCurveTo(cx, cy - hs * 0.85, cx, cy - hs * 0.35);
+        targetCtx.quadraticCurveTo(cx, cy - hs * 0.85, cx + hs * 0.52, cy - hs * 0.62);
+        targetCtx.quadraticCurveTo(cx + hs * 1.15, cy - hs * 0.15, cx, cy + hs * 0.68);
+        targetCtx.stroke();
+      } else if (oneMinStageIdx === 5) {
+        // #4 Rabid Dog: Ascending Nerve Conduit into Glowing Brain Orb at top
+        targetCtx.globalAlpha = 0.24;
+        targetCtx.fillStyle = "#ef4444";
+        targetCtx.beginPath();
+        targetCtx.arc(cx, gh * 0.18, 24 * starScale, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = "#facc15";
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, gh * 0.85);
+        targetCtx.quadraticCurveTo(cx - 28 * starScale, cy, cx, gh * 0.22);
+        targetCtx.stroke();
+      } else if (oneMinStageIdx === 6) {
+        // #3 Snake: Neurotoxin | Haemotoxin vertical comparison panel line
+        targetCtx.globalAlpha = 0.22;
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.setLineDash([8 * uiScale, 6 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, gh * 0.18); targetCtx.lineTo(cx, gh * 0.86);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+      } else if (oneMinStageIdx === 7) {
+        // #2 Humans: Stark human silhouette outline with twin red predator eyes
+        targetCtx.globalAlpha = 0.26;
+        targetCtx.strokeStyle = "#f8fafc";
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy - 22 * starScale, 15 * starScale, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.strokeRect(cx - 22 * starScale, cy - 4 * starScale, 44 * starScale, 46 * starScale);
+        targetCtx.fillStyle = "#ef4444";
+        targetCtx.beginPath();
+        targetCtx.arc(cx - 5 * starScale, cy - 23 * starScale, 2.4 * starScale, 0, Math.PI * 2);
+        targetCtx.arc(cx + 5 * starScale, cy - 23 * starScale, 2.4 * starScale, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (oneMinStageIdx === 8) {
+        // #1 Mosquito: Blood Vessel glowing horizontal rails + liver/cell circles
+        targetCtx.globalAlpha = 0.22;
+        targetCtx.fillStyle = "#991b1b";
+        targetCtx.fillRect(0, cy - 34 * uiScale, gw, 68 * uiScale);
+        targetCtx.strokeStyle = "#fda4af";
+        targetCtx.lineWidth = 1.8 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, cy - 34 * uiScale); targetCtx.lineTo(gw, cy - 34 * uiScale);
+        targetCtx.moveTo(0, cy + 34 * uiScale); targetCtx.lineTo(gw, cy + 34 * uiScale);
+        targetCtx.stroke();
+      } else if (oneMinStageIdx === 9) {
+        // #0 Plot Twist: Converging 8-rank wheel around crimson Human + 79,999,935,608 readout
+        const allCols = ["#38bdf8", "#a855f7", "#4ade80", "#fb923c", "#facc15", "#2dd4bf", "#f8fafc", "#ef4444"];
+        targetCtx.globalAlpha = 0.30;
+        allCols.forEach((rc, k) => {
+          const a = (k * Math.PI * 2) / 8 + oneMinPlayTime * 0.45;
+          targetCtx.fillStyle = rc;
+          targetCtx.beginPath();
+          targetCtx.arc(cx + Math.cos(a) * 86 * starScale, cy + Math.sin(a) * 86 * starScale, 6 * starScale, 0, Math.PI * 2);
+          targetCtx.fill();
+        });
+      }
+
+      // Crisp Infographic Specimen Caption under top bar
+      targetCtx.globalAlpha = 0.56;
+      targetCtx.fillStyle = stCol;
+      targetCtx.font = `900 ${Math.round(10 * uiScale)}px monospace`;
+      targetCtx.textAlign = "center";
+      targetCtx.fillText(stage.statText || stage.species || "", cx, gh * 0.145);
+      targetCtx.restore();
+    }
+    targetCtx.restore();
+  }
+
+  function drawAnimalsHazards(targetCtx, gw, gh, uiScale, _unused, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+
+    // 1. Repeating 3.75s Specimen Beat-Site Starburst Rings
+    oneMinAnimalSites.forEach(site => {
+      const frac = Math.min(1, site.elapsed / Math.max(0.1, site.maxLife));
+      const r = Math.max(8, site.maxRadius * (0.28 + frac * 0.72));
+      targetCtx.save();
+      targetCtx.globalAlpha = Math.max(0.08, (1 - frac) * 0.85);
+      targetCtx.strokeStyle = site.color;
+      targetCtx.lineWidth = (frac < 0.35 ? 3.2 : 1.8) * uiScale;
+      if (isGfxHigh) {
+        targetCtx.shadowColor = site.color;
+        targetCtx.shadowBlur = 14;
+      }
+      targetCtx.beginPath();
+      targetCtx.arc(site.x, site.y, r, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.shadowBlur = 0;
+
+      // Crisp 8-ray starburst spokes anchoring the Beat-Site
+      if (!isGfxUltraLow) {
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.globalAlpha = Math.max(0.1, (1 - frac) * 0.55);
+        targetCtx.lineWidth = 1.4 * uiScale;
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4 + frac * 0.35;
+          targetCtx.beginPath();
+          targetCtx.moveTo(site.x + Math.cos(a) * (r * 0.35), site.y + Math.sin(a) * (r * 0.35));
+          targetCtx.lineTo(site.x + Math.cos(a) * r, site.y + Math.sin(a) * r);
+          targetCtx.stroke();
+        }
+      }
+      targetCtx.restore();
+    });
+
+    // 2. Infographic Vector Strikes (Sonar Rings, Charge Lanes, Heart Pulse, Nerve Paths, Blood Vessels)
+    oneMinAnimalStrikes.forEach(st => {
+      targetCtx.save();
+      const isWarn = (st.state === "warning");
+      const isActive = (st.state === "active");
+      const warnFrac = 1 - Math.max(0, st.warnTimer / Math.max(0.1, st.warnMax));
+
+      if (st.kind === "sonarRing" || st.kind === "nukeRing") {
+        if (isWarn) {
+          targetCtx.strokeStyle = st.color;
+          targetCtx.lineWidth = 2.2 * uiScale;
+          targetCtx.setLineDash([6 * uiScale, 5 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.arc(st.x, st.y, Math.max(4, 24 * uiScale * (1 - warnFrac * 0.4)), 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          const lethal = (st.alpha > 0.28 && !st.hitPlayer);
+          targetCtx.strokeStyle = lethal ? st.color : "#94a3b8";
+          targetCtx.globalAlpha = lethal ? Math.max(0.60, st.alpha) : 0.16;
+          targetCtx.lineWidth = lethal ? st.ringWidth : Math.max(1.2, st.ringWidth * 0.32);
+          if (!lethal) targetCtx.setLineDash([8 * uiScale, 8 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.arc(st.x, st.y, Math.max(2, st.radius), 0, Math.PI * 2);
+          targetCtx.stroke();
+          if (lethal) {
+            targetCtx.strokeStyle = "#ffffff";
+            targetCtx.lineWidth = Math.max(1.8, st.ringWidth * 0.34);
+            targetCtx.stroke();
+          }
+        }
+      } else if (st.kind === "nervePath" && st.points && st.points.length >= 2) {
+        if (isWarn) {
+          targetCtx.strokeStyle = st.color;
+          targetCtx.globalAlpha = 0.48 + warnFrac * 0.40;
+          targetCtx.lineWidth = 2.6 * uiScale;
+          targetCtx.setLineDash([9 * uiScale, 6 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(st.points[0].x, st.points[0].y);
+          for (let p = 1; p < st.points.length; p++) targetCtx.lineTo(st.points[p].x, st.points[p].y);
+          targetCtx.stroke();
+        } else {
+          targetCtx.lineCap = "round";
+          targetCtx.lineJoin = "round";
+          targetCtx.strokeStyle = "#080402";
+          targetCtx.globalAlpha = isActive ? 0.72 : 0.20;
+          targetCtx.lineWidth = st.pathWidth * 1.45;
+          targetCtx.beginPath();
+          targetCtx.moveTo(st.points[0].x, st.points[0].y);
+          for (let p = 1; p < st.points.length; p++) targetCtx.lineTo(st.points[p].x, st.points[p].y);
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = isActive ? st.accent2 : st.color;
+          targetCtx.globalAlpha = isActive ? 0.94 : 0.24;
+          targetCtx.lineWidth = st.pathWidth * 0.85;
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = Math.max(2, st.pathWidth * 0.28);
+          targetCtx.stroke();
+        }
+      } else if (st.kind === "heartPulse") {
+        const beatR = isWarn
+          ? Math.max(4, st.radius * (0.65 + warnFrac * 0.35))
+          : Math.max(4, st.radius + (1 - Math.max(0, st.activeTimer / Math.max(0.05, st.activeMax))) * (st.maxRadius - st.radius));
+        targetCtx.fillStyle = isActive ? "rgba(239, 68, 68, 0.34)" : "rgba(251, 146, 60, 0.16)";
+        targetCtx.strokeStyle = isActive ? "#ffffff" : st.color;
+        targetCtx.lineWidth = (isActive ? 3.2 : 2.0) * uiScale;
+        if (isWarn) targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.arc(st.x, st.y, beatR, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else {
+        // chargeLane / bloodVessel horizontal corridors
+        if (isWarn) {
+          targetCtx.fillStyle = st.color;
+          targetCtx.globalAlpha = 0.12 + warnFrac * 0.18;
+          targetCtx.fillRect(st.x, st.y, st.w, st.h);
+          targetCtx.strokeStyle = st.color;
+          targetCtx.globalAlpha = 0.90;
+          targetCtx.lineWidth = 2.0 * uiScale;
+          targetCtx.setLineDash([10 * uiScale, 6 * uiScale]);
+          targetCtx.strokeRect(st.x, st.y, st.w, st.h);
+        } else {
+          targetCtx.fillStyle = "#08040a";
+          targetCtx.globalAlpha = isActive ? 0.65 : 0.18;
+          targetCtx.fillRect(st.x, st.y, st.w, st.h);
+          targetCtx.fillStyle = st.color;
+          targetCtx.globalAlpha = isActive ? 0.42 : 0.12;
+          targetCtx.fillRect(st.x, st.y, st.w, st.h);
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.globalAlpha = isActive ? 0.96 : 0.24;
+          targetCtx.lineWidth = 2.4 * uiScale;
+          targetCtx.strokeRect(st.x, st.y, st.w, st.h);
+        }
+      }
+      targetCtx.restore();
+    });
+
+    // 3. Predator Jaws & Angle Bites (150 deg Protractor Hippo, 3700 PSI Croc, Shark Up, Finale Screen-Jaws)
+    oneMinAnimalBites.forEach(bt => {
+      targetCtx.save();
+      const isWarn = (bt.state === "warning");
+      const isActive = (bt.state === "active");
+      const warnFrac = 1 - Math.max(0, bt.warnTimer / Math.max(0.1, bt.warnMax));
+
+      if (bt.kind === "screenJaw") {
+        // Giant Top & Bottom Predator Jaws Closing Frame!
+        const teethCount = Math.max(8, Math.round(bt.arenaW / (46 * uiScale)));
+        const toothW = bt.arenaW / teethCount;
+        const depth = isWarn ? (bt.bandDepth * (0.28 + warnFrac * 0.25)) : (isActive ? bt.bandDepth : bt.bandDepth * 0.35);
+        targetCtx.fillStyle = isActive ? "#0b0508" : "rgba(220, 38, 38, 0.22)";
+        targetCtx.fillRect(0, 0, bt.arenaW, depth);
+        targetCtx.fillRect(0, bt.arenaH - depth, bt.arenaW, depth);
+        targetCtx.strokeStyle = isActive ? "#ffffff" : bt.color;
+        targetCtx.lineWidth = 2.2 * uiScale;
+        targetCtx.fillStyle = isActive ? "#f8fafc" : "rgba(248, 250, 252, 0.45)";
+        // Top & Bottom white sawteeth triangles
+        for (let t = 0; t < teethCount; t++) {
+          const tx = t * toothW;
+          targetCtx.beginPath();
+          targetCtx.moveTo(tx, depth);
+          targetCtx.lineTo(tx + toothW * 0.5, depth + 16 * uiScale);
+          targetCtx.lineTo(tx + toothW, depth);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.beginPath();
+          targetCtx.moveTo(tx, bt.arenaH - depth);
+          targetCtx.lineTo(tx + toothW * 0.5, bt.arenaH - depth - 16 * uiScale);
+          targetCtx.lineTo(tx + toothW, bt.arenaH - depth);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+      } else if (bt.kind === "sharkUp") {
+        const reachY = isWarn ? (bt.y - bt.jawLen * (0.25 + warnFrac * 0.35)) : (bt.y - bt.jawLen * (0.45 + 0.55 * Math.sin(bt.snapFrac * Math.PI * 0.5)));
+        targetCtx.strokeStyle = isActive ? "#ffffff" : bt.color;
+        targetCtx.fillStyle = bt.color;
+        targetCtx.globalAlpha = isWarn ? 0.42 : (isActive ? 0.88 : 0.24);
+        targetCtx.lineWidth = bt.toothWidth * (isWarn ? 0.3 : 0.72);
+        targetCtx.lineCap = "round";
+        targetCtx.beginPath();
+        targetCtx.moveTo(bt.x, bt.y);
+        targetCtx.lineTo(bt.x, reachY);
+        targetCtx.stroke();
+      } else {
+        // Articulated 150° / 92° / 78° Hinged Jaw Blades
+        const halfA = isWarn ? (bt.openSpread * 0.5) : ((bt.openSpread * 0.5) * (1 - Math.min(1, bt.snapFrac * 1.85)));
+        if (isWarn) {
+          targetCtx.fillStyle = bt.color;
+          targetCtx.globalAlpha = 0.14 + warnFrac * 0.16;
+          targetCtx.beginPath();
+          targetCtx.moveTo(bt.x, bt.y);
+          targetCtx.arc(bt.x, bt.y, bt.jawLen, bt.aimAngle - halfA, bt.aimAngle + halfA);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+        targetCtx.strokeStyle = isActive ? "#ffffff" : bt.color;
+        targetCtx.lineCap = "round";
+        targetCtx.lineWidth = isActive ? bt.toothWidth * 0.75 : 3.0 * uiScale;
+        targetCtx.globalAlpha = isWarn ? 0.86 : (isActive ? 0.96 : 0.26);
+        [-1, 1].forEach(side => {
+          const ba = bt.aimAngle + side * halfA;
+          targetCtx.beginPath();
+          targetCtx.moveTo(bt.x, bt.y);
+          targetCtx.lineTo(bt.x + Math.cos(ba) * bt.jawLen, bt.y + Math.sin(ba) * bt.jawLen);
+          targetCtx.stroke();
+        });
+      }
+      targetCtx.restore();
+    });
+
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
@@ -74724,11 +76250,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const isGfxMedium = (graphicsQuality === "medium");
     const isGfxHigh = (graphicsQuality === "high" || (!isGfxLow && !isGfxMedium));
 
-    // 1. Deep Space Observatory / Hospital Quarantine ICU Background + Beat Ambient Pulse
-    const beatHz = (oneMinLevel === "alien" || oneMinLevel === "zombie") ? 2.388 : 2.1667;
+    // 1. Deep Space Observatory / Hospital Quarantine ICU / Specimen Studio Background + Beat Ambient Pulse
+    const beatHz = (oneMinLevel === "alien" || oneMinLevel === "zombie") ? 2.388 : ((oneMinLevel === "animals") ? 1.3333 : 2.1667);
     const beatPulse = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * beatHz) % 1)), 2.5) : 0;
     if (isGfxUltraLow) {
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : "#05020a")));
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : "#05020a"))));
       targetCtx.fillRect(0, 0, gw, gh);
     } else {
       const bgGrad = targetCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(gw, gh) * 0.75);
@@ -74741,6 +76267,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         bgGrad.addColorStop(0, beatPulse > 0.48 ? "#0d355e" : flightInner);
         bgGrad.addColorStop(0.58, "#020b1a");
         bgGrad.addColorStop(1.0, "#01030a");
+      } else if (oneMinLevel === "animals") {
+        const aniInner = ["#0b1020", "#05263b", "#1f0d38", "#062614", "#2b1306", "#261f04", "#062622", "#1c1f26", "#2c060b", "#2a0204"][oneMinStageIdx] || "#0b1020";
+        bgGrad.addColorStop(0, beatPulse > 0.45 ? "#1b142c" : aniInner);
+        bgGrad.addColorStop(0.58, "#06070c");
+        bgGrad.addColorStop(1.0, "#010205");
       } else if (oneMinLevel === "plague") {
         const eraInner = ["#1a0826", "#1c1f06", "#280307", "#1e0a15", "#041c2c", "#05221e", "#241105", "#240709", "#1f1804", "#08080c"][oneMinStageIdx] || "#1a0408";
         bgGrad.addColorStop(0, eraInner);
@@ -74793,7 +76324,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.fillRect(0, 0, gw, gh);
 
         // Hạt tro tàn u tối (Stage 6: băng lạnh 0:43; Stages 7-9: tàn lửa máu bi kịch)
-        if (!isGfxLow && oneMinStageIdx >= 4 && oneMinLevel !== "flight") {
+        if (!isGfxLow && oneMinStageIdx >= 4 && oneMinLevel !== "flight" && oneMinLevel !== "animals") {
           const ashCount = isGfxHigh ? 14 : 7;
           const isCold = (oneMinStageIdx === 6);
           const ashCol = isCold ? "rgba(178, 223, 219, 0.34)" : ((oneMinStageIdx >= 7) ? "rgba(255, 42, 85, 0.38)" : "rgba(255, 170, 60, 0.24)");
@@ -74828,6 +76359,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawPlagueArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "flight") {
       drawFlightArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "animals") {
+      drawAnimalsArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (!isGfxUltraLow) {
       targetCtx.save();
       targetCtx.strokeStyle = "rgba(0, 229, 255, 0.04)";
@@ -74857,7 +76390,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "zombie") {
       drawZombiePatientCenter(targetCtx, cx, cy, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
-    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight") {
+    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals") {
       drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
@@ -74867,6 +76400,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawPlagueHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "flight") {
       drawFlightHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "animals") {
+      drawAnimalsHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
     // 4. Oscilloscope / ECG Monitor Wave in background (razor-crisp behind bullets)
@@ -75837,6 +77372,135 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.fill();
           break;
         }
+        case "animalGlyph": {
+          // Repeating Specimen Beat-Site 4-Point Hollow Star Shard (forward nose -Y at rot=0)
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.44);
+          targetCtx.lineTo(r * 0.42, -r * 0.42);
+          targetCtx.lineTo(r * 1.12, 0);
+          targetCtx.lineTo(r * 0.42, r * 0.42);
+          targetCtx.lineTo(0, r * 1.24);
+          targetCtx.lineTo(-r * 0.42, r * 0.42);
+          targetCtx.lineTo(-r * 1.12, 0);
+          targetCtx.lineTo(-r * 0.42, -r * 0.42);
+          targetCtx.closePath();
+          targetCtx.strokeStyle = "#04060c";
+          targetCtx.lineWidth = 2.6;
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fill();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.4;
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.4, r * 0.28), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "sharkFin": {
+          // Great White Dorsal Fin & Jaw Tooth Blade (forward nose -Y at rot=0)
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.45);
+          targetCtx.quadraticCurveTo(r * 0.92, -r * 0.15, r * 0.72, r * 0.96);
+          targetCtx.lineTo(0, r * 0.45);
+          targetCtx.lineTo(-r * 0.72, r * 0.96);
+          targetCtx.quadraticCurveTo(-r * 0.48, -r * 0.25, 0, -r * 1.45);
+          targetCtx.closePath();
+          targetCtx.strokeStyle = "#030b14";
+          targetCtx.lineWidth = 2.6;
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fill();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.4;
+          targetCtx.stroke();
+          break;
+        }
+        case "fangDrop": {
+          // Razor Venom Fang & Neurotoxin/Haemotoxin Droplet (forward nose -Y at rot=0)
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.48);
+          targetCtx.lineTo(r * 0.68, r * 0.22);
+          targetCtx.quadraticCurveTo(0, r * 1.15, -r * 0.68, r * 0.22);
+          targetCtx.closePath();
+          targetCtx.strokeStyle = "#050a08";
+          targetCtx.lineWidth = 2.6;
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fill();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.4;
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, r * 0.12, Math.max(1.2, r * 0.24), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "parasiteWorm": {
+          // Sinuous Chagas / Malaria Parasite Squiggle (forward head -Y at rot=0)
+          targetCtx.strokeStyle = "#0a0404";
+          targetCtx.lineWidth = Math.max(3.6, r * 0.78);
+          targetCtx.lineCap = "round";
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.25);
+          targetCtx.quadraticCurveTo(r * 0.75, -r * 0.35, -r * 0.55, r * 0.35);
+          targetCtx.quadraticCurveTo(r * 0.45, r * 0.90, 0, r * 1.25);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = Math.max(2.2, r * 0.50);
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, -r * 1.05, Math.max(1.3, r * 0.28), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "proboscisNeedle": {
+          // Hypodermic 6-Needle Proboscis / Human Spear-Missile (forward tip -Y at rot=0)
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.56);
+          targetCtx.lineTo(r * 0.42, -r * 0.25);
+          targetCtx.lineTo(r * 0.92, r * 0.85);
+          targetCtx.lineTo(0, r * 0.42);
+          targetCtx.lineTo(-r * 0.92, r * 0.85);
+          targetCtx.lineTo(-r * 0.42, -r * 0.25);
+          targetCtx.closePath();
+          targetCtx.strokeStyle = "#080406";
+          targetCtx.lineWidth = 2.6;
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fill();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.4;
+          targetCtx.stroke();
+          break;
+        }
+        case "nukeCore": {
+          // Atomic Hazard & Apex Verdict Core Orb (dark frame + glowing hazard sectors)
+          targetCtx.fillStyle = "#0f0704";
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.8;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2, r * 0.98), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          for (let sec = 0; sec < 3; sec++) {
+            const a0 = (sec * Math.PI * 2) / 3 - Math.PI / 2;
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, 0);
+            targetCtx.arc(0, 0, Math.max(1.8, r * 0.82), a0 - 0.36, a0 + 0.36);
+            targetCtx.closePath();
+            targetCtx.fill();
+          }
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.4, r * 0.26), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
         default: {
           targetCtx.beginPath();
           targetCtx.arc(0, 0, r, 0, Math.PI * 2);
@@ -76210,9 +77874,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.font = `900 ${Math.round(15 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.textAlign = "center";
-      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : "🌟 LÕI CHIẾN THẮNG 🌟"))), vc.x, vc.y - pulseR - 12 * uiScale);
+      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : "🌟 LÕI CHIẾN THẮNG 🌟")))), vc.x, vc.y - pulseR - 12 * uiScale);
       targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : "#00e5ff")));
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : "#00e5ff"))));
       targetCtx.fillText("CHẠM ĐỂ HOÀN THÀNH MÀN CHƠI!", vc.x, vc.y + pulseR + 22 * uiScale);
       targetCtx.restore();
     }
@@ -76339,6 +78003,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     } else if (oneMinLevel === "flight") {
       targetCtx.fillStyle = stage.color || "#38bdf8";
       targetCtx.fillText(`✈️ ${stage.airSpeed || "275 KT"} · ${stage.vsi || "0 FT/MIN"}`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
+    } else if (oneMinLevel === "animals") {
+      targetCtx.fillStyle = stage.color || "#ef4444";
+      targetCtx.fillText(`🦈 ${stage.rank || "#8→#1"} · ${stage.kills || ""}`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
     }
 
     targetCtx.restore();
