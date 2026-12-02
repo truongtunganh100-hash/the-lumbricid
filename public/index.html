@@ -49663,7 +49663,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         screenShake -= dt * 35;
         if (screenShake < 0) screenShake = 0;
       }
-      if (dashPunchTimer > 0) {
+      if (!isOneMinMode && dashPunchTimer > 0) {
         dashPunchTimer -= dt;
         if (dashPunchTimer < 0) dashPunchTimer = 0;
       }
@@ -66443,6 +66443,42 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
       }
 
+      // In Plane Crash ("flight"), play Master Caution / Stall Chime & Stage 10 586 Hz (D₅) Black Box ULB ping
+      if (oneMinLevel === "flight") {
+        if ((stageIdx === 3 || (stageIdx === 5 && stageProg <= 0.88)) && stepIndex % 8 === 0) {
+          try {
+            const osc = this.audioCtx.createOscillator();
+            const g = this.audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(stageIdx === 5 ? 740 : 880, now);
+            g.gain.setValueAtTime(0.26, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(g);
+            g.connect(this.masterGain || this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          } catch (_) {}
+        } else if (stageIdx === 5 && stageProg > 0.88) {
+          return;
+        } else if (stageIdx === 9) {
+          if (stepIndex % 8 === 0) {
+            try {
+              const osc = this.audioCtx.createOscillator();
+              const g = this.audioCtx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(586, now); // D₅ = 37.5 kHz / 64
+              g.gain.setValueAtTime(0.38, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+              osc.connect(g);
+              g.connect(this.masterGain || this.audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.45);
+            } catch (_) {}
+          }
+          return;
+        }
+      }
+
       // 1. Kick on beat 1 and 3 (stepIndex % 4 === 0)
       if (stepIndex % 4 === 0 || stageIdx === 8) {
         try {
@@ -67227,6 +67263,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinStageProgress = 0;
     oneMinInvincibleTimer = 0;
     oneMinDashTimer = 0;
+    if (typeof dashPunchTimer !== "undefined") dashPunchTimer = 0;
     oneMinDashCooldown = 0;
     oneMinMoving = false;
     oneMinBullets = [];
@@ -67397,6 +67434,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinSpeedBoostTimer = 0;
     oneMinSpeedMultiplier = 1.0;
     oneMinHitGlitchTimer = 0;
+    if (typeof dashPunchTimer !== "undefined") dashPunchTimer = 0;
     oneMinDeathTimer = 0;
     oneMinDeathPos = null;
     oneMinDeathShards = [];
@@ -69846,7 +69884,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     for (let i = 1; i < steps; i++) {
       const t = i / steps;
       const side = (i % 2 === 0) ? 1 : -1;
-      const mag = (0.45 + Math.random() * 0.60) * (jitterPx || 18);
+      const baseJit = (typeof jitterPx === "number") ? jitterPx : 18;
+      const mag = (0.45 + Math.random() * 0.60) * baseJit;
       pts.push({
         x: x1 + dx * t + nx * side * mag,
         y: y1 + dy * t + ny * side * mag
@@ -69960,8 +69999,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: isFork ? "#ffffff" : "#38bdf8",
               glow: "#0ea5e9",
               shape: isFork ? "lightningBolt" : "windShear",
-              rot: ang - Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.20, spawnGrace: 0.14, life: 4.5,
+              rot: ang + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.22, warnMax: 0.22, spawnGrace: 0.14, life: 4.5,
               isForkSplit: isFork,
               splitTimer: isFork ? (0.72 + Math.random() * 0.25) : 0
             });
@@ -69993,23 +70032,24 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const sx = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
             const spd = (155 + gustCos * 95) * speedMult;
             const vx = fromLeft ? spd : -spd;
+            const vy = (gustCos - 0.5) * 65 * speedMult;
             oneMinBullets.push({
               x: sx, y: wy,
-              vx, vy: (gustCos - 0.5) * 65 * speedMult,
+              vx, vy,
               radius: 8.8 * bulletSizeMult,
               color: "#7dd3fc", glow: "#ffffff",
               shape: "windShear",
-              rot: Math.atan2((gustCos - 0.5) * 65 * speedMult, vx) - Math.PI / 2,
+              rot: Math.atan2(vy, vx) + Math.PI / 2,
               rotSpeed: 0,
-              warnTimer: 0.22, spawnGrace: 0.14, life: 4.8
+              warnTimer: 0.24, warnMax: 0.24, spawnGrace: 0.14, life: 4.8
             });
           }
         }
         break;
       }
       case 2: { // STAGE 3: ICE · PITOT TUBES BLOCKED — Frost walls + supercooled ice crystals
-        if (beatStep % 10 === 0) {
-          const sideLeft = ((beatStep / 10) % 2 === 0);
+        if (beatStep % 8 === 0) {
+          const sideLeft = ((beatStep / 8) % 2 === 0);
           const stripW = 86 * mapScale;
           pushFlightCorridor({
             kind: "frost",
@@ -70017,7 +70057,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             y: arenaH * 0.08,
             w: stripW,
             h: arenaH * 0.84,
-            vx: (sideLeft ? 1 : -1) * 70 * speedMult,
+            vx: (sideLeft ? 1 : -1) * 65 * speedMult,
             color: "#a5f3fc",
             label: "❄ PITOT ICING · 67 KT",
             warnDur: 0.54, activeDur: 0.48
@@ -70040,7 +70080,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#a5f3fc", glow: "#ffffff",
               shape: "iceCrystal",
               rot: inwardA, rotSpeed: 3.2,
-              warnTimer: 0.28, spawnGrace: 0.16, life: 4.8
+              warnTimer: 0.28, warnMax: 0.28, spawnGrace: 0.16, life: 4.8
             });
           }
         }
@@ -70073,7 +70113,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#f59e0b", glow: "#fef08a",
               shape: "pitchArrow",
               rot: Math.atan2(vy, vx) + Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.20, spawnGrace: 0.14, life: 4.6,
+              warnTimer: 0.22, warnMax: 0.22, spawnGrace: 0.14, life: 4.6,
               isSquareStick: true,
               stickTimer: 0.45,
               stickDirSign: (i % 2 === 0) ? 1 : -1
@@ -70099,8 +70139,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const arcCnt = bCnt(6);
           for (let i = 0; i < arcCnt; i++) {
             const sx = arenaW * (0.12 + (i + 0.5) / arcCnt * 0.76);
-            const climbAng = -Math.PI / 2 + ((i - (arcCnt - 1) / 2) * 0.20);
-            const spd = 210 * speedMult;
+            const climbAng = -Math.PI / 2 + ((i - (arcCnt - 1) / 2) * 0.24);
+            const spd = 195 * speedMult;
             oneMinBullets.push({
               x: sx, y: arenaH - 16 * mapScale,
               vx: Math.cos(climbAng) * spd,
@@ -70109,9 +70149,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#fb923c", glow: "#ffffff",
               shape: "pitchArrow",
               rot: climbAng + Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.22, spawnGrace: 0.14, life: 4.5,
-              ax: (cx - sx) * 0.35 * speedMult / 180,
-              ay: -45 * speedMult
+              warnTimer: 0.24, warnMax: 0.24, spawnGrace: 0.14, life: 4.5,
+              isAccelCurve: true,
+              ax: ((cx - sx) / Math.max(100, arenaW)) * 90 * speedMult,
+              ay: -95 * speedMult
             });
           }
         }
@@ -70157,7 +70198,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               glow: "#fca5a5",
               shape: "pitchArrow",
               rot: ang + Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.22, spawnGrace: 0.14, life: 4.2,
+              warnTimer: 0.24, warnMax: 0.24, spawnGrace: 0.14, life: 4.2,
               isForkSplit: split,
               splitTimer: split ? 0.85 : 0
             });
@@ -70178,9 +70219,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             warnDur: 0.46, activeDur: 0.36
           });
         }
-        if (beatStep % 3 === 0) {
+        if (beatStep % 4 === 0 || beatStep % 4 === 2) {
           const vortexN = bCnt(5);
-          const horiz = ((beatStep / 3) % 2 === 0);
+          const horiz = ((beatStep % 4) === 0);
           for (let i = 0; i < vortexN; i++) {
             const pos = (i + 0.5) / vortexN;
             let sx, sy, bvx, bvy;
@@ -70203,7 +70244,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: "#f97316", glow: "#fed7aa",
               shape: "vortexOrb",
               rot: 0, rotSpeed: 8.5,
-              warnTimer: 0.18, spawnGrace: 0.14, life: 4.5,
+              warnTimer: 0.20, warnMax: 0.20, spawnGrace: 0.14, life: 4.5,
               isBuffetVortex: true,
               buffetPhase: i * 1.1,
               buffetFreq: 18.0,
@@ -70218,15 +70259,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const laneX = arenaW * (0.15 + Math.random() * 0.70);
           pushFlightBolt(laneX, 0, Math.max(30, Math.min(arenaW - 30, laneX + (Math.random() - 0.5) * 140 * mapScale)), arenaH, "#fb7185", boltW, 0.42, 0.24, 22 * mapScale, true, 6);
         }
-        if (beatStep % 3 === 0) {
-          const upCnt = bCnt(6);
+        if (beatStep % 4 === 0 || beatStep % 4 === 2) {
+          const upCnt = bCnt(5);
           for (let i = 0; i < upCnt; i++) {
             const sx = arenaW * (0.08 + (i + Math.random() * 0.6) / upCnt * 0.84);
             const upSpd = (145 + Math.random() * 45) * speedMult;
+            const bvx = (Math.random() - 0.5) * 45 * speedMult;
             const kind = (i % 3 === 0) ? "lightningBolt" : ((i % 3 === 1) ? "windShear" : "iceCrystal");
             oneMinBullets.push({
               x: sx, y: arenaH - 14 * mapScale,
-              vx: (Math.random() - 0.5) * 45 * speedMult,
+              vx: bvx,
               vy: -upSpd,
               upAccel: 145 * speedMult,
               isUpwardStorm: true,
@@ -70234,8 +70276,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: (i % 2 === 0) ? "#fb7185" : "#38bdf8",
               glow: "#ffffff",
               shape: kind,
-              rot: 0, rotSpeed: (kind === "iceCrystal") ? 4.0 : 0,
-              warnTimer: 0.18, spawnGrace: 0.14, life: 4.0
+              rot: Math.atan2(-upSpd, bvx) + Math.PI / 2, rotSpeed: (kind === "iceCrystal") ? 4.0 : 0,
+              warnTimer: 0.20, warnMax: 0.20, spawnGrace: 0.14, life: 4.0
             });
           }
         }
@@ -70274,8 +70316,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: (i % 2 === 0) ? "#06b6d4" : "#38bdf8",
               glow: "#cffafe",
               shape: (i % 2 === 0) ? "vortexOrb" : "windShear",
-              rot: ang + Math.PI / 2, rotSpeed: 5.0,
-              warnTimer: 0.18, spawnGrace: 0.14, life: 4.0
+              rot: ang + Math.PI / 2, rotSpeed: (i % 2 === 0) ? 5.0 : 0,
+              warnTimer: 0.20, warnMax: 0.20, spawnGrace: 0.14, life: 4.0
             });
           }
         }
@@ -70311,7 +70353,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: (i % 2 === 0) ? "#ff6b00" : "#e2e8f0",
               glow: "#ffffff",
               shape: (i % 2 === 0) ? "blackBoxBeacon" : "lightningBolt",
-              rot: a, rotSpeed: (i % 2 === 0) ? 3.5 : 0,
+              rot: a + Math.PI / 2, rotSpeed: (i % 2 === 0) ? 3.5 : 0,
               spawnGrace: 0.16, life: 4.5,
               isForkSplit: isFork,
               splitTimer: isFork ? 0.70 : 0
@@ -70345,7 +70387,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           let struck = false;
           for (let sIdx = 0; sIdx < b.segs.length; sIdx++) {
             const sg = b.segs[sIdx];
-            if (distToSegment(hx, hy, sg.x1, sg.y1, sg.x2, sg.y2) <= hitTol) {
+            if (distToSegment({ x: hx, y: hy }, { x: sg.x1, y: sg.y1 }, { x: sg.x2, y: sg.y2 }) <= hitTol) {
               struck = true;
               break;
             }
@@ -70372,16 +70414,22 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           cor.x += cor.vx * dt;
           cor.x1 += cor.vx * dt;
           cor.x2 += cor.vx * dt;
+          if (!cor.isLineBand) {
+            cor.x = Math.max(0, Math.min(Math.max(0, arenaW - cor.w), cor.x));
+          }
         }
         if (cor.vy) {
           cor.y += cor.vy * dt;
           cor.y1 += cor.vy * dt;
           cor.y2 += cor.vy * dt;
+          if (!cor.isLineBand) {
+            cor.y = Math.max(0, Math.min(Math.max(0, arenaH - cor.h), cor.y));
+          }
         }
         if (hasHead) {
           let inHazard = false;
           if (cor.isLineBand) {
-            inHazard = (distToSegment(hx, hy, cor.x1, cor.y1, cor.x2, cor.y2) <= cor.halfW + 3 * mapScale);
+            inHazard = (distToSegment({ x: hx, y: hy }, { x: cor.x1, y: cor.y1 }, { x: cor.x2, y: cor.y2 }) <= cor.halfW + 3 * mapScale);
           } else {
             const pad = 3 * mapScale;
             inHazard = (hx >= cor.x - pad && hx <= cor.x + cor.w + pad && hy >= cor.y - pad && hy <= cor.y + cor.h + pad);
@@ -71311,6 +71359,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     // Timers
     if (oneMinInvincibleTimer > 0) oneMinInvincibleTimer = Math.max(0, oneMinInvincibleTimer - dt);
     if (oneMinDashTimer > 0) oneMinDashTimer = Math.max(0, oneMinDashTimer - dt);
+    if (typeof dashPunchTimer === "number" && dashPunchTimer > 0) dashPunchTimer = Math.max(0, dashPunchTimer - dt);
     if (oneMinDashCooldown > 0) oneMinDashCooldown = Math.max(0, oneMinDashCooldown - dt);
     if (oneMinScreenFlash > 0) oneMinScreenFlash = Math.max(0, oneMinScreenFlash - dt * 3.5);
     if (oneMinHitGlitchTimer > 0) oneMinHitGlitchTimer = Math.max(0, oneMinHitGlitchTimer - dt);
@@ -72258,6 +72307,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else if (b.isUpwardStorm) {
         b.vy -= (b.upAccel || 120) * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isAccelCurve) {
+        b.vx += (b.ax || 0) * dt;
+        b.vy += (b.ay || 0) * dt;
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
@@ -74110,124 +74167,264 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const stCol = stage.color || "#38bdf8";
     const pitchDeg = stage.pitchDeg || 0;
     const isShake = (oneMinStageIdx === 1 || oneMinStageIdx === 6);
-    const vibeOffset = isShake ? Math.sin(oneMinPlayTime * 28) * 3.5 * uiScale : 0;
-    const rollAngle = (oneMinStageIdx === 1) ? Math.sin(oneMinPlayTime * 3.2) * 0.14 : ((oneMinStageIdx === 6) ? Math.sin(oneMinPlayTime * 19) * 0.09 : ((oneMinStageIdx === 3) ? (Math.sin(oneMinPlayTime * 2.5) >= 0 ? 0.12 : -0.12) : 0));
+    const vibeOffset = isShake ? Math.sin(oneMinPlayTime * 34) * 4.2 * uiScale : 0;
+    const rollAngle = (oneMinStageIdx === 1) ? Math.sin(oneMinPlayTime * 3.4) * 0.16 : ((oneMinStageIdx === 6) ? Math.sin(oneMinPlayTime * 24) * 0.10 : ((oneMinStageIdx === 3) ? (Math.sin(oneMinPlayTime * 2.8) >= 0 ? 0.14 : -0.14) : 0));
 
-    // 1. Artificial Horizon & Pitch Ladder (always clean PFD orientation)
+    // 1. Artificial Horizon & Full Pitch Ladder (+20 / +10 / 0 / -10 / -20 deg)
     targetCtx.save();
     targetCtx.translate(cx, cy + vibeOffset);
     targetCtx.rotate(rollAngle);
-    const horizonShift = Math.max(-gh * 0.25, Math.min(gh * 0.25, pitchDeg * 3.4 * uiScale));
+    const horizonShift = Math.max(-gh * 0.28, Math.min(gh * 0.28, pitchDeg * 3.4 * uiScale));
     targetCtx.strokeStyle = stCol;
-    targetCtx.globalAlpha = isGfxUltraLow ? 0.18 : 0.26;
-    targetCtx.lineWidth = 1.6 * uiScale;
+    targetCtx.globalAlpha = isGfxUltraLow ? 0.22 : 0.34;
+    targetCtx.lineWidth = 1.8 * uiScale;
     targetCtx.beginPath();
-    targetCtx.moveTo(-gw * 0.34, horizonShift);
-    targetCtx.lineTo(-44 * uiScale, horizonShift);
-    targetCtx.moveTo(44 * uiScale, horizonShift);
-    targetCtx.lineTo(gw * 0.34, horizonShift);
+    targetCtx.moveTo(-gw * 0.36, horizonShift);
+    targetCtx.lineTo(-46 * uiScale, horizonShift);
+    targetCtx.moveTo(46 * uiScale, horizonShift);
+    targetCtx.lineTo(gw * 0.36, horizonShift);
+    // Horizon end ticks
+    targetCtx.moveTo(-gw * 0.36, horizonShift - 8 * uiScale);
+    targetCtx.lineTo(-gw * 0.36, horizonShift + 8 * uiScale);
+    targetCtx.moveTo(gw * 0.36, horizonShift - 8 * uiScale);
+    targetCtx.lineTo(gw * 0.36, horizonShift + 8 * uiScale);
     targetCtx.stroke();
 
     if (!isGfxUltraLow) {
+      targetCtx.font = `bold ${Math.round(8.5 * uiScale)}px monospace`;
+      targetCtx.fillStyle = stCol;
       [-20, -10, 10, 20].forEach(deg => {
         const py = horizonShift - deg * 3.2 * uiScale;
-        const barW = (Math.abs(deg) === 20 ? 52 : 34) * uiScale;
+        const barW = (Math.abs(deg) === 20 ? 58 : 38) * uiScale;
         if (Math.abs(py) < gh * 0.42) {
           targetCtx.setLineDash(deg < 0 ? [5 * uiScale, 4 * uiScale] : []);
           targetCtx.beginPath();
-          targetCtx.moveTo(-barW, py); targetCtx.lineTo(-14 * uiScale, py);
-          targetCtx.moveTo(14 * uiScale, py); targetCtx.lineTo(barW, py);
+          targetCtx.moveTo(-barW, py); targetCtx.lineTo(-16 * uiScale, py);
+          targetCtx.moveTo(-barW, py); targetCtx.lineTo(-barW, py + (deg > 0 ? 6 : -6) * uiScale);
+          targetCtx.moveTo(16 * uiScale, py); targetCtx.lineTo(barW, py);
+          targetCtx.moveTo(barW, py); targetCtx.lineTo(barW, py + (deg > 0 ? 6 : -6) * uiScale);
           targetCtx.stroke();
+          targetCtx.textAlign = "left";
+          targetCtx.fillText((deg > 0 ? "+" : "") + deg, barW + 6 * uiScale, py + 3 * uiScale);
         }
       });
       targetCtx.setLineDash([]);
     }
     targetCtx.restore();
 
-    // 2. Center Bore-Sight / Flight Director Crosshair
+    // 2. Center Aircraft Bore-Sight (- v -) & Top Bank Angle Arc
     targetCtx.save();
     targetCtx.strokeStyle = "#ffffff";
-    targetCtx.globalAlpha = 0.28;
-    targetCtx.lineWidth = 1.8 * uiScale;
+    targetCtx.globalAlpha = 0.36;
+    targetCtx.lineWidth = 2.0 * uiScale;
     targetCtx.beginPath();
-    targetCtx.moveTo(cx - 26 * uiScale, cy);
-    targetCtx.lineTo(cx - 8 * uiScale, cy);
-    targetCtx.lineTo(cx, cy + 8 * uiScale);
-    targetCtx.lineTo(cx + 8 * uiScale, cy);
-    targetCtx.lineTo(cx + 26 * uiScale, cy);
+    targetCtx.moveTo(cx - 28 * uiScale, cy);
+    targetCtx.lineTo(cx - 9 * uiScale, cy);
+    targetCtx.lineTo(cx, cy + 9 * uiScale);
+    targetCtx.lineTo(cx + 9 * uiScale, cy);
+    targetCtx.lineTo(cx + 28 * uiScale, cy);
     targetCtx.stroke();
+
+    if (!isGfxUltraLow && oneMinStageIdx !== 9) {
+      const bankR = Math.min(gw, gh) * 0.34;
+      targetCtx.strokeStyle = stCol;
+      targetCtx.globalAlpha = 0.24;
+      targetCtx.lineWidth = 1.6 * uiScale;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, bankR, -Math.PI * 0.72, -Math.PI * 0.28);
+      targetCtx.stroke();
+      // Bank pointer triangle
+      const ptrA = -Math.PI / 2 + rollAngle * 1.4;
+      targetCtx.fillStyle = stCol;
+      targetCtx.beginPath();
+      targetCtx.arc(cx + Math.cos(ptrA) * bankR, cy + Math.sin(ptrA) * bankR, 3.5 * uiScale, 0, Math.PI * 2);
+      targetCtx.fill();
+    }
     targetCtx.restore();
 
-    // 3. Stage-Specific Cockpit Windshield Weather / Sea / Shattered Abyss
+    // 3. Stage-Specific Cockpit Windshield Weather, Caution Alerts, Sea & Black Box Monument
     if (!isGfxLow) {
-      if (oneMinStageIdx === 0 || oneMinStageIdx === 1 || oneMinStageIdx === 7) {
-        // High-speed storm streaks (downward in Stage 0/1, violently upward in Stage 7 -11,000 fpm!)
-        const upward = (oneMinStageIdx === 7);
-        const streakCount = isGfxHigh ? 22 : 11;
-        targetCtx.strokeStyle = upward ? "#fb7185" : "#7dd3fc";
-        targetCtx.globalAlpha = 0.20;
-        targetCtx.lineWidth = 1.3 * uiScale;
+      if (oneMinStageIdx === 0) {
+        // Storm clouds + slanted night thunderstorm rain streaks
+        const cloudPulse = Math.max(0, Math.sin(oneMinPlayTime * 9.5) * Math.cos(oneMinPlayTime * 4.3));
+        if (cloudPulse > 0.72) {
+          targetCtx.fillStyle = "rgba(56, 189, 248, 0.08)";
+          targetCtx.fillRect(0, 0, gw, gh * 0.35);
+        }
+        const streakCount = isGfxHigh ? 26 : 13;
+        targetCtx.strokeStyle = "#7dd3fc";
+        targetCtx.globalAlpha = 0.24;
+        targetCtx.lineWidth = 1.4 * uiScale;
         for (let r = 0; r < streakCount; r++) {
           const sx = (((r * 137.5) % 100) / 100) * gw;
-          const speed = (upward ? -0.95 : 0.68) * oneMinPlayTime;
-          const sy = ((((r * 0.19) + speed) % 1 + 1) % 1) * gh;
+          const sy = ((((r * 0.19) + 0.75 * oneMinPlayTime) % 1 + 1) % 1) * gh;
           targetCtx.beginPath();
           targetCtx.moveTo(sx, sy);
-          targetCtx.lineTo(sx - (upward ? 0 : 8 * uiScale), sy + (upward ? 28 : 22) * uiScale);
+          targetCtx.lineTo(sx - 8 * uiScale, sy + 24 * uiScale);
           targetCtx.stroke();
         }
-      } else if (oneMinStageIdx === 2) {
-        // Pitot Icing perimeter frost triangles (crisp corner hazard framing)
-        targetCtx.strokeStyle = "#a5f3fc";
-        targetCtx.globalAlpha = 0.30;
-        targetCtx.lineWidth = 1.8 * uiScale;
-        const cSz = 46 * uiScale;
-        [[0, 0, 1, 1], [gw, 0, -1, 1], [0, gh, 1, -1], [gw, gh, -1, -1]].forEach(([px, py, dx, dy]) => {
-          targetCtx.beginPath();
-          targetCtx.moveTo(px + dx * cSz, py);
-          targetCtx.lineTo(px, py + dy * cSz);
-          targetCtx.moveTo(px + dx * cSz * 0.6, py);
-          targetCtx.lineTo(px, py + dy * cSz * 0.6);
-          targetCtx.stroke();
-        });
-      } else if (oneMinStageIdx === 8) {
-        // Rising Atlantic Ocean Wave Silhouette θ = 2 arctan(D/2h)
-        const baseY = gh * (0.86 - oneMinStageProgress * 0.16);
-        targetCtx.strokeStyle = "#06b6d4";
-        targetCtx.globalAlpha = 0.42;
-        targetCtx.lineWidth = 2.4 * uiScale;
+      } else if (oneMinStageIdx === 1) {
+        // Rolling 1 - cos wave trace across center windshield + high-speed gust lines
+        targetCtx.strokeStyle = "#7dd3fc";
+        targetCtx.globalAlpha = 0.22;
+        targetCtx.lineWidth = 2.0 * uiScale;
         targetCtx.beginPath();
-        for (let x = 0; x <= gw; x += 24 * uiScale) {
-          const wy = baseY + Math.sin(x * 0.015 + oneMinPlayTime * 7) * 10 * uiScale;
-          if (x === 0) targetCtx.moveTo(x, wy); else targetCtx.lineTo(x, wy);
+        for (let gx = gw * 0.14; gx <= gw * 0.86; gx += 16 * uiScale) {
+          const phase = ((gx / gw) * 2.5 - oneMinPlayTime * 1.4) * Math.PI * 2;
+          const gy = cy + (0.5 * (1 - Math.cos(phase)) - 0.5) * 90 * uiScale;
+          if (gx === gw * 0.14) targetCtx.moveTo(gx, gy); else targetCtx.lineTo(gx, gy);
         }
         targetCtx.stroke();
+      } else if (oneMinStageIdx === 2) {
+        // Crystallizing Pitot icing needles creeping along all 4 windshield corners
+        const iceGrow = 0.55 + oneMinStageProgress * 0.55;
+        targetCtx.strokeStyle = "#a5f3fc";
+        targetCtx.globalAlpha = 0.34;
+        targetCtx.lineWidth = 1.8 * uiScale;
+        const cSz = 54 * uiScale * iceGrow;
+        [[0, 0, 1, 1], [gw, 0, -1, 1], [0, gh, 1, -1], [gw, gh, -1, -1]].forEach(([px, py, dx, dy]) => {
+          [1.0, 0.72, 0.44].forEach(sc => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(px + dx * cSz * sc, py);
+            targetCtx.lineTo(px + dx * cSz * sc * 0.45, py + dy * cSz * sc * 0.45);
+            targetCtx.lineTo(px, py + dy * cSz * sc);
+            targetCtx.stroke();
+          });
+        });
+      } else if (oneMinStageIdx === 3) {
+        // Master Caution Amber corner HUD brackets ("AP DISC · MANUAL δ=±1")
+        const blink = (Math.floor(oneMinPlayTime * 6) % 2 === 0);
+        targetCtx.strokeStyle = "#f59e0b";
+        targetCtx.globalAlpha = blink ? 0.55 : 0.22;
+        targetCtx.lineWidth = 3.0 * uiScale;
+        const bSz = 32 * uiScale;
+        [[18 * uiScale, 18 * uiScale, 1, 1], [gw - 18 * uiScale, 18 * uiScale, -1, 1], [18 * uiScale, gh - 18 * uiScale, 1, -1], [gw - 18 * uiScale, gh - 18 * uiScale, -1, -1]].forEach(([bx, by, dx, dy]) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(bx + dx * bSz, by); targetCtx.lineTo(bx, by); targetCtx.lineTo(bx, by + dy * bSz);
+          targetCtx.stroke();
+        });
+      } else if (oneMinStageIdx === 4) {
+        // Rising orange climb guide chevrons (+1.50G)
+        targetCtx.strokeStyle = "#fb923c";
+        targetCtx.lineWidth = 2.0 * uiScale;
+        for (let k = 0; k < 4; k++) {
+          const riseFrac = ((oneMinPlayTime * 0.9 + k * 0.25) % 1);
+          const cyPos = gh * (0.88 - riseFrac * 0.72);
+          targetCtx.globalAlpha = Math.sin(riseFrac * Math.PI) * 0.30;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx - 28 * uiScale, cyPos + 12 * uiScale);
+          targetCtx.lineTo(cx, cyPos);
+          targetCtx.lineTo(cx + 28 * uiScale, cyPos + 12 * uiScale);
+          targetCtx.stroke();
+        }
+      } else if (oneMinStageIdx === 5 && oneMinStageProgress <= 0.88) {
+        // Crimson Stall Warning vertical side strobe bars
+        const strobe = (Math.floor(oneMinPlayTime * 8) % 2 === 0);
+        targetCtx.fillStyle = "rgba(239, 68, 68, " + (strobe ? "0.14" : "0.05") + ")";
+        targetCtx.fillRect(0, 0, 26 * uiScale, gh);
+        targetCtx.fillRect(gw - 26 * uiScale, 0, 26 * uiScale, gh);
+      } else if (oneMinStageIdx === 6) {
+        // Wingtip separated-flow turbulent vortex streamers left & right (7.6 Hz buffet)
+        targetCtx.strokeStyle = "#f97316";
+        targetCtx.globalAlpha = 0.28;
+        targetCtx.lineWidth = 2.0 * uiScale;
+        [-1, 1].forEach(side => {
+          targetCtx.beginPath();
+          for (let s = 0; s <= 12; s++) {
+            const x = cx + side * (75 + s * 18) * uiScale;
+            const y = cy + Math.sin(s * 0.9 - oneMinPlayTime * 28) * (8 + s * 1.4) * uiScale;
+            if (s === 0) targetCtx.moveTo(x, y); else targetCtx.lineTo(x, y);
+          }
+          targetCtx.stroke();
+        });
+      } else if (oneMinStageIdx === 7) {
+        // High-speed upward storm & freefall streaks (-11,000 FPM!)
+        const streakCount = isGfxHigh ? 28 : 14;
+        targetCtx.strokeStyle = "#fb7185";
+        targetCtx.globalAlpha = 0.25;
+        targetCtx.lineWidth = 1.6 * uiScale;
+        for (let r = 0; r < streakCount; r++) {
+          const sx = (((r * 137.5) % 100) / 100) * gw;
+          const sy = ((((r * 0.19) - 1.15 * oneMinPlayTime) % 1 + 1) % 1) * gh;
+          targetCtx.beginPath();
+          targetCtx.moveTo(sx, sy);
+          targetCtx.lineTo(sx, sy + 34 * uiScale);
+          targetCtx.stroke();
+        }
+      } else if (oneMinStageIdx === 8) {
+        // Multi-layer rising Atlantic Ocean swells θ = 2 arctan(D/2h)
+        const baseY = gh * (0.86 - oneMinStageProgress * 0.18);
+        [0, 1].forEach(layer => {
+          targetCtx.strokeStyle = layer === 0 ? "#38bdf8" : "#06b6d4";
+          targetCtx.globalAlpha = layer === 0 ? 0.44 : 0.26;
+          targetCtx.lineWidth = (layer === 0 ? 2.6 : 1.8) * uiScale;
+          targetCtx.beginPath();
+          for (let x = 0; x <= gw; x += 20 * uiScale) {
+            const wy = baseY + layer * 18 * uiScale + Math.sin(x * 0.016 + oneMinPlayTime * (6 + layer * 2)) * 10 * uiScale;
+            if (x === 0) targetCtx.moveTo(x, wy); else targetCtx.lineTo(x, wy);
+          }
+          targetCtx.stroke();
+        });
       } else if (oneMinStageIdx === 9) {
-        // Underwater shattered canopy corner hairline rays around dark Black Box abyss
+        // Shattered cockpit glass hairlines + Center Armored Black Box 37.5 kHz Recorder Silhouette
         targetCtx.strokeStyle = "rgba(255, 107, 0, 0.24)";
-        targetCtx.lineWidth = 1.3 * uiScale;
+        targetCtx.lineWidth = 1.4 * uiScale;
         [[0, 0], [gw, 0], [0, gh], [gw, gh]].forEach(([sx, sy]) => {
           targetCtx.beginPath();
           targetCtx.moveTo(sx, sy);
-          targetCtx.lineTo(sx + (cx - sx) * 0.22, sy + (cy - sy) * 0.22);
+          targetCtx.lineTo(sx + (cx - sx) * 0.25, sy + (cy - sy) * 0.25);
           targetCtx.stroke();
         });
+
+        // Subtle glowing orange Flight Recorder chassis under center beacon
+        targetCtx.save();
+        const fdrW = 42 * starScale, fdrH = 28 * starScale;
+        targetCtx.globalAlpha = 0.45;
+        targetCtx.fillStyle = "#9a3412";
+        targetCtx.strokeStyle = "#ff6b00";
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.fillRect(cx - fdrW / 2, cy - fdrH / 2, fdrW, fdrH);
+        targetCtx.strokeRect(cx - fdrW / 2, cy - fdrH / 2, fdrW, fdrH);
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fillRect(cx - fdrW * 0.34, cy - fdrH * 0.14, fdrW * 0.68, fdrH * 0.28);
+        targetCtx.restore();
       }
     }
 
-    // 4. Crisp PFD Formula Watermark + Speed/Altitude Ticks
+    // 4. Crisp Avionics Left Airspeed Tape & Right Altimeter Tape + Formula Readout
     if (!isGfxUltraLow) {
       targetCtx.font = `900 ${Math.round(10.5 * uiScale)}px monospace`;
       targetCtx.fillStyle = stCol;
-      targetCtx.globalAlpha = 0.50;
+      targetCtx.globalAlpha = 0.58;
       targetCtx.textAlign = "center";
-      targetCtx.fillText(stage.formula || "", cx, gh * 0.15);
+      targetCtx.fillText(stage.formula || "", cx, gh * 0.14);
 
-      targetCtx.font = `bold ${Math.round(9.5 * uiScale)}px monospace`;
-      targetCtx.textAlign = "left";
-      targetCtx.fillText(`SPD ${stage.airSpeed || "275 KT"}`, 20 * uiScale, cy);
-      targetCtx.textAlign = "right";
-      targetCtx.fillText(`ALT ${stage.altFt || "37,000 FT"}`, gw - 20 * uiScale, cy);
+      const tapeW = 86 * uiScale;
+      const tapeH = 26 * uiScale;
+      // Left Speed Box
+      targetCtx.fillStyle = "rgba(2, 8, 23, 0.68)";
+      targetCtx.strokeStyle = stCol;
+      targetCtx.globalAlpha = 0.62;
+      targetCtx.lineWidth = 1.4 * uiScale;
+      targetCtx.fillRect(14 * uiScale, cy - tapeH / 2, tapeW, tapeH);
+      targetCtx.strokeRect(14 * uiScale, cy - tapeH / 2, tapeW, tapeH);
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.globalAlpha = 0.85;
+      targetCtx.font = `900 ${Math.round(9.5 * uiScale)}px monospace`;
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillText(stage.airSpeed || "275 KT", 14 * uiScale + tapeW / 2, cy);
+
+      // Right Altitude Box
+      const altBoxW = 104 * uiScale;
+      targetCtx.fillStyle = "rgba(2, 8, 23, 0.68)";
+      targetCtx.strokeStyle = stCol;
+      targetCtx.globalAlpha = 0.62;
+      targetCtx.fillRect(gw - 14 * uiScale - altBoxW, cy - tapeH / 2, altBoxW, tapeH);
+      targetCtx.strokeRect(gw - 14 * uiScale - altBoxW, cy - tapeH / 2, altBoxW, tapeH);
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.globalAlpha = 0.85;
+      targetCtx.fillText(stage.altFt || "37,000 FT", gw - 14 * uiScale - altBoxW / 2, cy);
     }
     targetCtx.restore();
   }
@@ -74253,14 +74450,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.stroke();
 
           targetCtx.setLineDash([12 * uiScale, 8 * uiScale]);
-          targetCtx.globalAlpha = 0.92;
+          targetCtx.globalAlpha = 0.94;
           targetCtx.strokeStyle = "#ffffff";
           targetCtx.lineWidth = 2.0 * uiScale;
           targetCtx.stroke();
           targetCtx.setLineDash([]);
         } else if (isActive) {
           targetCtx.strokeStyle = "#040812";
-          targetCtx.globalAlpha = 0.72;
+          targetCtx.globalAlpha = 0.78;
           targetCtx.lineWidth = cor.halfW * 2.15;
           targetCtx.beginPath();
           targetCtx.moveTo(cor.x1, cor.y1);
@@ -74268,7 +74465,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.stroke();
 
           targetCtx.strokeStyle = cor.color;
-          targetCtx.globalAlpha = 0.86;
+          targetCtx.globalAlpha = 0.88;
           targetCtx.lineWidth = cor.halfW * 1.65;
           if (isGfxHigh) {
             targetCtx.shadowColor = cor.color;
@@ -74292,19 +74489,23 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.stroke();
         }
         const lx = (cor.x1 + cor.x2) / 2;
-        const ly = (cor.y1 + cor.y2) / 2;
+        const ly = (cor.y1 + cor.y2) / 2 - cor.halfW - 12 * uiScale;
         targetCtx.font = `900 ${Math.round(10.5 * uiScale)}px monospace`;
+        const tw = targetCtx.measureText(cor.label).width + 12 * uiScale;
+        targetCtx.globalAlpha = isFading ? 0.25 : 0.85;
+        targetCtx.fillStyle = "rgba(2, 6, 16, 0.82)";
+        targetCtx.fillRect(lx - tw / 2, ly - 8 * uiScale, tw, 16 * uiScale);
         targetCtx.fillStyle = "#ffffff";
-        targetCtx.globalAlpha = isFading ? 0.3 : 0.95;
+        targetCtx.globalAlpha = isFading ? 0.3 : 0.98;
         targetCtx.textAlign = "center";
         targetCtx.textBaseline = "middle";
-        targetCtx.fillText(cor.label, lx, ly - cor.halfW - 10 * uiScale);
+        targetCtx.fillText(cor.label, lx, ly);
       } else {
         if (cor.state === "warning") {
           targetCtx.fillStyle = cor.color;
-          targetCtx.globalAlpha = 0.12 + warnFrac * 0.14;
+          targetCtx.globalAlpha = 0.12 + warnFrac * 0.16;
           targetCtx.fillRect(cor.x, cor.y, cor.w, cor.h);
-          targetCtx.globalAlpha = 0.88;
+          targetCtx.globalAlpha = 0.90;
           targetCtx.strokeStyle = cor.color;
           targetCtx.lineWidth = 2.0 * uiScale;
           targetCtx.setLineDash([10 * uiScale, 7 * uiScale]);
@@ -74312,20 +74513,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.setLineDash([]);
         } else if (isActive) {
           targetCtx.fillStyle = "#040814";
-          targetCtx.globalAlpha = 0.64;
+          targetCtx.globalAlpha = 0.68;
           targetCtx.fillRect(cor.x - 2, cor.y - 2, cor.w + 4, cor.h + 4);
           targetCtx.fillStyle = cor.color;
           targetCtx.globalAlpha = 0.44;
           targetCtx.fillRect(cor.x, cor.y, cor.w, cor.h);
 
-          // High-contrast top/bottom warning stripes or ocean wave crest
+          // High-contrast white perimeter rails + Ocean Crest / Frost Spikes
           targetCtx.globalAlpha = 0.96;
           targetCtx.strokeStyle = "#ffffff";
           targetCtx.lineWidth = 2.6 * uiScale;
           targetCtx.strokeRect(cor.x, cor.y, cor.w, cor.h);
           if (!isGfxLow && cor.kind === "sea") {
             targetCtx.strokeStyle = "#cffafe";
-            targetCtx.lineWidth = 3.0 * uiScale;
+            targetCtx.lineWidth = 3.2 * uiScale;
             targetCtx.beginPath();
             for (let wx = cor.x; wx <= cor.x + cor.w; wx += 18 * uiScale) {
               const wy = cor.y + Math.sin(wx * 0.04 + cor.phase) * 6 * uiScale;
@@ -74338,16 +74539,22 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.globalAlpha = 0.10;
           targetCtx.fillRect(cor.x, cor.y, cor.w, cor.h);
           targetCtx.strokeStyle = cor.color;
-          targetCtx.globalAlpha = 0.25;
+          targetCtx.globalAlpha = 0.24;
           targetCtx.setLineDash([6 * uiScale, 6 * uiScale]);
           targetCtx.strokeRect(cor.x, cor.y, cor.w, cor.h);
         }
+        const lx = cor.x + cor.w / 2;
+        const ly = cor.y + cor.h / 2;
         targetCtx.font = `900 ${Math.round(10.5 * uiScale)}px monospace`;
+        const tw = targetCtx.measureText(cor.label).width + 14 * uiScale;
+        targetCtx.globalAlpha = isFading ? 0.20 : 0.80;
+        targetCtx.fillStyle = "rgba(2, 6, 16, 0.80)";
+        targetCtx.fillRect(lx - tw / 2, ly - 9 * uiScale, tw, 18 * uiScale);
         targetCtx.fillStyle = "#ffffff";
-        targetCtx.globalAlpha = isFading ? 0.25 : 0.96;
+        targetCtx.globalAlpha = isFading ? 0.25 : 0.98;
         targetCtx.textAlign = "center";
         targetCtx.textBaseline = "middle";
-        targetCtx.fillText(cor.label, cor.x + cor.w / 2, cor.y + cor.h / 2);
+        targetCtx.fillText(cor.label, lx, ly);
       }
       targetCtx.restore();
     });
@@ -74360,33 +74567,49 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         const warnFrac = 1 - Math.max(0, b.warnTimer / Math.max(0.1, b.warnMax));
         targetCtx.strokeStyle = b.color;
         targetCtx.globalAlpha = 0.45 + warnFrac * 0.45;
-        targetCtx.lineWidth = Math.max(1.8, 2.5 * uiScale);
+        targetCtx.lineWidth = Math.max(1.8, 2.6 * uiScale);
         targetCtx.setLineDash([8 * uiScale, 6 * uiScale]);
         targetCtx.beginPath();
         targetCtx.moveTo(b.segs[0].x1, b.segs[0].y1);
         b.segs.forEach(sg => targetCtx.lineTo(sg.x2, sg.y2));
         targetCtx.stroke();
+        if (b.twigs && b.twigs.length > 0) {
+          targetCtx.globalAlpha = 0.30 + warnFrac * 0.25;
+          b.twigs.forEach(tw => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(tw.x1, tw.y1);
+            targetCtx.lineTo(tw.x2, tw.y2);
+            targetCtx.stroke();
+          });
+        }
         targetCtx.setLineDash([]);
 
         targetCtx.fillStyle = "#ffffff";
+        targetCtx.globalAlpha = 0.92;
         targetCtx.beginPath();
-        targetCtx.arc(b.x1, b.y1, 5 * uiScale, 0, Math.PI * 2);
-        targetCtx.arc(b.x2, b.y2, 5 * uiScale, 0, Math.PI * 2);
+        targetCtx.arc(b.x1, b.y1, 5.5 * uiScale, 0, Math.PI * 2);
+        targetCtx.arc(b.x2, b.y2, 5.5 * uiScale, 0, Math.PI * 2);
         targetCtx.fill();
       } else {
         targetCtx.lineCap = "round";
         targetCtx.lineJoin = "round";
-        // Outer glow halo
-        targetCtx.strokeStyle = b.color;
-        targetCtx.globalAlpha = 0.36;
-        targetCtx.lineWidth = b.width * 1.9;
+        // Dark contrast casing so electric bolt stands out sharply
+        targetCtx.strokeStyle = "#020612";
+        targetCtx.globalAlpha = 0.65;
+        targetCtx.lineWidth = b.width * 2.1;
         targetCtx.beginPath();
         targetCtx.moveTo(b.segs[0].x1, b.segs[0].y1);
         b.segs.forEach(sg => targetCtx.lineTo(sg.x2, sg.y2));
         targetCtx.stroke();
 
+        // Outer glow halo
+        targetCtx.strokeStyle = b.color;
+        targetCtx.globalAlpha = 0.42;
+        targetCtx.lineWidth = b.width * 1.75;
+        targetCtx.stroke();
+
         // Neon bolt body
-        targetCtx.globalAlpha = 0.94;
+        targetCtx.globalAlpha = 0.96;
         targetCtx.lineWidth = b.width;
         if (isGfxHigh) {
           targetCtx.shadowColor = b.color;
@@ -74398,12 +74621,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         // Razor white inner arc
         targetCtx.strokeStyle = "#ffffff";
         targetCtx.globalAlpha = 1.0;
-        targetCtx.lineWidth = Math.max(2, b.width * 0.42);
+        targetCtx.lineWidth = Math.max(2, b.width * 0.44);
         targetCtx.stroke();
 
         if (b.twigs && b.twigs.length > 0) {
           targetCtx.strokeStyle = b.color;
-          targetCtx.lineWidth = Math.max(1.6, b.width * 0.45);
+          targetCtx.globalAlpha = 0.52;
+          targetCtx.lineWidth = Math.max(1.4, b.width * 0.34);
           b.twigs.forEach(tw => {
             targetCtx.beginPath();
             targetCtx.moveTo(tw.x1, tw.y1);
@@ -74423,32 +74647,34 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.fillStyle = "#ff6b00";
         targetCtx.strokeStyle = "#ffffff";
         targetCtx.lineWidth = 2.0 * uiScale;
-        const boxW = 24 * uiScale, boxH = 16 * uiScale;
+        const boxW = 26 * uiScale, boxH = 18 * uiScale;
         targetCtx.fillRect(bc.x - boxW / 2, bc.y - boxH / 2, boxW, boxH);
         targetCtx.strokeRect(bc.x - boxW / 2, bc.y - boxH / 2, boxW, boxH);
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fillRect(bc.x - boxW * 0.32, bc.y - 2 * uiScale, boxW * 0.64, 4 * uiScale);
 
         targetCtx.strokeStyle = "#ff6b00";
         targetCtx.lineWidth = 2.4 * uiScale;
         targetCtx.beginPath();
-        targetCtx.arc(bc.x, bc.y, 24 * uiScale, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+        targetCtx.arc(bc.x, bc.y, 26 * uiScale, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
         targetCtx.stroke();
 
         targetCtx.font = `900 ${Math.round(9.5 * uiScale)}px monospace`;
         targetCtx.fillStyle = "#ffffff";
         targetCtx.textAlign = "center";
-        targetCtx.fillText(bc.label, bc.x, bc.y - 28 * uiScale);
+        targetCtx.fillText(bc.label, bc.x, bc.y - 30 * uiScale);
       } else {
         const lethal = (bc.alpha > 0.34 && !bc.hitPlayer);
         if (lethal) {
           targetCtx.strokeStyle = "#080402";
-          targetCtx.globalAlpha = 0.65;
-          targetCtx.lineWidth = bc.ringWidth * 1.75;
+          targetCtx.globalAlpha = 0.68;
+          targetCtx.lineWidth = bc.ringWidth * 1.80;
           targetCtx.beginPath();
           targetCtx.arc(bc.x, bc.y, Math.max(2, bc.radius), 0, Math.PI * 2);
           targetCtx.stroke();
 
           targetCtx.strokeStyle = bc.color;
-          targetCtx.globalAlpha = Math.max(0.62, bc.alpha);
+          targetCtx.globalAlpha = Math.max(0.64, bc.alpha);
           targetCtx.lineWidth = bc.ringWidth;
           if (isGfxHigh) {
             targetCtx.shadowColor = bc.color;
@@ -75498,60 +75724,71 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           break;
         }
         case "windShear": {
-          // Aerodynamic Twin-Fin Streamlined Gust Chevron
+          // Aerodynamic Twin-Fin Streamlined Gust Chevron (Forward nose points -Y at rot=0)
           targetCtx.beginPath();
-          targetCtx.moveTo(0, r * 1.35);
-          targetCtx.lineTo(r * 0.92, -r * 0.70);
-          targetCtx.lineTo(0, -r * 0.18);
-          targetCtx.lineTo(-r * 0.92, -r * 0.70);
+          targetCtx.moveTo(0, -r * 1.38);
+          targetCtx.lineTo(r * 0.95, r * 0.72);
+          targetCtx.lineTo(0, r * 0.16);
+          targetCtx.lineTo(-r * 0.95, r * 0.72);
           targetCtx.closePath();
+          targetCtx.strokeStyle = "#040814";
+          targetCtx.lineWidth = 2.6;
+          targetCtx.stroke();
           targetCtx.fillStyle = b.color;
           targetCtx.fill();
           targetCtx.lineWidth = 1.5;
           targetCtx.strokeStyle = "#ffffff";
           targetCtx.stroke();
           targetCtx.beginPath();
-          targetCtx.moveTo(0, r * 0.75);
-          targetCtx.lineTo(0, -r * 1.25);
+          targetCtx.moveTo(0, -r * 0.80);
+          targetCtx.lineTo(0, r * 1.25);
           targetCtx.stroke();
           break;
         }
         case "iceCrystal": {
-          // Pitot Blocking 6-Point Frost Snowflake Crystal
-          targetCtx.strokeStyle = "#082032";
-          targetCtx.lineWidth = 2.6;
+          // Pitot Blocking 6-Point Frost Snowflake Crystal with dendritic barbs
+          targetCtx.strokeStyle = "#04121f";
+          targetCtx.lineWidth = 3.0;
           for (let sp = 0; sp < 3; sp++) {
             const a = (sp * Math.PI) / 3;
             targetCtx.beginPath();
-            targetCtx.moveTo(Math.cos(a) * -r * 1.2, Math.sin(a) * -r * 1.2);
-            targetCtx.lineTo(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2);
+            targetCtx.moveTo(Math.cos(a) * -r * 1.24, Math.sin(a) * -r * 1.24);
+            targetCtx.lineTo(Math.cos(a) * r * 1.24, Math.sin(a) * r * 1.24);
             targetCtx.stroke();
           }
           targetCtx.strokeStyle = b.color;
-          targetCtx.lineWidth = 1.7;
-          for (let sp = 0; sp < 3; sp++) {
+          targetCtx.lineWidth = 1.8;
+          for (let sp = 0; sp < 6; sp++) {
             const a = (sp * Math.PI) / 3;
+            const tipX = Math.cos(a) * r * 1.22;
+            const tipY = Math.sin(a) * r * 1.22;
+            const midX = Math.cos(a) * r * 0.72;
+            const midY = Math.sin(a) * r * 0.72;
             targetCtx.beginPath();
-            targetCtx.moveTo(Math.cos(a) * -r * 1.2, Math.sin(a) * -r * 1.2);
-            targetCtx.lineTo(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2);
+            targetCtx.moveTo(0, 0);
+            targetCtx.lineTo(tipX, tipY);
+            targetCtx.moveTo(midX + Math.cos(a + 0.7) * r * 0.34, midY + Math.sin(a + 0.7) * r * 0.34);
+            targetCtx.lineTo(midX, midY);
+            targetCtx.lineTo(midX + Math.cos(a - 0.7) * r * 0.34, midY + Math.sin(a - 0.7) * r * 0.34);
             targetCtx.stroke();
           }
           targetCtx.fillStyle = "#ffffff";
           targetCtx.beginPath();
-          targetCtx.arc(0, 0, Math.max(1.8, r * 0.36), 0, Math.PI * 2);
+          targetCtx.arc(0, 0, Math.max(1.8, r * 0.34), 0, Math.PI * 2);
           targetCtx.fill();
           break;
         }
         case "pitchArrow": {
-          // Avionics PFD Pitch Delta Wing Symbol (- ▲ -)
-          targetCtx.fillStyle = "#080604";
+          // Avionics PFD Pitch Delta Wing Symbol (- ▲ -) with high-contrast dark casing
           targetCtx.beginPath();
-          targetCtx.moveTo(0, -r * 1.32);
-          targetCtx.lineTo(r * 1.05, r * 0.82);
-          targetCtx.lineTo(0, r * 0.36);
-          targetCtx.lineTo(-r * 1.05, r * 0.82);
+          targetCtx.moveTo(0, -r * 1.35);
+          targetCtx.lineTo(r * 1.08, r * 0.84);
+          targetCtx.lineTo(0, r * 0.38);
+          targetCtx.lineTo(-r * 1.08, r * 0.84);
           targetCtx.closePath();
-          targetCtx.fill();
+          targetCtx.strokeStyle = "#040814";
+          targetCtx.lineWidth = 2.8;
+          targetCtx.stroke();
           targetCtx.fillStyle = b.color;
           targetCtx.fill();
           targetCtx.strokeStyle = "#ffffff";
@@ -75560,37 +75797,43 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           break;
         }
         case "vortexOrb": {
-          // Rotating 3-Blade Wingtip Stall Buffet Turbine Vortex
+          // Rotating 3-Blade Wingtip Stall Buffet Turbine Vortex with glowing center
           targetCtx.fillStyle = "#140804";
           targetCtx.strokeStyle = b.color;
-          targetCtx.lineWidth = 1.8;
+          targetCtx.lineWidth = 2.0;
           targetCtx.beginPath();
-          targetCtx.arc(0, 0, Math.max(2, r * 0.92), 0, Math.PI * 2);
+          targetCtx.arc(0, 0, Math.max(2, r * 0.94), 0, Math.PI * 2);
           targetCtx.fill();
           targetCtx.stroke();
           targetCtx.strokeStyle = "#ffffff";
-          targetCtx.lineWidth = 1.6;
+          targetCtx.lineWidth = 1.7;
           for (let bIdx = 0; bIdx < 3; bIdx++) {
             const ba = (bIdx * Math.PI * 2) / 3;
             targetCtx.beginPath();
             targetCtx.moveTo(0, 0);
-            targetCtx.quadraticCurveTo(Math.cos(ba + 0.5) * r * 0.65, Math.sin(ba + 0.5) * r * 0.65, Math.cos(ba) * r * 0.95, Math.sin(ba) * r * 0.95);
+            targetCtx.quadraticCurveTo(Math.cos(ba + 0.55) * r * 0.66, Math.sin(ba + 0.55) * r * 0.66, Math.cos(ba) * r * 0.96, Math.sin(ba) * r * 0.96);
             targetCtx.stroke();
           }
+          targetCtx.fillStyle = b.color;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.5, r * 0.28), 0, Math.PI * 2);
+          targetCtx.fill();
           break;
         }
         case "blackBoxBeacon": {
-          // Armored International-Orange Flight Data Recorder (37.5 kHz / D₅)
+          // Armored International-Orange Flight Data Recorder (37.5 kHz / D₅) with reflective stripes
           targetCtx.fillStyle = b.color;
           targetCtx.strokeStyle = "#ffffff";
-          targetCtx.lineWidth = 1.6;
-          targetCtx.fillRect(-r * 0.82, -r * 0.60, r * 1.64, r * 1.20);
-          targetCtx.strokeRect(-r * 0.82, -r * 0.60, r * 1.64, r * 1.20);
+          targetCtx.lineWidth = 1.8;
+          targetCtx.fillRect(-r * 0.86, -r * 0.62, r * 1.72, r * 1.24);
+          targetCtx.strokeRect(-r * 0.86, -r * 0.62, r * 1.72, r * 1.24);
           targetCtx.fillStyle = "#0a0402";
-          targetCtx.fillRect(-r * 0.50, -r * 0.16, r * 1.00, r * 0.32);
+          targetCtx.fillRect(-r * 0.52, -r * 0.16, r * 1.04, r * 0.32);
+          targetCtx.fillStyle = "#e2e8f0";
+          targetCtx.fillRect(-r * 0.62, -r * 0.44, r * 0.22, r * 0.88);
           targetCtx.fillStyle = "#ffffff";
           targetCtx.beginPath();
-          targetCtx.arc(r * 0.42, -r * 0.32, Math.max(1.2, r * 0.18), 0, Math.PI * 2);
+          targetCtx.arc(r * 0.44, -r * 0.34, Math.max(1.2, r * 0.19), 0, Math.PI * 2);
           targetCtx.fill();
           break;
         }
