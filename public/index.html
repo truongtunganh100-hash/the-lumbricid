@@ -71150,14 +71150,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const stColor = stage.color || "#00e676";
     const sIdx = oneMinStageIdx || 0;
     const sProg = oneMinStageProgress || 0;
+    const beatHz = 2.388;
+    const beatFlash = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * beatHz) % 1)), 2.4) : 0;
 
-    // 1. Act-by-Act CRT Medical Oscilloscope Grid & Scanline Phosphor Sweep
+    // 1. Act-by-Act Flashy CRT Oscilloscope Arena Backdrop & Scanlines
     if (!isGfxUltraLow) {
       if (sIdx <= 2) {
-        // ACT I: Hospital P31 Phosphor ECG Millimeter Graph Paper (small 16px + major 80px)
+        // ACT I: Crisp Emerald/Cyan CRT Graph Paper + Phosphor Electron Sweep Beam
         const minor = 18 * uiScale;
         const major = minor * 5;
-        targetCtx.strokeStyle = (sIdx === 2) ? "rgba(0, 229, 255, 0.05)" : "rgba(0, 230, 118, 0.055)";
+        targetCtx.strokeStyle = (sIdx === 2) ? "rgba(0, 229, 255, 0.065)" : "rgba(0, 230, 118, 0.065)";
         targetCtx.lineWidth = 1;
         if (!isGfxLow) {
           targetCtx.beginPath();
@@ -71165,42 +71167,75 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           for (let y = minor; y < gh; y += minor) { targetCtx.moveTo(0, y); targetCtx.lineTo(gw, y); }
           targetCtx.stroke();
         }
-        targetCtx.strokeStyle = (sIdx === 2) ? "rgba(0, 229, 255, 0.13)" : "rgba(0, 230, 118, 0.14)";
+        targetCtx.strokeStyle = (sIdx === 2) ? "rgba(0, 229, 255, 0.16)" : "rgba(0, 230, 118, 0.17)";
         targetCtx.beginPath();
         for (let x = major; x < gw; x += major) { targetCtx.moveTo(x, 0); targetCtx.lineTo(x, gh); }
         for (let y = major; y < gh; y += major) { targetCtx.moveTo(0, y); targetCtx.lineTo(gw, y); }
         targetCtx.stroke();
 
-        // Phosphor CRT Electron-Beam Vertical Sweep Bar
+        // Sweeping CRT Phosphor Bar with Bright Leading Phosphor Filament
         const sweepX = ((oneMinIdlePhase * 0.24) % 1) * gw;
-        const swGrad = targetCtx.createLinearGradient(sweepX - 55 * uiScale, 0, sweepX, 0);
-        swGrad.addColorStop(0, "rgba(0, 230, 118, 0)");
-        swGrad.addColorStop(1, "rgba(0, 230, 118, 0.10)");
+        const beamCol = (sIdx === 2) ? "0, 229, 255" : "0, 230, 118";
+        const swGrad = targetCtx.createLinearGradient(sweepX - 75 * uiScale, 0, sweepX, 0);
+        swGrad.addColorStop(0, `rgba(${beamCol}, 0)`);
+        swGrad.addColorStop(1, `rgba(${beamCol}, 0.16)`);
         targetCtx.fillStyle = swGrad;
-        targetCtx.fillRect(Math.max(0, sweepX - 55 * uiScale), 0, 55 * uiScale, gh);
+        targetCtx.fillRect(Math.max(0, sweepX - 75 * uiScale), 0, 75 * uiScale, gh);
+        targetCtx.strokeStyle = `rgba(${beamCol}, 0.42)`;
+        targetCtx.lineWidth = 1.6 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(sweepX, 0);
+        targetCtx.lineTo(sweepX, gh);
+        targetCtx.stroke();
       } else if (sIdx <= 5) {
-        // ACT II: Thermal Fever Petri-Dish Specimen Culture Rings
-        targetCtx.strokeStyle = (sIdx === 5) ? "rgba(102, 255, 68, 0.10)" : "rgba(255, 170, 0, 0.10)";
-        targetCtx.lineWidth = 1.4 * uiScale;
-        [0.24, 0.42, 0.62].forEach((f, idx) => {
-          const r = Math.max(12, Math.min(gw, gh) * f * (0.96 + Math.sin(pulseT * 1.4 + idx) * 0.03));
-          targetCtx.setLineDash([10 * uiScale, 8 * uiScale]);
+        // ACT II: Rotating Graduated Bio-Petri Analyzer Rings (subtle yet flashy)
+        const ringCol = (sIdx === 5) ? "102, 255, 68" : ((sIdx === 4) ? "255, 61, 113" : "255, 170, 0");
+        const minDim = Math.min(gw, gh);
+        [0.22, 0.36, 0.50].forEach((f, idx) => {
+          const r = Math.max(14, minDim * f * (0.98 + beatFlash * 0.03));
+          const rotDir = (idx % 2 === 0) ? 1 : -1;
+          const rotA = pulseT * 0.35 * rotDir + idx * 0.6;
+          targetCtx.save();
+          targetCtx.translate(cx, cy);
+          targetCtx.rotate(rotA);
+          targetCtx.strokeStyle = `rgba(${ringCol}, ${0.14 + beatFlash * 0.10})`;
+          targetCtx.lineWidth = (idx === 1 ? 2.2 : 1.5) * uiScale;
+          targetCtx.setLineDash([16 * uiScale, 10 * uiScale]);
           targetCtx.beginPath();
-          targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          targetCtx.arc(0, 0, r, 0, Math.PI * 2);
           targetCtx.stroke();
+          targetCtx.setLineDash([]);
+          if (!isGfxLow && idx === 1) {
+            targetCtx.strokeStyle = `rgba(${ringCol}, 0.24)`;
+            targetCtx.lineWidth = 1.3 * uiScale;
+            for (let t = 0; t < 12; t++) {
+              const ta = (t * Math.PI * 2) / 12;
+              targetCtx.beginPath();
+              targetCtx.moveTo(Math.cos(ta) * (r - 6 * uiScale), Math.sin(ta) * (r - 6 * uiScale));
+              targetCtx.lineTo(Math.cos(ta) * (r + 6 * uiScale), Math.sin(ta) * (r + 6 * uiScale));
+              targetCtx.stroke();
+            }
+          }
+          targetCtx.restore();
         });
-        targetCtx.setLineDash([]);
       } else if (sIdx === 6) {
-        // ACT III: 0:43 Cold Flatline Memorial Silence (thin dim cyan horizontal horizon)
-        targetCtx.strokeStyle = "rgba(128, 222, 234, 0.18)";
-        targetCtx.lineWidth = 1.2 * uiScale;
+        // ACT III: 0:43 Luminous Cold Cyan Memorial Horizon Band (crystal clear & deeply atmospheric)
+        const hGrad = targetCtx.createLinearGradient(0, cy - 42 * uiScale, 0, cy + 42 * uiScale);
+        hGrad.addColorStop(0, "rgba(128, 222, 234, 0)");
+        hGrad.addColorStop(0.5, "rgba(128, 222, 234, 0.14)");
+        hGrad.addColorStop(1, "rgba(128, 222, 234, 0)");
+        targetCtx.fillStyle = hGrad;
+        targetCtx.fillRect(0, cy - 42 * uiScale, gw, 84 * uiScale);
+
+        targetCtx.strokeStyle = "rgba(178, 235, 242, 0.42)";
+        targetCtx.lineWidth = 1.6 * uiScale;
         targetCtx.beginPath();
         targetCtx.moveTo(0, cy);
         targetCtx.lineTo(gw, cy);
         targetCtx.stroke();
       } else {
-        // ACT IV: Inverted Crimson Code-Black CRT + Escalating Glass Cracks & Quarantine Corner Tape
-        targetCtx.strokeStyle = "rgba(255, 23, 68, 0.085)";
+        // ACT IV: Inverted Crimson Grid + Refractive Dual-Color Shattered CRT Glass Fractures
+        targetCtx.strokeStyle = `rgba(255, 23, 68, ${0.09 + beatFlash * 0.06})`;
         targetCtx.lineWidth = 1;
         const step = 36 * uiScale;
         targetCtx.beginPath();
@@ -71208,50 +71243,98 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         for (let y = step; y < gh; y += step) { targetCtx.moveTo(0, y); targetCtx.lineTo(gw, y); }
         targetCtx.stroke();
 
-        // Escalating CRT Screen Cracks (1 crack Stage 7 -> 2 cracks Stage 8 -> Full spiderweb Stage 9)
+        // Dual-layer Specular Fractured Screen Cracks (cyan chromatic split + crisp white glass crack)
         const crackOrigins = (sIdx === 7)
           ? [{ x: gw * 0.24, y: gh * 0.28 }]
           : [{ x: gw * 0.24, y: gh * 0.28 }, { x: gw * 0.76, y: gh * 0.72 }];
-        const rayCount = (sIdx === 9) ? 10 : ((sIdx === 8) ? 7 : 4);
-        targetCtx.strokeStyle = (sIdx === 9) ? "rgba(255, 255, 255, 0.36)" : "rgba(255, 138, 128, 0.22)";
-        targetCtx.lineWidth = (sIdx === 9 ? 1.7 : 1.2) * uiScale;
+        const rayCount = (sIdx === 9) ? 10 : ((sIdx === 8) ? 7 : 5);
         crackOrigins.forEach((orig, oIdx) => {
           for (let r = 0; r < rayCount; r++) {
             const ang = (r / rayCount) * Math.PI * 2 + oIdx * 0.45;
-            const len = ((r % 2 === 0) ? 0.36 : 0.22) * Math.max(gw, gh);
+            const len = ((r % 2 === 0) ? 0.34 : 0.20) * Math.max(gw, gh);
             const mx = orig.x + Math.cos(ang + 0.12) * len * 0.45;
             const my = orig.y + Math.sin(ang + 0.12) * len * 0.45;
+            const ex = orig.x + Math.cos(ang) * len;
+            const ey = orig.y + Math.sin(ang) * len;
+
+            // Chromatic refraction ghost
+            targetCtx.strokeStyle = (sIdx === 9) ? "rgba(0, 229, 255, 0.26)" : "rgba(255, 23, 68, 0.28)";
+            targetCtx.lineWidth = 2.6 * uiScale;
+            targetCtx.beginPath();
+            targetCtx.moveTo(orig.x + 2, orig.y + 1);
+            targetCtx.lineTo(mx + 2, my + 1);
+            targetCtx.lineTo(ex + 2, ey + 1);
+            targetCtx.stroke();
+
+            // Specular crack edge
+            targetCtx.strokeStyle = (sIdx === 9) ? "rgba(255, 255, 255, 0.44)" : "rgba(255, 180, 180, 0.30)";
+            targetCtx.lineWidth = 1.2 * uiScale;
             targetCtx.beginPath();
             targetCtx.moveTo(orig.x, orig.y);
             targetCtx.lineTo(mx, my);
-            targetCtx.lineTo(orig.x + Math.cos(ang) * len, orig.y + Math.sin(ang) * len);
+            targetCtx.lineTo(ex, ey);
             targetCtx.stroke();
           }
         });
       }
+
+      // Subtle CRT Horizontal Scanlines + Glowing Viewfinder Corner Brackets (all acts in Med/High)
+      if (!isGfxLow) {
+        targetCtx.fillStyle = "rgba(0, 0, 0, 0.10)";
+        for (let sy = 4; sy < gh; sy += Math.max(4, Math.round(6 * uiScale))) {
+          targetCtx.fillRect(0, sy, gw, 1.2);
+        }
+      }
+
+      const brLen = 28 * uiScale;
+      const brPad = 10 * uiScale;
+      targetCtx.strokeStyle = stColor;
+      targetCtx.globalAlpha = 0.42 + beatFlash * 0.36;
+      targetCtx.lineWidth = 2.4 * uiScale;
+      [
+        [brPad, brPad, 1, 1],
+        [gw - brPad, brPad, -1, 1],
+        [brPad, gh - brPad, 1, -1],
+        [gw - brPad, gh - brPad, -1, -1]
+      ].forEach(([bx0, by0, dx, dy]) => {
+        targetCtx.beginPath();
+        targetCtx.moveTo(bx0 + dx * brLen, by0);
+        targetCtx.lineTo(bx0, by0);
+        targetCtx.lineTo(bx0, by0 + dy * brLen);
+        targetCtx.stroke();
+      });
+      targetCtx.globalAlpha = 1.0;
     }
 
-    // 2. Live Quarantine Ward 67 Clinical Telemetry Strip
+    // 2. Live Quarantine Ward 67 Telemetry Pill Banner
     const hrVals = [72, 76, 84, 126, 132, 159, Math.max(0, Math.round(72 * Math.max(0, 1 - sProg * 1.4))), 188, 210, 240];
     const spo2Vals = [98, 98, Math.max(84, Math.round(97 - sProg * 13)), 84, 84, 71, Math.max(0, Math.round(71 * Math.max(0, 1 - sProg * 1.3))), 0, 0, 0];
     const tempVals = ["37.0", "37.0", "37.1", (37.4 + sProg * 4.0).toFixed(1), "41.6", "41.6", "38.7", "31.8", "31.8", "31.8"];
     const infVals = ["0001", "0001", "0001", "0001", "0001", (sProg > 0.5 ? "0002" : "0001"), "0002", "0002", String(Math.min(242, Math.round(2 * Math.pow(3, Math.floor(sProg * 5))))).padStart(4, "0"), "0308"];
 
-    targetCtx.font = `bold ${Math.round(10 * uiScale)}px monospace`;
+    const vitalsText = `WARD 67 · BED 07 | HR ${hrVals[sIdx]} · SpO2 ${spo2Vals[sIdx]}% · TEMP ${tempVals[sIdx]}°C · INF ${infVals[sIdx]}`;
+    const topY = Math.max(20 * uiScale, 24);
+    targetCtx.font = `900 ${Math.round(10 * uiScale)}px monospace`;
+    const vW = Math.min(gw * 0.86, targetCtx.measureText(vitalsText).width + 22 * uiScale);
+    if (!isGfxUltraLow) {
+      targetCtx.fillStyle = "rgba(4, 8, 14, 0.72)";
+      targetCtx.strokeStyle = stColor;
+      targetCtx.lineWidth = 1.2 * uiScale;
+      targetCtx.globalAlpha = 0.75;
+      targetCtx.fillRect(cx - vW * 0.5, topY - 9 * uiScale, vW, 18 * uiScale);
+      targetCtx.strokeRect(cx - vW * 0.5, topY - 9 * uiScale, vW, 18 * uiScale);
+    }
     targetCtx.textAlign = "center";
+    targetCtx.textBaseline = "middle";
     targetCtx.fillStyle = stColor;
-    targetCtx.globalAlpha = 0.88;
-    targetCtx.fillText(
-      `WARD 67 · BED 07 | HR ${hrVals[sIdx]} · SpO2 ${spo2Vals[sIdx]}% · TEMP ${tempVals[sIdx]}°C · INFECTED ${infVals[sIdx]}`,
-      cx,
-      Math.max(20 * uiScale, 24)
-    );
+    targetCtx.globalAlpha = 0.95;
+    targetCtx.fillText(vitalsText, cx, topY);
     targetCtx.globalAlpha = 1.0;
 
-    // 3. Stage 4 ("INCUBATION"): Rotating Genome Helix Rewrite Indicator
+    // 3. Stage 4 ("INCUBATION"): Rotating Genome Helix Visual Guide
     if (sIdx === 4 && !isGfxUltraLow) {
       targetCtx.save();
-      targetCtx.globalAlpha = 0.24;
+      targetCtx.globalAlpha = 0.22;
       const rungs = 16;
       const mutCount = Math.max(2, Math.min(16, Math.round(2 * Math.pow(2, sProg * 3))));
       const dnaW = gw * 0.66;
@@ -71273,27 +71356,32 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     }
 
-    // 4. Outbreak Quarantine Code-Black Blinking Frame Brackets
+    // 4. Outbreak Quarantine Code-Black Siren Frame
     if (sIdx >= 8 && !isGfxUltraLow) {
       const siren = Math.abs(Math.sin(oneMinPlayTime * 7.2));
-      targetCtx.strokeStyle = `rgba(255, 0, 51, ${0.24 + siren * 0.44})`;
+      targetCtx.strokeStyle = `rgba(255, 0, 51, ${0.26 + siren * 0.48})`;
       targetCtx.lineWidth = (4 + siren * 4) * uiScale;
       targetCtx.strokeRect(4, 4, gw - 8, gh - 8);
     }
 
-    // 5. Clinical Event Stamp (GEN 1..5 / DEATH 0:43 / -h(t) WAKES / NOT HUMAN)
+    // 5. Clinical Event Flash Banner (with crisp dark pill backdrop)
     if (oneMinAlienPrimeFlash && oneMinAlienPrimeFlash.life > 0) {
       const frac = Math.max(0, oneMinAlienPrimeFlash.life / oneMinAlienPrimeFlash.maxLife);
       targetCtx.save();
-      targetCtx.globalAlpha = frac * 0.90;
+      targetCtx.globalAlpha = Math.min(1, frac * 1.15);
+      const stampY = Math.max(54 * uiScale, cy - 88 * uiScale);
+      targetCtx.font = `900 ${Math.round(22 * uiScale)}px monospace`;
+      const lbl = `[ ${oneMinAlienPrimeFlash.label} ]`;
+      const lW = targetCtx.measureText(lbl).width + 24 * uiScale;
+      targetCtx.fillStyle = "rgba(4, 6, 12, 0.78)";
+      targetCtx.fillRect(cx - lW * 0.5, stampY - 16 * uiScale, lW, 32 * uiScale);
       targetCtx.strokeStyle = oneMinAlienPrimeFlash.color;
-      targetCtx.lineWidth = 2.2 * uiScale;
-      const stampY = Math.max(52 * uiScale, cy - 86 * uiScale);
+      targetCtx.lineWidth = 2.0 * uiScale;
+      targetCtx.strokeRect(cx - lW * 0.5, stampY - 16 * uiScale, lW, 32 * uiScale);
       targetCtx.fillStyle = oneMinAlienPrimeFlash.color;
-      targetCtx.font = `900 ${Math.round(24 * uiScale)}px monospace`;
       targetCtx.textAlign = "center";
       targetCtx.textBaseline = "middle";
-      targetCtx.fillText(`[ ${oneMinAlienPrimeFlash.label} ]`, cx, stampY);
+      targetCtx.fillText(lbl, cx, stampY);
       targetCtx.restore();
     }
 
@@ -71301,7 +71389,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const actTag = (sIdx <= 2) ? "ACT I · OSCILLOSCOPE" : (sIdx <= 5 ? "ACT II · ĐỘT BIẾN SỐC" : (sIdx === 6 ? "ACT III · BI KỊCH 0:43" : "ACT IV · ĐẠI DỊCH WARD 67"));
       targetCtx.font = `bold ${Math.round(10 * uiScale)}px monospace`;
       targetCtx.fillStyle = stColor;
-      targetCtx.globalAlpha = 0.86;
+      targetCtx.globalAlpha = 0.88;
       targetCtx.textAlign = "center";
       targetCtx.fillText(`// ${actTag} · ${stage.formula} //`, cx, gh - 44 * uiScale);
     }
@@ -71322,27 +71410,55 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.save();
     targetCtx.translate(bx + tremor, by);
 
-    // Compact Clinical Bio-Pod Isolation Capsule (Octagonal Hospital Bedside Pod, distinct from circular boss)
-    const boxW = coreR * 1.95;
-    const boxH = coreR * 1.35;
-    targetCtx.fillStyle = isDead ? "#05090b" : (isUndead ? "#1e0309" : "#061612");
-    targetCtx.strokeStyle = st.color;
-    targetCtx.lineWidth = 2.0 * starScale;
-    targetCtx.fillRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH);
-    targetCtx.strokeRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH);
+    // Outer counter-rotating holographic Cryo-Telemetry Halo Rings
+    if (!isGfxUltraLow) {
+      targetCtx.save();
+      targetCtx.rotate(pulseT * 0.9);
+      targetCtx.strokeStyle = isDead ? "rgba(128, 222, 234, 0.45)" : st.color;
+      targetCtx.globalAlpha = 0.55;
+      targetCtx.lineWidth = 1.8 * starScale;
+      targetCtx.setLineDash([12 * starScale, 8 * starScale]);
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, Math.max(10, coreR * 1.62), 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+      targetCtx.restore();
+    }
 
-    // Corner telemetry brackets
-    targetCtx.strokeStyle = isUndead ? "#ff1744" : (isDead ? "#80deea" : "#ffffff");
-    targetCtx.lineWidth = 1.6 * starScale;
-    targetCtx.strokeRect(-boxW * 0.62, -boxH * 0.62, boxW * 1.24, boxH * 1.24);
+    // Chamfered Octagonal Hospital Specimen Bio-Chamber (Crisp Neon Rim & Dark Glass Core)
+    const hw = coreR * 1.05;
+    const hh = coreR * 0.74;
+    const cut = coreR * 0.28;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-hw + cut, -hh); targetCtx.lineTo(hw - cut, -hh);
+    targetCtx.lineTo(hw, -hh + cut); targetCtx.lineTo(hw, hh - cut);
+    targetCtx.lineTo(hw - cut, hh); targetCtx.lineTo(-hw + cut, hh);
+    targetCtx.lineTo(-hw, hh - cut); targetCtx.lineTo(-hw, -hh + cut);
+    targetCtx.closePath();
 
-    // Vital ECG flatline/pulse icon inside bedside capsule
+    targetCtx.fillStyle = isDead ? "#05090b" : (isUndead ? "#26040b" : "#051914");
+    targetCtx.fill();
+    if (isGfxHigh) {
+      targetCtx.shadowColor = isDead ? "#80deea" : st.color;
+      targetCtx.shadowBlur = 14;
+    }
+    targetCtx.strokeStyle = isDead ? "#80deea" : st.color;
+    targetCtx.lineWidth = 2.4 * starScale;
+    targetCtx.stroke();
+    targetCtx.shadowBlur = 0;
+
+    // Inner bright metallic frame trim
+    targetCtx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    targetCtx.lineWidth = 1.0 * starScale;
+    targetCtx.strokeRect(-hw * 0.78, -hh * 0.68, hw * 1.56, hh * 1.36);
+
+    // Vital ECG flatline/pulse icon or Patient Eyes inside chamber
     if (isDead) {
       targetCtx.strokeStyle = "#80deea";
-      targetCtx.lineWidth = 1.8 * starScale;
+      targetCtx.lineWidth = 2.0 * starScale;
       targetCtx.beginPath();
-      targetCtx.moveTo(-boxW * 0.35, 0);
-      targetCtx.lineTo(boxW * 0.35, 0);
+      targetCtx.moveTo(-hw * 0.55, 0);
+      targetCtx.lineTo(hw * 0.55, 0);
       targetCtx.stroke();
     } else {
       const lookX = pz ? pz.eyeLookX : 0;
@@ -71350,12 +71466,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const eyeCol = isUndead ? "#ff1744" : (stageIdx >= 4 ? "#ff3d71" : (stageIdx >= 3 ? "#ffaa00" : "#00e676"));
       [-1, 1].forEach(side => {
         targetCtx.fillStyle = eyeCol;
-        if (isGfxHigh && isUndead) {
-          targetCtx.shadowColor = "#ff1744";
+        if (isGfxHigh) {
+          targetCtx.shadowColor = eyeCol;
           targetCtx.shadowBlur = 10;
         }
         targetCtx.beginPath();
-        targetCtx.arc(side * coreR * 0.24 + lookX * coreR * 0.12, lookY * coreR * 0.10, Math.max(1.8, (isUndead ? 3.8 : 2.5) * starScale), 0, Math.PI * 2);
+        targetCtx.arc(side * coreR * 0.28 + lookX * coreR * 0.12, lookY * coreR * 0.10, Math.max(1.8, (isUndead ? 4.0 : 2.8) * starScale), 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.arc(side * coreR * 0.28 + lookX * coreR * 0.14, lookY * coreR * 0.10, Math.max(1.0, 1.1 * starScale), 0, Math.PI * 2);
         targetCtx.fill();
       });
       targetCtx.shadowBlur = 0;
@@ -71368,14 +71488,34 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinLevel !== "zombie") return;
     targetCtx.save();
 
-    // 1. Live Multi-Channel ECG Oscilloscope Trace Wires (bolts visibly surf these waveforms)
-    oneMinZombieEcgRails.forEach(rail => {
-      const fade = Math.max(0.25, Math.min(1, rail.life / Math.max(0.1, rail.maxLife)));
+    // 1. Live Multi-Channel ECG Oscilloscope Trace Wires (Flashy Glow Ribbon + Sweeping Phosphor Bead)
+    oneMinZombieEcgRails.forEach((rail, rIdx) => {
+      const fade = Math.max(0.28, Math.min(1, rail.life / Math.max(0.1, rail.maxLife)));
       const segs = isGfxLow ? 42 : 84;
       targetCtx.save();
-      targetCtx.globalAlpha = 0.52 * fade;
+
+      // Dark contrast ribbon behind phosphor wave so wires read cleanly against any flash
+      if (!isGfxUltraLow) {
+        targetCtx.globalAlpha = 0.55 * fade;
+        targetCtx.strokeStyle = "#03060c";
+        targetCtx.lineWidth = 5.4 * uiScale;
+        targetCtx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const px = (i / segs) * gw;
+          const py = evalZombieRailY(rail, px, gw, gh);
+          if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
+        }
+        targetCtx.stroke();
+      }
+
+      // Outer phosphor halo + luminous core trace
+      targetCtx.globalAlpha = 0.72 * fade;
       targetCtx.strokeStyle = rail.color;
-      targetCtx.lineWidth = (isGfxLow ? 1.6 : 2.1) * uiScale;
+      targetCtx.lineWidth = (isGfxLow ? 1.8 : 2.5) * uiScale;
+      if (isGfxHigh) {
+        targetCtx.shadowColor = rail.color;
+        targetCtx.shadowBlur = 10;
+      }
       targetCtx.beginPath();
       for (let i = 0; i <= segs; i++) {
         const px = (i / segs) * gw;
@@ -71383,49 +71523,78 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
       }
       targetCtx.stroke();
+      targetCtx.shadowBlur = 0;
+
+      // Animated Phosphor Oscilloscope Scan Spark gliding continuously along each live trace
+      if (!isGfxLow) {
+        const probeFrac = ((oneMinIdlePhase * 0.45 + rIdx * 0.37) % 1);
+        const pX = probeFrac * gw;
+        const pY = evalZombieRailY(rail, pX, gw, gh);
+        targetCtx.globalAlpha = 0.92 * fade;
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.arc(pX, pY, Math.max(2, 3.6 * uiScale), 0, Math.PI * 2);
+        targetCtx.fill();
+      }
 
       if (rail.leadLabel && !isGfxUltraLow) {
-        const ly = evalZombieRailY(rail, 26 * uiScale, gw, gh) - 10 * uiScale;
-        targetCtx.globalAlpha = 0.78 * fade;
-        targetCtx.fillStyle = rail.color;
+        const ly = evalZombieRailY(rail, 26 * uiScale, gw, gh) - 11 * uiScale;
+        const clY = Math.max(38 * uiScale, Math.min(gh - 54 * uiScale, ly));
+        targetCtx.globalAlpha = 0.88 * fade;
+        targetCtx.fillStyle = "rgba(4, 8, 14, 0.76)";
         targetCtx.font = `bold ${Math.round(9 * uiScale)}px monospace`;
+        const tw = targetCtx.measureText(rail.leadLabel).width + 8 * uiScale;
+        targetCtx.fillRect(8 * uiScale, clY - 8 * uiScale, tw, 14 * uiScale);
+        targetCtx.fillStyle = rail.color;
         targetCtx.textAlign = "left";
-        targetCtx.fillText(rail.leadLabel, 10 * uiScale, Math.max(36 * uiScale, Math.min(gh - 52 * uiScale, ly)));
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText(rail.leadLabel, 12 * uiScale, clY - 1 * uiScale);
       }
       targetCtx.restore();
     });
 
-    // 2. Bio-Aerosol & Cold Tear Culture Clouds (Clear Charging Warning -> Crisp Lethal Rim -> Harmless Fading Mist)
+    // 2. Bio-Aerosol & Cold Tear Culture Clouds (Clear Charging Warning -> Contrast-Rimmed Lethal Zone -> Harmless Mist)
     oneMinZombieClouds.forEach(c => {
       const r = Math.max(6, c.curRadius);
       targetCtx.save();
       if (c.state === "charging") {
-        targetCtx.globalAlpha = 0.55;
-        targetCtx.strokeStyle = c.color;
+        targetCtx.globalAlpha = 0.62;
+        targetCtx.strokeStyle = "#ffffff";
         targetCtx.lineWidth = 1.6 * uiScale;
-        targetCtx.setLineDash([6 * uiScale, 6 * uiScale]);
+        targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
         targetCtx.beginPath();
         targetCtx.arc(c.x, c.y, Math.max(6, c.maxRadius), 0, Math.PI * 2);
         targetCtx.stroke();
         targetCtx.setLineDash([]);
-        targetCtx.globalAlpha = 0.22;
+
+        targetCtx.globalAlpha = 0.28;
         targetCtx.fillStyle = c.color;
         targetCtx.beginPath();
         targetCtx.arc(c.x, c.y, r, 0, Math.PI * 2);
         targetCtx.fill();
       } else if (c.state === "active") {
-        targetCtx.globalAlpha = 0.24 + Math.sin(c.phase) * 0.06;
+        targetCtx.globalAlpha = 0.28 + Math.sin(c.phase) * 0.06;
         targetCtx.fillStyle = c.color;
         targetCtx.beginPath();
         targetCtx.arc(c.x, c.y, r, 0, Math.PI * 2);
         targetCtx.fill();
 
-        targetCtx.globalAlpha = 0.90;
+        // Dark outer contrast halo + bright luminous danger border
+        if (!isGfxUltraLow) {
+          targetCtx.globalAlpha = 0.78;
+          targetCtx.strokeStyle = "#03060d";
+          targetCtx.lineWidth = 5.4 * uiScale;
+          targetCtx.beginPath();
+          targetCtx.arc(c.x, c.y, r, 0, Math.PI * 2);
+          targetCtx.stroke();
+        }
+
+        targetCtx.globalAlpha = 0.96;
         targetCtx.strokeStyle = c.color;
-        targetCtx.lineWidth = 2.6 * uiScale;
+        targetCtx.lineWidth = 2.8 * uiScale;
         if (isGfxHigh) {
           targetCtx.shadowColor = c.color;
-          targetCtx.shadowBlur = 12;
+          targetCtx.shadowBlur = 14;
         }
         targetCtx.beginPath();
         targetCtx.arc(c.x, c.y, r, 0, Math.PI * 2);
@@ -71433,11 +71602,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.shadowBlur = 0;
 
         targetCtx.strokeStyle = "#ffffff";
-        targetCtx.lineWidth = 1.3 * uiScale;
-        targetCtx.setLineDash([7 * uiScale, 7 * uiScale]);
-        targetCtx.lineDashOffset = -c.phase * 14;
+        targetCtx.lineWidth = 1.5 * uiScale;
+        targetCtx.setLineDash([8 * uiScale, 8 * uiScale]);
+        targetCtx.lineDashOffset = -c.phase * 16;
         targetCtx.beginPath();
-        targetCtx.arc(c.x, c.y, Math.max(4, r * 0.86), 0, Math.PI * 2);
+        targetCtx.arc(c.x, c.y, Math.max(4, r * 0.85), 0, Math.PI * 2);
         targetCtx.stroke();
         targetCtx.setLineDash([]);
       } else {
@@ -71454,45 +71623,45 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     });
 
-    // 3. Branching R0 Contagion Graph (Transmission Veins & Infected Cellular Nodes)
+    // 3. Branching R0 Contagion Graph (Transmission Veins with Moving Energy Beads + Cellular Nuclei)
     oneMinZombieNodes.forEach(n => {
       targetCtx.save();
       const hasParentVein = (Math.hypot(n.x - n.parentX, n.y - n.parentY) > 6 * mapScale);
       if (n.status === "incubating") {
         const frac = Math.max(0, n.stateTimer / Math.max(0.1, n.warnMax));
         if (hasParentVein) {
-          targetCtx.globalAlpha = 0.55;
+          targetCtx.globalAlpha = 0.68;
           targetCtx.strokeStyle = n.color;
-          targetCtx.lineWidth = 1.6 * uiScale;
-          targetCtx.setLineDash([6 * uiScale, 6 * uiScale]);
+          targetCtx.lineWidth = 2.0 * uiScale;
+          targetCtx.setLineDash([6 * uiScale, 5 * uiScale]);
           targetCtx.beginPath();
           targetCtx.moveTo(n.parentX, n.parentY);
           targetCtx.lineTo(n.x, n.y);
           targetCtx.stroke();
           targetCtx.setLineDash([]);
         }
-        targetCtx.globalAlpha = 0.85;
+        targetCtx.globalAlpha = 0.92;
         targetCtx.strokeStyle = "#ffffff";
-        targetCtx.lineWidth = 1.8 * uiScale;
+        targetCtx.lineWidth = 2.0 * uiScale;
         targetCtx.beginPath();
         targetCtx.arc(n.x, n.y, Math.max(4, n.radius * (0.9 + frac * 1.1)), 0, Math.PI * 2);
         targetCtx.stroke();
       } else if (n.status === "active") {
         if (hasParentVein) {
-          targetCtx.strokeStyle = "#080205";
-          targetCtx.lineWidth = 7.2 * uiScale;
-          targetCtx.globalAlpha = 0.72;
+          targetCtx.strokeStyle = "#040206";
+          targetCtx.lineWidth = 7.8 * uiScale;
+          targetCtx.globalAlpha = 0.80;
           targetCtx.beginPath();
           targetCtx.moveTo(n.parentX, n.parentY);
           targetCtx.lineTo(n.x, n.y);
           targetCtx.stroke();
 
-          targetCtx.globalAlpha = 0.94;
+          targetCtx.globalAlpha = 0.96;
           targetCtx.strokeStyle = n.color;
-          targetCtx.lineWidth = 3.6 * uiScale;
+          targetCtx.lineWidth = 3.8 * uiScale;
           if (isGfxHigh) {
             targetCtx.shadowColor = n.color;
-            targetCtx.shadowBlur = 12;
+            targetCtx.shadowBlur = 14;
           }
           targetCtx.beginPath();
           targetCtx.moveTo(n.parentX, n.parentY);
@@ -71506,14 +71675,30 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.moveTo(n.parentX, n.parentY);
           targetCtx.lineTo(n.x, n.y);
           targetCtx.stroke();
+
+          // Traveling viral pulse bead moving parent -> child along vein
+          if (!isGfxUltraLow) {
+            const bProg = (oneMinIdlePhase * 1.4 + n.id * 0.25) % 1;
+            const px = n.parentX + (n.x - n.parentX) * bProg;
+            const py = n.parentY + (n.y - n.parentY) * bProg;
+            targetCtx.fillStyle = "#ffffff";
+            targetCtx.beginPath();
+            targetCtx.arc(px, py, Math.max(2, 3.6 * uiScale), 0, Math.PI * 2);
+            targetCtx.fill();
+          }
         }
         targetCtx.fillStyle = n.color;
         targetCtx.strokeStyle = "#ffffff";
-        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.lineWidth = 2.2 * uiScale;
         targetCtx.beginPath();
-        targetCtx.arc(n.x, n.y, Math.max(4, n.radius * 0.85), 0, Math.PI * 2);
+        targetCtx.arc(n.x, n.y, Math.max(4, n.radius * 0.88), 0, Math.PI * 2);
         targetCtx.fill();
         targetCtx.stroke();
+
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.arc(n.x, n.y, Math.max(2, n.radius * 0.32), 0, Math.PI * 2);
+        targetCtx.fill();
       } else {
         targetCtx.globalAlpha = Math.max(0, n.stateTimer / 0.45) * 0.35;
         targetCtx.strokeStyle = n.color;
@@ -71528,41 +71713,76 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     });
 
-    // 4. Mechanical Quarantine Bulkhead Doors & Caution Hazard Zones
+    // 4. Mechanical Quarantine Bulkhead Doors (45° Caution Hazard Stripes + Brushed Armor Plates)
     oneMinZombieDoors.forEach(d => {
       const r = getZombieDoorRect(d, gw, gh);
       targetCtx.save();
       if (d.state === "warning") {
-        const blink = 0.35 + Math.abs(Math.sin(oneMinIdlePhase * 14)) * 0.35;
-        targetCtx.globalAlpha = blink;
-        targetCtx.fillStyle = "rgba(255, 204, 0, 0.22)";
+        const blink = 0.40 + Math.abs(Math.sin(oneMinIdlePhase * 14)) * 0.35;
+        targetCtx.fillStyle = `rgba(255, 204, 0, ${0.14 + blink * 0.14})`;
         targetCtx.fillRect(r.warnX, r.warnY, r.warnW, r.warnH);
+
+        // Clipped diagonal hazard warning stripes
+        if (!isGfxUltraLow) {
+          targetCtx.save();
+          targetCtx.beginPath();
+          targetCtx.rect(r.warnX, r.warnY, r.warnW, r.warnH);
+          targetCtx.clip();
+          targetCtx.strokeStyle = `rgba(255, 204, 0, ${0.28 + blink * 0.20})`;
+          targetCtx.lineWidth = 6 * uiScale;
+          const step = 20 * uiScale;
+          for (let sx = r.warnX - r.warnH; sx < r.warnX + r.warnW + r.warnH; sx += step) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(sx, r.warnY + r.warnH);
+            targetCtx.lineTo(sx + r.warnH, r.warnY);
+            targetCtx.stroke();
+          }
+          targetCtx.restore();
+        }
+
         targetCtx.strokeStyle = d.color;
-        targetCtx.lineWidth = 2.2 * uiScale;
+        targetCtx.lineWidth = 2.4 * uiScale;
         targetCtx.setLineDash([8 * uiScale, 6 * uiScale]);
         targetCtx.strokeRect(r.warnX, r.warnY, r.warnW, r.warnH);
         targetCtx.setLineDash([]);
-        targetCtx.fillStyle = "#ffffff";
-        targetCtx.globalAlpha = 0.92;
+
+        targetCtx.fillStyle = "rgba(4, 6, 12, 0.85)";
         targetCtx.font = `900 ${Math.round(9.5 * uiScale)}px monospace`;
+        const lblText = `⚠ ${d.label}`;
+        const lw = Math.min(r.warnW - 6, targetCtx.measureText(lblText).width + 12 * uiScale);
+        targetCtx.fillRect(r.warnX + r.warnW * 0.5 - lw * 0.5, r.warnY + r.warnH * 0.5 - 8 * uiScale, lw, 16 * uiScale);
+        targetCtx.fillStyle = "#ffffff";
         targetCtx.textAlign = "center";
         targetCtx.textBaseline = "middle";
-        targetCtx.fillText(`⚠ ${d.label}`, r.warnX + r.warnW * 0.5, r.warnY + r.warnH * 0.5);
+        targetCtx.fillText(lblText, r.warnX + r.warnW * 0.5, r.warnY + r.warnH * 0.5);
       } else if (r.w > 1 && r.h > 1) {
-        targetCtx.fillStyle = "#161b22";
+        targetCtx.fillStyle = "#141a24";
         targetCtx.fillRect(r.x, r.y, r.w, r.h);
+        if (isGfxHigh) {
+          targetCtx.shadowColor = d.color;
+          targetCtx.shadowBlur = 12;
+        }
         targetCtx.strokeStyle = d.color;
         targetCtx.lineWidth = 2.8 * uiScale;
         targetCtx.strokeRect(r.x, r.y, r.w, r.h);
+        targetCtx.shadowBlur = 0;
+
+        // Bright white containment edge seal bar along active door face
+        const stripeW = Math.min(r.w, r.h) * 0.14;
         targetCtx.fillStyle = d.color;
-        targetCtx.globalAlpha = 0.32;
-        const stripeW = Math.min(r.w, r.h) * 0.16;
+        targetCtx.globalAlpha = 0.52;
         if (d.side === "left" || d.side === "right") {
           const edgeX = (d.side === "left") ? (r.x + r.w - stripeW) : r.x;
           targetCtx.fillRect(edgeX, r.y, stripeW, r.h);
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.globalAlpha = 0.92;
+          targetCtx.fillRect((d.side === "left") ? (r.x + r.w - 2.5 * uiScale) : r.x, r.y, 2.5 * uiScale, r.h);
         } else {
           const edgeY = (d.side === "top") ? (r.y + r.h - stripeW) : r.y;
           targetCtx.fillRect(r.x, edgeY, r.w, stripeW);
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.globalAlpha = 0.92;
+          targetCtx.fillRect(r.x, (d.side === "top") ? (r.y + r.h - 2.5 * uiScale) : r.y, r.w, 2.5 * uiScale);
         }
       }
       targetCtx.restore();
@@ -71572,119 +71792,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   function drawZombieTransformedWorm(targetCtx, stageIdx, mutLevel, pulseT, isGfxUltraLow, isGfxHigh) {
-    if (!worm || !worm.body || worm.body.length === 0) return;
-    const h = worm.body[0];
-    const hx = (h.x + 0.5) * gridSize;
-    const hy = (h.y + 0.5) * gridSize;
-    const fDir = (worm.dir && (worm.dir.x !== 0 || worm.dir.y !== 0)) ? worm.dir : (oneMinFacingDir || { x: 1, y: 0 });
-    const fAng = Math.atan2(fDir.y, fDir.x);
-
-    targetCtx.save();
-
-    // Per-segment biological metamorphosis overlays (Stages 2..9)
-    worm.body.forEach((seg, idx) => {
-      const sx = (seg.x + 0.5) * gridSize;
-      const sy = (seg.y + 0.5) * gridSize;
-      const jitter = (mutLevel === 1) ? Math.sin(pulseT * 28 + idx) * 1.4 : 0;
-
-      if (mutLevel === 0) {
-        // Phase I: Clean healthy green medical telemetry dot
-        if (idx === 0 && !isGfxUltraLow) {
-          targetCtx.strokeStyle = "rgba(0, 230, 118, 0.72)";
-          targetCtx.lineWidth = 1.6;
-          targetCtx.beginPath();
-          targetCtx.arc(sx, sy, Math.max(4, gridSize * 0.85), 0, Math.PI * 2);
-          targetCtx.stroke();
-        }
-      } else if (mutLevel === 1) {
-        // Phase II: Fever & Hypoxia thermal aura & orange heat nodes
-        targetCtx.strokeStyle = (stageIdx === 2) ? "#00e5ff" : "#ffaa00";
-        targetCtx.lineWidth = 1.6;
-        targetCtx.beginPath();
-        targetCtx.arc(sx + jitter, sy, Math.max(3, gridSize * 0.62), 0, Math.PI * 2);
-        targetCtx.stroke();
-      } else if (mutLevel === 2) {
-        // Phase III: DNA Double-Helix Mutation Rings rewriting green -> crimson
-        const strandCol = ((idx + Math.floor(pulseT * 4)) % 2 === 0) ? "#ff3d71" : "#00ff88";
-        targetCtx.strokeStyle = strandCol;
-        targetCtx.lineWidth = 2.0;
-        const orbR = Math.max(4, gridSize * 0.74);
-        targetCtx.beginPath();
-        targetCtx.arc(sx, sy, orbR, pulseT * 3 + idx, pulseT * 3 + idx + Math.PI);
-        targetCtx.stroke();
-      } else if (mutLevel >= 3) {
-        // Phase IV & V: Undead / Apex Biohazard — jagged crimson dorsal spine claws along body
-        const isFlat = (stageIdx === 6);
-        const spCol = isFlat ? "#80cbc4" : (mutLevel >= 4 ? "#ff0033" : "#ff1744");
-        targetCtx.fillStyle = spCol;
-        targetCtx.strokeStyle = "#ffffff";
-        targetCtx.lineWidth = 0.9;
-        [-1, 1].forEach(side => {
-          const perp = fAng + side * (Math.PI / 2);
-          const tipLen = gridSize * (mutLevel >= 4 ? 0.92 : 0.72);
-          targetCtx.beginPath();
-          targetCtx.moveTo(sx + Math.cos(perp) * tipLen, sy + Math.sin(perp) * tipLen);
-          targetCtx.lineTo(sx + Math.cos(fAng) * gridSize * 0.25, sy + Math.sin(fAng) * gridSize * 0.25);
-          targetCtx.lineTo(sx - Math.cos(fAng) * gridSize * 0.25, sy - Math.sin(fAng) * gridSize * 0.25);
-          targetCtx.closePath();
-          targetCtx.fill();
-        });
-      }
-    });
-
-    // Head Mutations: Fangs (Phase III+) -> Glowing Blood-Red Zombie Eyes & Apex Horns (Phase IV-V)
-    if (mutLevel >= 2) {
-      targetCtx.save();
-      targetCtx.translate(hx, hy);
-      targetCtx.rotate(fAng);
-      const isFlat = (stageIdx === 6);
-      const fangCol = isFlat ? "#b2dfdb" : (mutLevel >= 4 ? "#ff0033" : "#ff3d71");
-
-      // Mutant Fangs / Predator Claws jutting ahead of worm head
-      targetCtx.fillStyle = "#ffffff";
-      targetCtx.strokeStyle = fangCol;
-      targetCtx.lineWidth = 1.4;
-      [-1, 1].forEach(side => {
-        targetCtx.beginPath();
-        targetCtx.moveTo(gridSize * 0.35, side * gridSize * 0.30);
-        targetCtx.lineTo(gridSize * (mutLevel >= 4 ? 1.05 : 0.80), side * gridSize * 0.16);
-        targetCtx.lineTo(gridSize * 0.25, side * gridSize * 0.08);
-        targetCtx.closePath();
-        targetCtx.fill();
-        targetCtx.stroke();
-      });
-
-      // Glowing Crimson Undead Eyes & Apex Horns
-      if (mutLevel >= 3 && !isFlat) {
-        if (isGfxHigh) {
-          targetCtx.shadowColor = "#ff1744";
-          targetCtx.shadowBlur = 12;
-        }
-        targetCtx.fillStyle = "#ff1744";
-        [-1, 1].forEach(side => {
-          targetCtx.beginPath();
-          targetCtx.arc(gridSize * 0.22, side * gridSize * 0.22, Math.max(2.0, gridSize * 0.19), 0, Math.PI * 2);
-          targetCtx.fill();
-        });
-        targetCtx.shadowBlur = 0;
-      }
-
-      if (mutLevel >= 4) {
-        // Orbiting biohazard spore aura around Apex Mutant head
-        targetCtx.strokeStyle = "#66ff44";
-        targetCtx.lineWidth = 1.6;
-        for (let sp = 0; sp < 3; sp++) {
-          const sa = pulseT * 3.5 + (sp * Math.PI * 2 / 3);
-          targetCtx.fillStyle = (sp % 2 === 0) ? "#ff0033" : "#66ff44";
-          targetCtx.beginPath();
-          targetCtx.arc(Math.cos(sa) * gridSize * 1.1, Math.sin(sa) * gridSize * 1.1, Math.max(1.8, gridSize * 0.14), 0, Math.PI * 2);
-          targetCtx.fill();
-        }
-      }
-      targetCtx.restore();
-    }
-
-    targetCtx.restore();
+    // Keep player worm visually clean and normal (preserve chosen skin shape & hitbox clarity)
+    return;
   }
 
   function drawOneMinWorld(targetCtx) {
@@ -71751,14 +71860,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.restore();
       }
 
-      // Tính mức độ u tối dần dần đến bi kịch (Act I 0.1 -> Act II 0.45 -> Stage 6 Blackout 0.78 -> Act IV Tragedy 0.88)
-      const baseTrag = (oneMinStageIdx <= 1) ? 0.08 : (oneMinStageIdx <= 5 ? (0.18 + (oneMinStageIdx - 1) * 0.09) : (oneMinStageIdx === 6 ? 0.78 : 0.85));
+      // Giữ độ tối viền vừa phải để tạo chiều sâu bi kịch nhưng sân đấu & đạn luôn sáng rõ, dễ nhìn
+      const baseTrag = (oneMinStageIdx <= 1) ? 0.08 : (oneMinStageIdx <= 5 ? (0.12 + (oneMinStageIdx - 1) * 0.04) : (oneMinStageIdx === 6 ? 0.36 : 0.42));
       if (baseTrag > 0.10) {
         targetCtx.save();
-        const darkGrad = targetCtx.createRadialGradient(cx, cy, Math.max(20, Math.min(gw, gh) * (0.48 - baseTrag * 0.20)), cx, cy, Math.max(gw, gh) * 0.72);
+        const darkGrad = targetCtx.createRadialGradient(cx, cy, Math.max(20, Math.min(gw, gh) * 0.36), cx, cy, Math.max(gw, gh) * 0.78);
         darkGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
-        darkGrad.addColorStop(0.62, (oneMinStageIdx >= 7 && oneMinLevel === "zombie") ? `rgba(38, 0, 8, ${baseTrag * 0.42})` : `rgba(2, 2, 6, ${baseTrag * 0.45})`);
-        darkGrad.addColorStop(1.0, (oneMinStageIdx >= 7) ? `rgba(24, 0, 6, ${Math.min(0.84, baseTrag * 0.86)})` : `rgba(0, 0, 2, ${Math.min(0.86, baseTrag * 0.90)})`);
+        darkGrad.addColorStop(0.68, (oneMinStageIdx >= 7 && oneMinLevel === "zombie") ? `rgba(38, 0, 8, ${baseTrag * 0.32})` : `rgba(2, 2, 6, ${baseTrag * 0.34})`);
+        darkGrad.addColorStop(1.0, (oneMinStageIdx >= 7) ? `rgba(24, 0, 6, ${Math.min(0.46, baseTrag * 0.85)})` : `rgba(0, 0, 2, ${Math.min(0.46, baseTrag * 0.85)})`);
         targetCtx.fillStyle = darkGrad;
         targetCtx.fillRect(0, 0, gw, gh);
 
@@ -72634,11 +72743,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.restore();
       }
 
-      // Dark contrast danger backdrop + soft neon glow so bullets stand out crisply from any background
+      // High-contrast dark backdrop rim so vibrant neon bullets pop clearly against any stage gradient
       if (!isGfxUltraLow && b.shape !== "pulseRing") {
-        targetCtx.fillStyle = "rgba(2, 6, 14, 0.65)";
+        targetCtx.fillStyle = "rgba(2, 5, 12, 0.84)";
         targetCtx.beginPath();
-        targetCtx.arc(0, 0, r * 1.24, 0, Math.PI * 2);
+        targetCtx.arc(0, 0, r * 1.28, 0, Math.PI * 2);
         targetCtx.fill();
       }
 
@@ -72646,7 +72755,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
       if (isGfxHigh && b.glow) {
         targetCtx.shadowColor = b.glow;
-        targetCtx.shadowBlur = 10;
+        targetCtx.shadowBlur = 12;
       } else {
         targetCtx.shadowBlur = 0;
       }
@@ -72654,19 +72763,38 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawBulletShape(b, r);
       targetCtx.restore();
 
-      // Floor Landing Crosshair Reticle for Ballistic Drop Vials (draws in world space above/clear of bullet rotation)
+      // Floor Landing Crosshair Reticle + Connecting Tether Beam for Ballistic Drop Vials
       if (b.isDropVial && b.destX !== undefined && b.destY !== undefined) {
         const dFrac = Math.max(0, Math.min(1, (b.dropTimer || 0) / Math.max(0.1, b.dropDuration || 0.8)));
-        const retR = Math.max(6, (b.cloudRadius || (24 * uiScale)) * (0.35 + dFrac * 0.65));
+        const dProg = 1 - dFrac;
+        const maxRetR = Math.max(8, (b.cloudRadius || (26 * uiScale)));
+        const retR = Math.max(6, maxRetR * (0.35 + dFrac * 0.65));
         targetCtx.save();
+        if (!isGfxUltraLow) {
+          targetCtx.strokeStyle = b.color;
+          targetCtx.globalAlpha = 0.34;
+          targetCtx.lineWidth = 1.4 * uiScale;
+          targetCtx.setLineDash([4 * uiScale, 5 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(b.x, b.y);
+          targetCtx.lineTo(b.destX, b.destY);
+          targetCtx.stroke();
+        }
+        targetCtx.globalAlpha = 0.20 + dProg * 0.16;
+        targetCtx.fillStyle = b.color;
+        targetCtx.beginPath();
+        targetCtx.arc(b.destX, b.destY, Math.max(4, maxRetR * dProg), 0, Math.PI * 2);
+        targetCtx.fill();
+
         targetCtx.strokeStyle = b.color;
-        targetCtx.globalAlpha = 0.72;
-        targetCtx.lineWidth = 1.6 * uiScale;
-        targetCtx.setLineDash([5 * uiScale, 4 * uiScale]);
+        targetCtx.globalAlpha = 0.86;
+        targetCtx.lineWidth = 1.8 * uiScale;
+        targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
         targetCtx.beginPath();
         targetCtx.arc(b.destX, b.destY, retR, 0, Math.PI * 2);
         targetCtx.stroke();
         targetCtx.setLineDash([]);
+        targetCtx.strokeStyle = "#ffffff";
         targetCtx.beginPath();
         targetCtx.moveTo(b.destX - 7 * uiScale, b.destY); targetCtx.lineTo(b.destX + 7 * uiScale, b.destY);
         targetCtx.moveTo(b.destX, b.destY - 7 * uiScale); targetCtx.lineTo(b.destX, b.destY + 7 * uiScale);
