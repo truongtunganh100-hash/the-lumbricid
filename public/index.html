@@ -2737,6 +2737,11 @@
       border: 2px solid #facc15 !important;
       box-shadow: 0 0 24px rgba(250, 204, 21, 0.45) !important;
     }
+    #panel-fastbeat #btn-fastbeat-level-flight {
+      background: linear-gradient(145deg, rgba(2, 8, 23, 0.98) 0%, rgba(12, 74, 110, 0.92) 56%, rgba(234, 88, 12, 0.78) 100%) !important;
+      border: 2px solid #38bdf8 !important;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.48) !important;
+    }
     #panel-fastbeat .fastbeat-lvl-badge {
       font-size: 9px;
       font-weight: 900;
@@ -2757,6 +2762,10 @@
     #panel-fastbeat #btn-fastbeat-level-plague .fastbeat-lvl-badge {
       background: linear-gradient(90deg, #ff1744, #facc15);
       color: #14080a;
+    }
+    #panel-fastbeat #btn-fastbeat-level-flight .fastbeat-lvl-badge {
+      background: linear-gradient(90deg, #38bdf8, #ff6b00);
+      color: #020617;
     }
     #panel-fastbeat .fastbeat-lvl-title {
       font-size: 12px;
@@ -2801,6 +2810,10 @@
       border-color: #facc15 !important;
       box-shadow: 0 0 45px rgba(250, 204, 21, 0.40), inset 0 0 28px rgba(0, 0, 0, 0.90) !important;
     }
+    #panel-onemin .onemin-modal-card.level-flight {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 45px rgba(56, 189, 248, 0.45), inset 0 0 28px rgba(2, 6, 23, 0.92) !important;
+    }
     #panel-onemin .onemin-selected-badge {
       font-size: 9.5px;
       font-weight: 900;
@@ -2826,6 +2839,11 @@
       border-color: #facc15;
       color: #fef08a;
     }
+    #panel-onemin .onemin-modal-card.level-flight .onemin-selected-badge {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #bae6fd;
+    }
     #panel-onemin #btn-start-onemin {
       background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%) !important;
       color: #ffffff !important;
@@ -2846,6 +2864,11 @@
       background: linear-gradient(135deg, #991b1b 0%, #eab308 100%) !important;
       color: #ffffff !important;
       box-shadow: 0 0 22px rgba(250, 204, 21, 0.55) !important;
+    }
+    #panel-onemin .onemin-modal-card.level-flight #btn-start-onemin {
+      background: linear-gradient(135deg, #0284c7 0%, #ea580c 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.62) !important;
     }
     #panel-onemin #btn-start-onemin:hover {
       box-shadow: 0 0 32px rgba(255, 0, 85, 0.95) !important;
@@ -18152,9 +18175,14 @@
               <span class="fastbeat-lvl-sub">Oscilloscope ECG, mạng lưới dịch tễ R₀=3, cửa sập cách ly &amp; -h(t)</span>
             </button>
             <button id="btn-fastbeat-level-plague" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 04 · 80S · MỚI</span>
+              <span class="fastbeat-lvl-badge">LEVEL 04 · 80S · PLAGUES</span>
               <span class="fastbeat-lvl-title">☠️ DEADLIEST PLAGUES IN HISTORY</span>
               <span class="fastbeat-lvl-sub">10 kỷ nguyên tử thần (Sốt rét → Cái Chết Đen → Cúm 1918 → COVID-19 → Hàng Tỷ Sinh Mệnh &amp; Disease X)</span>
+            </button>
+            <button id="btn-fastbeat-level-flight" class="menu-btn fastbeat-level-card" type="button">
+              <span class="fastbeat-lvl-badge">LEVEL 05 · 67S · MỚI</span>
+              <span class="fastbeat-lvl-title">✈️ HOW A PLANE CRASHES</span>
+              <span class="fastbeat-lvl-sub">Buồng lái đêm FL370: Sét rạch bão, gió giật (1-cos), đóng băng Pitot, Stall α&gt;16° &amp; Hộp Đen 37.5 kHz</span>
             </button>
           </div>
           <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI SẢNH CHÍNH</button>
@@ -65249,6 +65277,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   let oneMinPlagueScopes = [];
   let oneMinPlagueCells = [];
   let oneMinPlagueSurges = [];
+  let oneMinFlightBolts = [];
+  let oneMinFlightCorridors = [];
+  let oneMinFlightBeacons = [];
   let oneMinZombieNodeIdSeq = 1;
 
   // Difficulty Presets (Balanced speed, HP & density scaling across all 4 tiers)
@@ -65902,7 +65933,182 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
-  // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak & Deadliest Plagues)
+  // =========================================================================
+  // LEVEL 5 CONFIG & WAVEFORMS ("HOW A PLANE CRASHES" - FL370 Cockpit Telemetry)
+  // 10 Authentic Stages @ 6.70s per stage = 67.0s total (zero word overlaps)
+  // =========================================================================
+  const FLIGHT_CRASH_STAGES = [
+    {
+      id: "STORM FL370",
+      era: "21:14 · NIGHT · 37,000 FT",
+      color: "#38bdf8",
+      toll: "275 KT · CRUISE STORM",
+      subtitle: "Midnight thunderstorm at Flight Level 370 — jagged lightning strikes illuminate storm cells",
+      formula: "i(t) = I₀(e^(-t/τ₁) - e^(-t/τ₂))",
+      phaseTag: "FL370 STORM",
+      airSpeed: "275 KT",
+      altFt: "37,000 FT",
+      vsi: "0 FT/MIN",
+      pitchDeg: 2,
+      midiRoot: 52,
+      chordOffsets: [0, 3, 7, 10, 14]
+    },
+    {
+      id: "TURBULENCE",
+      era: "SEVERE UPDRAFT · (1-COS)",
+      color: "#7dd3fc",
+      toll: "258 KT · SEVERE GUSTS",
+      subtitle: "Violent discrete gust waves shake the artificial horizon up and down in rolling cosine crests",
+      formula: "U = U₀/2 · (1 - cos(2π(x-x₀)/H))",
+      phaseTag: "TURBULENCE",
+      airSpeed: "258 KT",
+      altFt: "37,150 FT",
+      vsi: "+400 FT/MIN",
+      pitchDeg: -5,
+      midiRoot: 50,
+      chordOffsets: [0, 2, 5, 9, 12]
+    },
+    {
+      id: "PITOT ICE",
+      era: "ICING LAYER · PITOT BLOCKED",
+      color: "#a5f3fc",
+      toll: "230 → 67 KT !! · SENSOR FAIL",
+      subtitle: "Supercooled ice crystals choke all pitot pressure ports — indicated airspeed collapses to 67 kt",
+      formula: "v = √(2q/ρ),  q → q(1 - b)",
+      phaseTag: "PITOT ICE",
+      airSpeed: "67 KT !!",
+      altFt: "36,800 FT",
+      vsi: "-600 FT/MIN",
+      pitchDeg: 4,
+      midiRoot: 48,
+      chordOffsets: [0, 3, 6, 10, 14]
+    },
+    {
+      id: "AUTOPILOT OFF",
+      era: "MANUAL LAW · ALTERNATE",
+      color: "#f59e0b",
+      toll: "AP DISC · δ = ±1 MANUAL",
+      subtitle: "Master Caution blares as autopilot disengages — sharp square-wave sidestick inputs take over",
+      formula: "p = ∫ δ dt,   δ = ±1",
+      phaseTag: "AP OFF · MAN",
+      airSpeed: "235 KT",
+      altFt: "37,050 FT",
+      vsi: "+1,200 FT/MIN",
+      pitchDeg: -9,
+      midiRoot: 49,
+      chordOffsets: [0, 1, 5, 7, 10]
+    },
+    {
+      id: "PULL UP +1.5G",
+      era: "NOSE UP · CLIMBING FL380",
+      color: "#fb923c",
+      toll: "+1.50G · +7,000 FT/MIN",
+      subtitle: "Pilot pulls full aft stick at 37,000 ft — steep climb arcs upward toward 38,000 ft thin air",
+      formula: "n = 1 + Vθ̇/g = +1.50G",
+      phaseTag: "CLIMB +1.5G",
+      airSpeed: "205 KT",
+      altFt: "38,000 FT",
+      vsi: "+7,000 FT/MIN",
+      pitchDeg: 18,
+      midiRoot: 51,
+      chordOffsets: [0, 4, 7, 11, 14]
+    },
+    {
+      id: "STALL α > 16°",
+      era: "STALL WARNING · CRITICAL AOA",
+      color: "#ef4444",
+      toll: "α > 16° · DUAL CHIME ALARM",
+      subtitle: "Angle of attack exceeds 16° — stall alarm blares above 60 kt before dropping below threshold",
+      formula: "warn = [|α| > 16°] · [v > 60 kt]",
+      phaseTag: "STALL α>16°",
+      airSpeed: "152 KT",
+      altFt: "37,400 FT",
+      vsi: "-2,800 FT/MIN",
+      pitchDeg: 22,
+      midiRoot: 46,
+      chordOffsets: [0, 1, 6, 7, 10]
+    },
+    {
+      id: "BUFFET 7.6HZ",
+      era: "SEPARATED FLOW · WING STALLS",
+      color: "#f97316",
+      toll: "7.6×/SEC · AERODYNAMIC SHAKE",
+      subtitle: "Detached turbulent vortices hammer both wings 7.6 times per second as lift violently collapses",
+      formula: "v = 1 - A(α)(1 - |sin(4πt)|)",
+      phaseTag: "BUFFET 7.6Hz",
+      airSpeed: "118 KT",
+      altFt: "33,200 FT",
+      vsi: "-7,500 FT/MIN",
+      pitchDeg: 15,
+      midiRoot: 45,
+      chordOffsets: [0, 1, 4, 7, 10]
+    },
+    {
+      id: "THE FALL",
+      era: "FREEFALL · NOSE HIGH 15°",
+      color: "#fb7185",
+      toll: "-11,000 FT/MIN · RADAR ALT",
+      subtitle: "Nose pitched up while plummeting -11,000 ft/min — storm layers roar upward past the canopy",
+      formula: "g_echo = 0.3 + 0.6(h₀ - h)/Δh",
+      phaseTag: "-11,000 FPM",
+      airSpeed: "184 KT",
+      altFt: "18,400 FT",
+      vsi: "-11,000 FT/MIN",
+      pitchDeg: 11,
+      midiRoot: 44,
+      chordOffsets: [0, 3, 6, 9, 12]
+    },
+    {
+      id: "THE SEA",
+      era: "FINAL 6,000 FT · ATLANTIC",
+      color: "#06b6d4",
+      toll: "7,000 → 1,000 FT · IMPACT",
+      subtitle: "Ocean swells expand across the windshield at geometric speed —Pull Up, Terrain, Sink Rate!",
+      formula: "θ = 2 arctan(D / 2h)",
+      phaseTag: "THE SEA",
+      airSpeed: "242 KT",
+      altFt: "1,000 FT",
+      vsi: "-11,000 FT/MIN",
+      pitchDeg: 12,
+      midiRoot: 43,
+      chordOffsets: [0, 2, 6, 7, 10]
+    },
+    {
+      id: "BLACK BOX D5",
+      era: "37.5 KHZ ULB · 586 HZ = D₅",
+      color: "#ff6b00",
+      toll: "PING · 37.5 KHZ · ABYSS",
+      subtitle: "Among silent abyssal waters, the orange Flight Data Recorder pings 586 Hz (D₅) every second",
+      formula: "f = 37.5 kHz / 64 = 586 Hz = D₅",
+      phaseTag: "37.5 KHZ · D₅",
+      airSpeed: "000 KT",
+      altFt: "0 FT · SEAFLOOR",
+      vsi: "PING · D₅",
+      pitchDeg: 0,
+      midiRoot: 50,
+      chordOffsets: [2, 9, 14]
+    }
+  ];
+
+  function evalFlightStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const p = u / 4;
+    switch (stageIdx) {
+      case 0: return 0.5 + 0.42 * (Math.exp(-u * 1.4) - Math.exp(-u * 6.5)) * (u < 2 ? 1 : -0.7);
+      case 1: return 0.5 - 0.36 * (0.5 * (1 - Math.cos(Math.PI * 2 * p * 2)));
+      case 2: return 0.28 + 0.48 * Math.exp(-u * 0.9) + 0.04 * Math.sin(u * 12);
+      case 3: return 0.5 + (Math.sin(u * Math.PI * 1.5) >= 0 ? 0.34 : -0.34);
+      case 4: return 0.18 + 0.68 * Math.sin(p * Math.PI * 0.85);
+      case 5: return 0.5 + (p < 0.78 ? 0.38 * Math.sin(u * 10) : 0.04);
+      case 6: return 0.82 - 0.58 * (1 - Math.abs(Math.sin(Math.PI * 2 * p * 3.8)));
+      case 7: return Math.max(0.10, 0.85 - p * 0.72 + Math.sin(u * 8) * 0.06);
+      case 8: return Math.max(0.12, Math.min(0.92, 0.20 + 0.65 * Math.atan(p * 3.5) / (Math.PI / 2)));
+      case 9: return 0.5 + 0.40 * Math.exp(-((u % 1) * 4.5)) * Math.sin((u % 1) * 28);
+      default: return 0.5;
+    }
+  }
+
+  // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak, Deadliest Plagues & Plane Crash)
   const ONE_MIN_LEVEL_CONFIGS = {
     star: {
       id: "star",
@@ -65963,6 +66169,21 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       pullText: "☠ TẦM NGẮM TỬ THẦN ĐANG KHÓA!",
       winBanner: "🕯 VƯỢT QUA BÓNG MA ĐẠI DỊCH! ☠",
       winSubtitle: "☠️ SỐNG SÓT TRỌN VẸN 80.0S QUA 10 KỶ NGUYÊN TỬ THẦN CỦA NHÂN LOẠI! 🕯"
+    },
+    flight: {
+      id: "flight",
+      totalDuration: 67.0,
+      badge: "FAST BEAT · LEVEL 05 · 67S (FL370 CRASH MATH)",
+      shortName: "HOW A PLANE CRASHES",
+      title: "✈️ HOW A PLANE CRASHES ✈️",
+      desc: "Sống sót qua 10 giai đoạn thảm họa buồng lái đêm FL370 (67 giây): Sét rạch cơn bão, Gió giật (1-cos), Đóng băng ống Pitot, Ngắt Autopilot δ=±1, Kéo ngóc +1.5G, Cảnh báo Stall α>16°, Rung cánh 7.6Hz, Rơi -11.000 ft/m, Mặt biển dâng & Tín hiệu Hộp Đen 37.5 kHz (D₅)!",
+      audioSrc: "audio/how_a_plane_crashes.m4a",
+      accentColor: "#38bdf8",
+      stages: FLIGHT_CRASH_STAGES,
+      stageTags: ["FL370", "1-COS", "PITOT", "AP OFF", "+1.5G", "α>16°", "BUFFET", "-11K", "THE SEA", "37.5kHz"],
+      pullText: "⚠️ STALL WARNING · PULL UP!",
+      winBanner: "✈️ THU HỒI HỘP ĐEN 37.5 KHZ (D₅)! 📡",
+      winSubtitle: "✈️ GIẢI MÃ TOÀN BỘ THÔNG SỐ BAY FL370 & SỐNG SÓT QUA 67.0S THẢM HỌA BUỒNG LÁI! 📡"
     }
   };
 
@@ -65984,6 +66205,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinLevel === "alien") return evalAlienStageWave(stageIdx, x);
     if (oneMinLevel === "zombie") return evalZombieStageWave(stageIdx, x);
     if (oneMinLevel === "plague") return evalPlagueStageWave(stageIdx, x);
+    if (oneMinLevel === "flight") return evalFlightStageWave(stageIdx, x);
     return evalOneMinStageWave(stageIdx, x);
   }
 
@@ -66455,6 +66677,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinPlagueScopes = [];
           oneMinPlagueCells = [];
           oneMinPlagueSurges = [];
+          oneMinFlightBolts = [];
+          oneMinFlightCorridors = [];
+          oneMinFlightBeacons = [];
           oneMinWallContractFrac = 0;
           oneMinVictoryCore = {
             x: (cols * gridSize) / 2,
@@ -66507,6 +66732,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       card.classList.toggle("level-alien", levelId === "alien");
       card.classList.toggle("level-zombie", levelId === "zombie");
       card.classList.toggle("level-plague", levelId === "plague");
+      card.classList.toggle("level-flight", levelId === "flight");
     }
     const titleEl = document.getElementById("onemin-panel-title");
     if (titleEl) {
@@ -66517,7 +66743,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const descEl = document.getElementById("onemin-panel-desc");
     if (descEl) {
       descEl.textContent = cfg.desc;
-      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : "#fce4ec"));
+      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : ((levelId === "flight") ? "#bae6fd" : "#fce4ec")));
     }
   }
 
@@ -66559,7 +66785,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
   let oneMinNavGuardUntil = 0;
 
-  ["star", "alien", "zombie", "plague"].forEach(lvl => {
+  ["star", "alien", "zombie", "plague", "flight"].forEach(lvl => {
     const b = document.getElementById("btn-fastbeat-level-" + lvl);
     if (b) {
       b.addEventListener("click", () => {
@@ -66923,6 +67149,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinPlagueScopes = [];
     oneMinPlagueCells = [];
     oneMinPlagueSurges = [];
+    oneMinFlightBolts = [];
+    oneMinFlightCorridors = [];
+    oneMinFlightBeacons = [];
     oneMinWallContractFrac = 0;
 
     const gw = cols * gridSize, gh = rows * gridSize;
@@ -67047,6 +67276,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinPlagueScopes = [];
     oneMinPlagueCells = [];
     oneMinPlagueSurges = [];
+    oneMinFlightBolts = [];
+    oneMinFlightCorridors = [];
+    oneMinFlightBeacons = [];
     oneMinZombieNodeIdSeq = 1;
     oneMinZombiePatient = (oneMinLevel === "zombie") ? {
       x: (cols * gridSize) / 2,
@@ -67186,6 +67418,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinPlagueScopes = [];
     oneMinPlagueCells = [];
     oneMinPlagueSurges = [];
+    oneMinFlightBolts = [];
+    oneMinFlightCorridors = [];
+    oneMinFlightBeacons = [];
     oneMinZombieNodeIdSeq = 1;
   }
 
@@ -69593,6 +69828,621 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // =========================================================================
+  // LEVEL 5 ENGINE ("HOW A PLANE CRASHES" - FL370 COCKPIT STORM & BLACK BOX D5)
+  // Exclusive Systems:
+  //   1. oneMinFlightBolts     (Jagged multi-segment storm lightning & manual step arcs)
+  //   2. oneMinFlightCorridors (1-cos shear waves, Pitot ice frost, α>16° stall scissors, rising sea)
+  //   3. oneMinFlightBeacons   (Black Box 37.5 kHz / D₅ 586 Hz underwater sonar pings)
+  // Zero overlaps with Lv1 Star, Lv2 Alien, Lv3 Zombie, Lv4 Plague hazards.
+  // =========================================================================
+  function pushFlightBolt(x1, y1, x2, y2, color, width, warnDur, activeDur, jitterPx, isForked, stepCount) {
+    const steps = Math.max(4, stepCount || 6);
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const nx = -dy / len;
+    const ny = dx / len;
+    const pts = [{ x: x1, y: y1 }];
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const side = (i % 2 === 0) ? 1 : -1;
+      const mag = (0.45 + Math.random() * 0.60) * (jitterPx || 18);
+      pts.push({
+        x: x1 + dx * t + nx * side * mag,
+        y: y1 + dy * t + ny * side * mag
+      });
+    }
+    pts.push({ x: x2, y: y2 });
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      segs.push({ x1: pts[i].x, y1: pts[i].y, x2: pts[i + 1].x, y2: pts[i + 1].y });
+    }
+    const twigs = [];
+    if (isForked) {
+      const forkIdx = Math.max(1, Math.floor(pts.length * 0.45));
+      const fp = pts[forkIdx];
+      const ang = Math.atan2(dy, dx) + ((Math.random() < 0.5) ? 0.58 : -0.58);
+      const flen = Math.min(len * 0.34, 140);
+      twigs.push({
+        x1: fp.x, y1: fp.y,
+        x2: fp.x + Math.cos(ang) * flen,
+        y2: fp.y + Math.sin(ang) * flen
+      });
+    }
+    oneMinFlightBolts.push({
+      x1, y1, x2, y2,
+      segs, twigs,
+      color: color || "#38bdf8",
+      width: Math.max(6, width || 12),
+      state: "warning",
+      warnTimer: Math.max(0.24, warnDur || 0.44),
+      warnMax: Math.max(0.24, warnDur || 0.44),
+      activeTimer: Math.max(0.16, activeDur || 0.24)
+    });
+  }
+
+  function pushFlightCorridor(opts) {
+    oneMinFlightCorridors.push({
+      kind: opts.kind || "shear",
+      isLineBand: Boolean(opts.isLineBand),
+      x: opts.x || 0,
+      y: opts.y || 0,
+      w: opts.w || 120,
+      h: opts.h || 60,
+      x1: opts.x1 || 0,
+      y1: opts.y1 || 0,
+      x2: opts.x2 || 0,
+      y2: opts.y2 || 0,
+      halfW: opts.halfW || 24,
+      vx: opts.vx || 0,
+      vy: opts.vy || 0,
+      color: opts.color || "#38bdf8",
+      label: opts.label || "⚡ SHEAR",
+      state: "warning",
+      warnTimer: Math.max(0.28, opts.warnDur || 0.52),
+      warnMax: Math.max(0.28, opts.warnDur || 0.52),
+      activeTimer: Math.max(0.22, opts.activeDur || 0.42),
+      fadeTimer: 0.22,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function pushFlightBeacon(opts) {
+    oneMinFlightBeacons.push({
+      x: opts.x,
+      y: opts.y,
+      radius: opts.startRadius || 10,
+      maxRadius: opts.maxRadius || 240,
+      expandSpeed: opts.expandSpeed || 240,
+      ringWidth: opts.ringWidth || 10,
+      color: opts.color || "#ff6b00",
+      label: opts.label || "37.5 kHz",
+      state: "charging",
+      warnTimer: Math.max(0.28, opts.warnDur || 0.46),
+      warnMax: Math.max(0.28, opts.warnDur || 0.46),
+      alpha: 1.0,
+      hitPlayer: false,
+      burstCount: opts.burstCount || 0,
+      bulletShape: opts.bulletShape || "blackBoxBeacon",
+      bulletSpeed: opts.bulletSpeed || 220,
+      bulletRadius: opts.bulletRadius || 9
+    });
+  }
+
+  function spawnFlightStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
+    const { mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const bCnt = (n) => Math.max(1, Math.round(n * countMult * countScale));
+    const hx = (worm && worm.body && worm.body[0]) ? (worm.body[0].x + 0.5) * gridSize : cx;
+    const hy = (worm && worm.body && worm.body[0]) ? (worm.body[0].y + 0.5) * gridSize : cy;
+    const boltW = 11 * Math.pow(Math.max(1.0, mapScale), 0.90);
+
+    switch (stageIdx) {
+      case 0: { // STAGE 1: STORM · FL370 · NIGHT — Jagged forked lightning + splitting storm darts
+        if (beatStep % 6 === 0 && beatStep >= 4) {
+          const bolts = Math.min(3, Math.max(1, Math.round(1.5 * countMult)));
+          for (let i = 0; i < bolts; i++) {
+            const xTop = arenaW * (0.14 + 0.72 * Math.random());
+            const xBot = Math.max(arenaW * 0.08, Math.min(arenaW * 0.92, xTop + (Math.random() - 0.5) * 260 * mapScale));
+            pushFlightBolt(xTop, 0, xBot, arenaH, "#38bdf8", boltW, 0.46, 0.24, 24 * mapScale, true, 7);
+          }
+        }
+        if (beatStep % 4 === 2) {
+          const dropCnt = bCnt(4);
+          for (let i = 0; i < dropCnt; i++) {
+            const sx = arenaW * (0.10 + (i + 0.3 + Math.random() * 0.4) / dropCnt * 0.80);
+            const ang = Math.PI * 0.5 + (Math.random() - 0.5) * 0.36;
+            const spd = (175 + Math.random() * 40) * speedMult;
+            const isFork = (i % 2 === 0);
+            oneMinBullets.push({
+              x: sx, y: 12 * mapScale,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              radius: 9.0 * bulletSizeMult,
+              color: isFork ? "#ffffff" : "#38bdf8",
+              glow: "#0ea5e9",
+              shape: isFork ? "lightningBolt" : "windShear",
+              rot: ang - Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.20, spawnGrace: 0.14, life: 4.5,
+              isForkSplit: isFork,
+              splitTimer: isFork ? (0.72 + Math.random() * 0.25) : 0
+            });
+          }
+        }
+        break;
+      }
+      case 1: { // STAGE 2: TURBULENCE · SEVERE (1 - cos) — Rolling cosine gust corridors & wave fronts
+        if (beatStep % 8 === 0) {
+          const fromTop = ((beatStep / 8) % 2 === 0);
+          const bandH = 68 * mapScale;
+          const baseY = fromTop ? arenaH * 0.22 : arenaH * 0.62;
+          pushFlightCorridor({
+            kind: "shear",
+            x: 0, y: baseY, w: arenaW, h: bandH,
+            vy: (fromTop ? 1 : -1) * 95 * speedMult,
+            color: "#7dd3fc",
+            label: "⚡ GUST ½(1-COS)",
+            warnDur: 0.50, activeDur: 0.52
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const fromLeft = ((beatStep / 4) % 2 === 0);
+          const waveN = bCnt(5);
+          for (let i = 0; i < waveN; i++) {
+            const frac = (i + 0.5) / waveN;
+            const gustCos = 0.5 * (1 - Math.cos(Math.PI * 2 * frac));
+            const wy = arenaH * (0.10 + frac * 0.80);
+            const sx = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
+            const spd = (155 + gustCos * 95) * speedMult;
+            const vx = fromLeft ? spd : -spd;
+            oneMinBullets.push({
+              x: sx, y: wy,
+              vx, vy: (gustCos - 0.5) * 65 * speedMult,
+              radius: 8.8 * bulletSizeMult,
+              color: "#7dd3fc", glow: "#ffffff",
+              shape: "windShear",
+              rot: Math.atan2((gustCos - 0.5) * 65 * speedMult, vx) - Math.PI / 2,
+              rotSpeed: 0,
+              warnTimer: 0.22, spawnGrace: 0.14, life: 4.8
+            });
+          }
+        }
+        break;
+      }
+      case 2: { // STAGE 3: ICE · PITOT TUBES BLOCKED — Frost walls + supercooled ice crystals
+        if (beatStep % 10 === 0) {
+          const sideLeft = ((beatStep / 10) % 2 === 0);
+          const stripW = 86 * mapScale;
+          pushFlightCorridor({
+            kind: "frost",
+            x: sideLeft ? 0 : arenaW - stripW,
+            y: arenaH * 0.08,
+            w: stripW,
+            h: arenaH * 0.84,
+            vx: (sideLeft ? 1 : -1) * 70 * speedMult,
+            color: "#a5f3fc",
+            label: "❄ PITOT ICING · 67 KT",
+            warnDur: 0.54, activeDur: 0.48
+          });
+        }
+        if (beatStep % 4 === 2) {
+          const crystalCnt = bCnt(6);
+          const spawnR = Math.min(arenaW, arenaH) * 0.42;
+          const rotOff = beatStep * 0.22;
+          for (let i = 0; i < crystalCnt; i++) {
+            const a = (i * Math.PI * 2 / crystalCnt) + rotOff;
+            const sx = Math.max(24, Math.min(arenaW - 24, cx + Math.cos(a) * spawnR));
+            const sy = Math.max(24, Math.min(arenaH - 24, cy + Math.sin(a) * spawnR));
+            const inwardA = Math.atan2(hy - sy, hx - sx) + (Math.random() - 0.5) * 0.42;
+            const spd = 165 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(inwardA) * spd, vy: Math.sin(inwardA) * spd,
+              radius: 9.2 * bulletSizeMult,
+              color: "#a5f3fc", glow: "#ffffff",
+              shape: "iceCrystal",
+              rot: inwardA, rotSpeed: 3.2,
+              warnTimer: 0.28, spawnGrace: 0.16, life: 4.8
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // STAGE 4: AUTOPILOT OFF · MANUAL — 90° square sidestick bolts & δ=±1 grid darts
+        if (beatStep % 6 === 0) {
+          const isHoriz = ((beatStep / 6) % 2 === 0);
+          if (isHoriz) {
+            const ry = Math.max(40, Math.min(arenaH - 40, hy + (Math.random() - 0.5) * 140 * mapScale));
+            pushFlightBolt(0, ry, arenaW, ry, "#f59e0b", boltW * 0.95, 0.44, 0.24, 14 * mapScale, false, 6);
+          } else {
+            const rx = Math.max(40, Math.min(arenaW - 40, hx + (Math.random() - 0.5) * 140 * mapScale));
+            pushFlightBolt(rx, 0, rx, arenaH, "#fbbf24", boltW * 0.95, 0.44, 0.24, 14 * mapScale, false, 6);
+          }
+        }
+        if (beatStep % 4 === 0) {
+          const stickCnt = bCnt(5);
+          for (let i = 0; i < stickCnt; i++) {
+            const edge = i % 4;
+            const spd = 185 * speedMult;
+            let sx, sy, vx, vy;
+            if (edge === 0) { sx = arenaW * (0.2 + 0.6 * Math.random()); sy = 14 * mapScale; vx = 0; vy = spd; }
+            else if (edge === 1) { sx = arenaW * (0.2 + 0.6 * Math.random()); sy = arenaH - 14 * mapScale; vx = 0; vy = -spd; }
+            else if (edge === 2) { sx = 14 * mapScale; sy = arenaH * (0.2 + 0.6 * Math.random()); vx = spd; vy = 0; }
+            else { sx = arenaW - 14 * mapScale; sy = arenaH * (0.2 + 0.6 * Math.random()); vx = -spd; vy = 0; }
+            oneMinBullets.push({
+              x: sx, y: sy, vx, vy,
+              radius: 9.0 * bulletSizeMult,
+              color: "#f59e0b", glow: "#fef08a",
+              shape: "pitchArrow",
+              rot: Math.atan2(vy, vx) + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.20, spawnGrace: 0.14, life: 4.6,
+              isSquareStick: true,
+              stickTimer: 0.45,
+              stickDirSign: (i % 2 === 0) ? 1 : -1
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // STAGE 5: PULL UP · +1.50G — Steep climb pitch-up corridors & climbing arcs
+        if (beatStep % 8 === 0) {
+          pushFlightCorridor({
+            kind: "climb",
+            isLineBand: true,
+            x1: 0, y1: arenaH * 0.85,
+            x2: arenaW, y2: arenaH * 0.18,
+            halfW: 26 * mapScale,
+            color: "#fb923c",
+            label: "▲ CLIMB +1.50G",
+            warnDur: 0.52, activeDur: 0.40
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const arcCnt = bCnt(6);
+          for (let i = 0; i < arcCnt; i++) {
+            const sx = arenaW * (0.12 + (i + 0.5) / arcCnt * 0.76);
+            const climbAng = -Math.PI / 2 + ((i - (arcCnt - 1) / 2) * 0.20);
+            const spd = 210 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: arenaH - 16 * mapScale,
+              vx: Math.cos(climbAng) * spd,
+              vy: Math.sin(climbAng) * spd,
+              radius: 9.4 * bulletSizeMult,
+              color: "#fb923c", glow: "#ffffff",
+              shape: "pitchArrow",
+              rot: climbAng + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.22, spawnGrace: 0.14, life: 4.5,
+              ax: (cx - sx) * 0.35 * speedMult / 180,
+              ay: -45 * speedMult
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // STAGE 6: STALL WARNING · α > 16° — X-Scissors Stall Alarm, silent drop >=29
+        if (beatStep >= 29) {
+          if (beatStep === 29) {
+            oneMinFloatingBanners.push({
+              text: "… v < 60 KT · STALL ALARM CUTS SILENT …",
+              color: "#fde68a",
+              x: cx, y: cy - 38 * mapScale, life: 0.9, maxLife: 0.9
+            });
+          }
+          break;
+        }
+        if (beatStep % 8 === 0) {
+          const flip = ((beatStep / 8) % 2 === 0);
+          pushFlightCorridor({
+            kind: "stall",
+            isLineBand: true,
+            x1: 0, y1: flip ? arenaH * 0.12 : arenaH * 0.88,
+            x2: arenaW, y2: flip ? arenaH * 0.88 : arenaH * 0.12,
+            halfW: 28 * mapScale,
+            color: "#ef4444",
+            label: "⚠ STALL α > 16°",
+            warnDur: 0.48, activeDur: 0.40
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const stallN = bCnt(6);
+          for (let i = 0; i < stallN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.14 + (i / stallN) * 0.72);
+            const ang = Math.atan2(hy - sy, hx - (fromLeft ? 16 * mapScale : arenaW - 16 * mapScale));
+            const spd = 205 * speedMult;
+            const split = (i % 3 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              radius: 9.2 * bulletSizeMult,
+              color: split ? "#ffffff" : "#ef4444",
+              glow: "#fca5a5",
+              shape: "pitchArrow",
+              rot: ang + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.22, spawnGrace: 0.14, life: 4.2,
+              isForkSplit: split,
+              splitTimer: split ? 0.85 : 0
+            });
+          }
+        }
+        break;
+      }
+      case 6: { // STAGE 7: BUFFET · THE WING STALLS (7.6Hz) — Rapid oscillating aerodynamic vortex streams
+        if (beatStep % 8 === 4) {
+          pushFlightCorridor({
+            kind: "shear",
+            x: arenaW * 0.08,
+            y: cy - 30 * mapScale + (Math.random() - 0.5) * 200 * mapScale,
+            w: arenaW * 0.84,
+            h: 58 * mapScale,
+            color: "#f97316",
+            label: "〰 BUFFET 7.6 HZ · |sin(4πt)|",
+            warnDur: 0.46, activeDur: 0.36
+          });
+        }
+        if (beatStep % 3 === 0) {
+          const vortexN = bCnt(5);
+          const horiz = ((beatStep / 3) % 2 === 0);
+          for (let i = 0; i < vortexN; i++) {
+            const pos = (i + 0.5) / vortexN;
+            let sx, sy, bvx, bvy;
+            if (horiz) {
+              const fromL = (i % 2 === 0);
+              sx = fromL ? 16 * mapScale : arenaW - 16 * mapScale;
+              sy = arenaH * (0.12 + pos * 0.76);
+              bvx = (fromL ? 1 : -1) * 195 * speedMult;
+              bvy = 0;
+            } else {
+              sx = arenaW * (0.12 + pos * 0.76);
+              sy = 16 * mapScale;
+              bvx = 0;
+              bvy = 185 * speedMult;
+            }
+            oneMinBullets.push({
+              x: sx, y: sy, vx: bvx, vy: bvy,
+              baseVx: bvx, baseVy: bvy,
+              radius: 9.0 * bulletSizeMult,
+              color: "#f97316", glow: "#fed7aa",
+              shape: "vortexOrb",
+              rot: 0, rotSpeed: 8.5,
+              warnTimer: 0.18, spawnGrace: 0.14, life: 4.5,
+              isBuffetVortex: true,
+              buffetPhase: i * 1.1,
+              buffetFreq: 18.0,
+              buffetAmp: 115 * speedMult
+            });
+          }
+        }
+        break;
+      }
+      case 7: { // STAGE 8: THE FALL · -11,000 FT/MIN — Upward-roaring storm layers + forked downbursts
+        if (beatStep % 6 === 0) {
+          const laneX = arenaW * (0.15 + Math.random() * 0.70);
+          pushFlightBolt(laneX, 0, Math.max(30, Math.min(arenaW - 30, laneX + (Math.random() - 0.5) * 140 * mapScale)), arenaH, "#fb7185", boltW, 0.42, 0.24, 22 * mapScale, true, 6);
+        }
+        if (beatStep % 3 === 0) {
+          const upCnt = bCnt(6);
+          for (let i = 0; i < upCnt; i++) {
+            const sx = arenaW * (0.08 + (i + Math.random() * 0.6) / upCnt * 0.84);
+            const upSpd = (145 + Math.random() * 45) * speedMult;
+            const kind = (i % 3 === 0) ? "lightningBolt" : ((i % 3 === 1) ? "windShear" : "iceCrystal");
+            oneMinBullets.push({
+              x: sx, y: arenaH - 14 * mapScale,
+              vx: (Math.random() - 0.5) * 45 * speedMult,
+              vy: -upSpd,
+              upAccel: 145 * speedMult,
+              isUpwardStorm: true,
+              radius: 9.2 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#fb7185" : "#38bdf8",
+              glow: "#ffffff",
+              shape: kind,
+              rot: 0, rotSpeed: (kind === "iceCrystal") ? 4.0 : 0,
+              warnTimer: 0.18, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // STAGE 9: THE SEA · 11,000 FT/MIN — Rising Atlantic swells θ = 2 arctan(D/2h)
+        if (beatStep % 8 === 0) {
+          const waveDepth = Math.min(arenaH * 0.34, (78 + beatStep * 1.8) * mapScale);
+          pushFlightCorridor({
+            kind: "sea",
+            x: 0,
+            y: arenaH - waveDepth,
+            w: arenaW,
+            h: waveDepth,
+            vy: -135 * speedMult,
+            color: "#06b6d4",
+            label: "🌊 ATLANTIC SWELL · θ = 2 arctan(D/2h)",
+            warnDur: 0.54, activeDur: 0.52
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const sprayCnt = bCnt(6);
+          const coneSpan = 0.72 + (beatStep / 31) * 0.75; // θ widens as aircraft nears ocean
+          for (let i = 0; i < sprayCnt; i++) {
+            const t = (sprayCnt === 1) ? 0 : (i / (sprayCnt - 1) - 0.5);
+            const ang = -Math.PI / 2 + t * coneSpan;
+            const spd = 215 * speedMult;
+            oneMinBullets.push({
+              x: cx + t * arenaW * 0.25,
+              y: arenaH - 16 * mapScale,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              upAccel: 90 * speedMult,
+              isUpwardStorm: true,
+              radius: 9.4 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#06b6d4" : "#38bdf8",
+              glow: "#cffafe",
+              shape: (i % 2 === 0) ? "vortexOrb" : "windShear",
+              rot: ang + Math.PI / 2, rotSpeed: 5.0,
+              warnTimer: 0.18, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 9: { // STAGE 10: BLACK BOX · 37.5 KHZ · D₅ — Abyssal orange sonar rings & shattered cockpit telemetry
+        if (beatStep % 8 === 0) {
+          pushFlightBeacon({
+            x: cx, y: cy,
+            startRadius: 14 * mapScale,
+            maxRadius: Math.hypot(arenaW, arenaH) * 0.60,
+            expandSpeed: 245 * speedMult,
+            ringWidth: 11 * mapScale,
+            color: "#ff6b00",
+            label: "37.5 KHZ · D₅ (586 HZ)",
+            warnDur: 0.44,
+            burstCount: bCnt(8),
+            bulletShape: "blackBoxBeacon",
+            bulletSpeed: 190 * speedMult,
+            bulletRadius: 9.5 * bulletSizeMult
+          });
+        }
+        if (beatStep % 4 === 2) {
+          const shardCnt = bCnt(5);
+          for (let i = 0; i < shardCnt; i++) {
+            const a = (i * Math.PI * 2 / shardCnt) + beatStep * 0.35;
+            const spd = 195 * speedMult;
+            const isFork = (i % 2 === 0);
+            oneMinBullets.push({
+              x: cx, y: cy,
+              vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              radius: 9.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#ff6b00" : "#e2e8f0",
+              glow: "#ffffff",
+              shape: (i % 2 === 0) ? "blackBoxBeacon" : "lightningBolt",
+              rot: a, rotSpeed: (i % 2 === 0) ? 3.5 : 0,
+              spawnGrace: 0.16, life: 4.5,
+              isForkSplit: isFork,
+              splitTimer: isFork ? 0.70 : 0
+            });
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  function updateFlightEntities(dt, arenaW, arenaH, mapScale, speedMult, bulletSizeMult) {
+    const hasHead = Boolean(worm && worm.body && worm.body[0]);
+    const hx = hasHead ? (worm.body[0].x + 0.5) * gridSize : arenaW / 2;
+    const hy = hasHead ? (worm.body[0].y + 0.5) * gridSize : arenaH / 2;
+    const isDashingOrInv = (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0);
+
+    // 1. Lightning & Electrical Bolts
+    for (let i = oneMinFlightBolts.length - 1; i >= 0; i--) {
+      const b = oneMinFlightBolts[i];
+      if (b.state === "warning") {
+        b.warnTimer -= dt;
+        if (b.warnTimer <= 0) {
+          b.state = "active";
+          spawnOneMinGrazeSpark(b.x2, b.y2, b.color, 6);
+        }
+      } else {
+        b.activeTimer -= dt;
+        if (hasHead && b.segs) {
+          const hitTol = b.width * 0.48 + 4 * mapScale;
+          let struck = false;
+          for (let sIdx = 0; sIdx < b.segs.length; sIdx++) {
+            const sg = b.segs[sIdx];
+            if (distToSegment(hx, hy, sg.x1, sg.y1, sg.x2, sg.y2) <= hitTol) {
+              struck = true;
+              break;
+            }
+          }
+          if (struck) {
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, b.color, 3);
+            else oneMinTakeDamage();
+          }
+        }
+        if (b.activeTimer <= 0) oneMinFlightBolts.splice(i, 1);
+      }
+    }
+
+    // 2. Aerodynamic Shear / Pitot Ice / Stall Scissors / Rising Sea Corridors
+    for (let i = oneMinFlightCorridors.length - 1; i >= 0; i--) {
+      const cor = oneMinFlightCorridors[i];
+      cor.phase += dt * 6.0;
+      if (cor.state === "warning") {
+        cor.warnTimer -= dt;
+        if (cor.warnTimer <= 0) cor.state = "active";
+      } else if (cor.state === "active") {
+        cor.activeTimer -= dt;
+        if (cor.vx) {
+          cor.x += cor.vx * dt;
+          cor.x1 += cor.vx * dt;
+          cor.x2 += cor.vx * dt;
+        }
+        if (cor.vy) {
+          cor.y += cor.vy * dt;
+          cor.y1 += cor.vy * dt;
+          cor.y2 += cor.vy * dt;
+        }
+        if (hasHead) {
+          let inHazard = false;
+          if (cor.isLineBand) {
+            inHazard = (distToSegment(hx, hy, cor.x1, cor.y1, cor.x2, cor.y2) <= cor.halfW + 3 * mapScale);
+          } else {
+            const pad = 3 * mapScale;
+            inHazard = (hx >= cor.x - pad && hx <= cor.x + cor.w + pad && hy >= cor.y - pad && hy <= cor.y + cor.h + pad);
+          }
+          if (inHazard) {
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, cor.color, 3);
+            else oneMinTakeDamage();
+          }
+        }
+        if (cor.activeTimer <= 0) cor.state = "fading";
+      } else {
+        cor.fadeTimer -= dt;
+        if (cor.fadeTimer <= 0) oneMinFlightCorridors.splice(i, 1);
+      }
+    }
+
+    // 3. Black Box 37.5 kHz / D5 Sonar Beacons
+    for (let i = oneMinFlightBeacons.length - 1; i >= 0; i--) {
+      const bc = oneMinFlightBeacons[i];
+      if (bc.state === "charging") {
+        bc.warnTimer -= dt;
+        if (bc.warnTimer <= 0) {
+          bc.state = "ping";
+          spawnOneMinGrazeSpark(bc.x, bc.y, bc.color, 12);
+          if (bc.burstCount > 0) {
+            const phase = oneMinPlayTime * 1.3;
+            for (let k = 0; k < bc.burstCount; k++) {
+              const a = (k * Math.PI * 2 / bc.burstCount) + phase;
+              oneMinBullets.push({
+                x: bc.x, y: bc.y,
+                vx: Math.cos(a) * bc.bulletSpeed,
+                vy: Math.sin(a) * bc.bulletSpeed,
+                radius: bc.bulletRadius,
+                color: bc.color,
+                glow: "#ffffff",
+                shape: bc.bulletShape,
+                rot: a, rotSpeed: 3.0,
+                spawnGrace: 0.14, life: 4.5
+              });
+            }
+          }
+        }
+      } else {
+        bc.radius += bc.expandSpeed * dt;
+        bc.alpha = Math.max(0, 1 - bc.radius / Math.max(1, bc.maxRadius));
+        if (hasHead && !bc.hitPlayer && bc.alpha > 0.34) {
+          const dist = Math.hypot(hx - bc.x, hy - bc.y);
+          if (Math.abs(dist - bc.radius) <= bc.ringWidth * 0.55 + 3.5 * mapScale) {
+            bc.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, bc.color, 4);
+            else oneMinTakeDamage();
+          }
+        }
+        if (bc.radius >= bc.maxRadius || bc.alpha <= 0.04) {
+          oneMinFlightBeacons.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  // =========================================================================
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
@@ -69610,7 +70460,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // Số lượng đạn cân bằng theo độ khó & diện tích bản đồ (giảm bớt đạn cho độ khó thấp)
     const diffCountMult = cfg.densityMult || 0.85;
-    const countScale = Math.pow(Math.max(1.0, mapScale), (oneMinLevel === "alien" || oneMinLevel === "zombie" || oneMinLevel === "plague") ? 0.90 : 1.05);
+    const countScale = Math.pow(Math.max(1.0, mapScale), (oneMinLevel === "alien" || oneMinLevel === "zombie" || oneMinLevel === "plague" || oneMinLevel === "flight") ? 0.90 : 1.05);
     const countMult = diffCountMult;
 
     // Độ dày và số làn tia laser tăng theo cấp số nhân cho bản đồ lớn
@@ -69633,6 +70483,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
     if (oneMinLevel === "plague") {
       return spawnPlagueStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
+    if (oneMinLevel === "flight") {
+      return spawnFlightStageAttack(stageIdx, beatStep, arenaW, arenaH, {
         cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
       });
     }
@@ -70637,6 +71492,29 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           }
         }
       }
+      if (oneMinLevel === "flight" && oneMinStageIdx !== oneMinZombieStageTracker) {
+        oneMinZombieStageTracker = oneMinStageIdx;
+        if (oneMinStageIdx === 2) {
+          oneMinScreenFlash = 0.42;
+          oneMinFloatingBanners.push({ text: "❄ PITOT ICING · 230 KT → 67 KT !!", color: "#a5f3fc", x: cx, y: cy - 40 * mapScale, life: 1.9, maxLife: 1.9 });
+        } else if (oneMinStageIdx === 3) {
+          oneMinScreenFlash = 0.48;
+          screenShake = 20;
+          oneMinFloatingBanners.push({ text: "⚠ AUTOPILOT OFF · MANUAL STICK δ=±1", color: "#f59e0b", x: cx, y: cy - 40 * mapScale, life: 1.9, maxLife: 1.9 });
+        } else if (oneMinStageIdx === 5) {
+          oneMinScreenFlash = 0.56;
+          screenShake = 26;
+          oneMinFloatingBanners.push({ text: "🚨 STALL WARNING · α > 16°!", color: "#ef4444", x: cx, y: cy - 42 * mapScale, life: 2.0, maxLife: 2.0 });
+        } else if (oneMinStageIdx === 7) {
+          oneMinScreenFlash = 0.62;
+          screenShake = 28;
+          oneMinFloatingBanners.push({ text: "📉 THE FALL · -11,000 FT/MIN!", color: "#fb7185", x: cx, y: cy - 42 * mapScale, life: 2.0, maxLife: 2.0 });
+        } else if (oneMinStageIdx === 9) {
+          oneMinScreenFlash = 0.75;
+          screenShake = 34;
+          oneMinFloatingBanners.push({ text: "📡 BLACK BOX · 37.5 KHZ (586 HZ = D₅)", color: "#ff6b00", x: cx, y: cy - 42 * mapScale, life: 2.4, maxLife: 2.4 });
+        }
+      }
       if (oneMinStageIdx === 9 && !oneMinSupernovaTriggered) {
         oneMinSupernovaTriggered = true;
         oneMinScreenFlash = 1.0;
@@ -70666,6 +71544,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       } else if (oneMinLevel === "plague") {
         const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
         updatePlagueEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
+      } else if (oneMinLevel === "flight") {
+        const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
+        updateFlightEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
       }
 
       // Đảm bảo giun không bị kẹt ngoài ranh giới khi tường đấu trường thu hẹp ở Màn 8-9
@@ -70761,6 +71642,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinPlagueScopes = [];
         oneMinPlagueCells = [];
         oneMinPlagueSurges = [];
+        oneMinFlightBolts = [];
+        oneMinFlightCorridors = [];
+        oneMinFlightBeacons = [];
         oneMinWallContractFrac = 0;
         oneMinVictoryCore = {
           x: cx,
@@ -70772,8 +71656,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         screenShake = 24;
         playSound("powerup");
         oneMinFloatingBanners.push({
-          text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟")),
-          color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : "#00e5ff")),
+          text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : ((oneMinLevel === "flight") ? "✈️ CHẠM HỘP ĐEN 37.5 KHZ (D₅)! 📡" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟"))),
+          color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : "#00e5ff"))),
           x: cx,
           y: cy - 38 * mapScale,
           life: 3.5,
@@ -71341,6 +72225,70 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         b.x += b.vx * dt;
         b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isSquareStick) {
+        b.stickTimer = (b.stickTimer !== undefined ? b.stickTimer : 0.42) - dt;
+        if (b.stickTimer <= 0) {
+          b.stickTimer = 0.42;
+          const sign = b.stickDirSign || 1;
+          b.stickDirSign = -sign;
+          const nvx = -b.vy * sign;
+          const nvy = b.vx * sign;
+          b.vx = nvx;
+          b.vy = nvy;
+          b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+          spawnOneMinGrazeSpark(b.x, b.y, "#f59e0b", 2);
+        }
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isBuffetVortex) {
+        b.buffetPhase = (b.buffetPhase || 0) + (b.buffetFreq || 18.0) * dt;
+        const spd = Math.max(1, Math.hypot(b.baseVx || b.vx, b.baseVy || b.vy));
+        const px = -(b.baseVy || b.vy) / spd;
+        const py = (b.baseVx || b.vx) / spd;
+        const osc = Math.sin(b.buffetPhase) * (b.buffetAmp || 90);
+        b.vx = (b.baseVx !== undefined ? b.baseVx : b.vx) + px * osc;
+        b.vy = (b.baseVy !== undefined ? b.baseVy : b.vy) + py * osc;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isUpwardStorm) {
+        b.vy -= (b.upAccel || 120) * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isForkSplit) {
+        b.splitTimer = (b.splitTimer !== undefined ? b.splitTimer : 0.7) - dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.splitTimer <= 0) {
+          b.isForkSplit = false;
+          const baseA = Math.atan2(b.vy, b.vx);
+          const baseSpd = Math.hypot(b.vx, b.vy);
+          [-0.52, 0.52].forEach(dA => {
+            const ca = baseA + dA;
+            oneMinBullets.push({
+              x: b.x, y: b.y,
+              vx: Math.cos(ca) * baseSpd * 0.96,
+              vy: Math.sin(ca) * baseSpd * 0.96,
+              radius: b.radius * 0.85,
+              color: b.color,
+              glow: "#ffffff",
+              shape: b.shape,
+              rot: ca + Math.PI / 2,
+              rotSpeed: b.rotSpeed || 0,
+              spawnGrace: 0.14,
+              life: Math.max(1.2, b.life)
+            });
+          });
+          spawnOneMinGrazeSpark(b.x, b.y, b.color, 5);
+        }
         b.life -= dt;
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else {
@@ -73154,6 +74102,385 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.restore();
   }
 
+  // =========================================================================
+  // LEVEL 5 RENDERERS ("HOW A PLANE CRASHES" - FL370 NIGHT COCKPIT HUD)
+  // =========================================================================
+  function drawFlightArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+    const stCol = stage.color || "#38bdf8";
+    const pitchDeg = stage.pitchDeg || 0;
+    const isShake = (oneMinStageIdx === 1 || oneMinStageIdx === 6);
+    const vibeOffset = isShake ? Math.sin(oneMinPlayTime * 28) * 3.5 * uiScale : 0;
+    const rollAngle = (oneMinStageIdx === 1) ? Math.sin(oneMinPlayTime * 3.2) * 0.14 : ((oneMinStageIdx === 6) ? Math.sin(oneMinPlayTime * 19) * 0.09 : ((oneMinStageIdx === 3) ? (Math.sin(oneMinPlayTime * 2.5) >= 0 ? 0.12 : -0.12) : 0));
+
+    // 1. Artificial Horizon & Pitch Ladder (always clean PFD orientation)
+    targetCtx.save();
+    targetCtx.translate(cx, cy + vibeOffset);
+    targetCtx.rotate(rollAngle);
+    const horizonShift = Math.max(-gh * 0.25, Math.min(gh * 0.25, pitchDeg * 3.4 * uiScale));
+    targetCtx.strokeStyle = stCol;
+    targetCtx.globalAlpha = isGfxUltraLow ? 0.18 : 0.26;
+    targetCtx.lineWidth = 1.6 * uiScale;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-gw * 0.34, horizonShift);
+    targetCtx.lineTo(-44 * uiScale, horizonShift);
+    targetCtx.moveTo(44 * uiScale, horizonShift);
+    targetCtx.lineTo(gw * 0.34, horizonShift);
+    targetCtx.stroke();
+
+    if (!isGfxUltraLow) {
+      [-20, -10, 10, 20].forEach(deg => {
+        const py = horizonShift - deg * 3.2 * uiScale;
+        const barW = (Math.abs(deg) === 20 ? 52 : 34) * uiScale;
+        if (Math.abs(py) < gh * 0.42) {
+          targetCtx.setLineDash(deg < 0 ? [5 * uiScale, 4 * uiScale] : []);
+          targetCtx.beginPath();
+          targetCtx.moveTo(-barW, py); targetCtx.lineTo(-14 * uiScale, py);
+          targetCtx.moveTo(14 * uiScale, py); targetCtx.lineTo(barW, py);
+          targetCtx.stroke();
+        }
+      });
+      targetCtx.setLineDash([]);
+    }
+    targetCtx.restore();
+
+    // 2. Center Bore-Sight / Flight Director Crosshair
+    targetCtx.save();
+    targetCtx.strokeStyle = "#ffffff";
+    targetCtx.globalAlpha = 0.28;
+    targetCtx.lineWidth = 1.8 * uiScale;
+    targetCtx.beginPath();
+    targetCtx.moveTo(cx - 26 * uiScale, cy);
+    targetCtx.lineTo(cx - 8 * uiScale, cy);
+    targetCtx.lineTo(cx, cy + 8 * uiScale);
+    targetCtx.lineTo(cx + 8 * uiScale, cy);
+    targetCtx.lineTo(cx + 26 * uiScale, cy);
+    targetCtx.stroke();
+    targetCtx.restore();
+
+    // 3. Stage-Specific Cockpit Windshield Weather / Sea / Shattered Abyss
+    if (!isGfxLow) {
+      if (oneMinStageIdx === 0 || oneMinStageIdx === 1 || oneMinStageIdx === 7) {
+        // High-speed storm streaks (downward in Stage 0/1, violently upward in Stage 7 -11,000 fpm!)
+        const upward = (oneMinStageIdx === 7);
+        const streakCount = isGfxHigh ? 22 : 11;
+        targetCtx.strokeStyle = upward ? "#fb7185" : "#7dd3fc";
+        targetCtx.globalAlpha = 0.20;
+        targetCtx.lineWidth = 1.3 * uiScale;
+        for (let r = 0; r < streakCount; r++) {
+          const sx = (((r * 137.5) % 100) / 100) * gw;
+          const speed = (upward ? -0.95 : 0.68) * oneMinPlayTime;
+          const sy = ((((r * 0.19) + speed) % 1 + 1) % 1) * gh;
+          targetCtx.beginPath();
+          targetCtx.moveTo(sx, sy);
+          targetCtx.lineTo(sx - (upward ? 0 : 8 * uiScale), sy + (upward ? 28 : 22) * uiScale);
+          targetCtx.stroke();
+        }
+      } else if (oneMinStageIdx === 2) {
+        // Pitot Icing perimeter frost triangles (crisp corner hazard framing)
+        targetCtx.strokeStyle = "#a5f3fc";
+        targetCtx.globalAlpha = 0.30;
+        targetCtx.lineWidth = 1.8 * uiScale;
+        const cSz = 46 * uiScale;
+        [[0, 0, 1, 1], [gw, 0, -1, 1], [0, gh, 1, -1], [gw, gh, -1, -1]].forEach(([px, py, dx, dy]) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(px + dx * cSz, py);
+          targetCtx.lineTo(px, py + dy * cSz);
+          targetCtx.moveTo(px + dx * cSz * 0.6, py);
+          targetCtx.lineTo(px, py + dy * cSz * 0.6);
+          targetCtx.stroke();
+        });
+      } else if (oneMinStageIdx === 8) {
+        // Rising Atlantic Ocean Wave Silhouette θ = 2 arctan(D/2h)
+        const baseY = gh * (0.86 - oneMinStageProgress * 0.16);
+        targetCtx.strokeStyle = "#06b6d4";
+        targetCtx.globalAlpha = 0.42;
+        targetCtx.lineWidth = 2.4 * uiScale;
+        targetCtx.beginPath();
+        for (let x = 0; x <= gw; x += 24 * uiScale) {
+          const wy = baseY + Math.sin(x * 0.015 + oneMinPlayTime * 7) * 10 * uiScale;
+          if (x === 0) targetCtx.moveTo(x, wy); else targetCtx.lineTo(x, wy);
+        }
+        targetCtx.stroke();
+      } else if (oneMinStageIdx === 9) {
+        // Underwater shattered canopy corner hairline rays around dark Black Box abyss
+        targetCtx.strokeStyle = "rgba(255, 107, 0, 0.24)";
+        targetCtx.lineWidth = 1.3 * uiScale;
+        [[0, 0], [gw, 0], [0, gh], [gw, gh]].forEach(([sx, sy]) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(sx, sy);
+          targetCtx.lineTo(sx + (cx - sx) * 0.22, sy + (cy - sy) * 0.22);
+          targetCtx.stroke();
+        });
+      }
+    }
+
+    // 4. Crisp PFD Formula Watermark + Speed/Altitude Ticks
+    if (!isGfxUltraLow) {
+      targetCtx.font = `900 ${Math.round(10.5 * uiScale)}px monospace`;
+      targetCtx.fillStyle = stCol;
+      targetCtx.globalAlpha = 0.50;
+      targetCtx.textAlign = "center";
+      targetCtx.fillText(stage.formula || "", cx, gh * 0.15);
+
+      targetCtx.font = `bold ${Math.round(9.5 * uiScale)}px monospace`;
+      targetCtx.textAlign = "left";
+      targetCtx.fillText(`SPD ${stage.airSpeed || "275 KT"}`, 20 * uiScale, cy);
+      targetCtx.textAlign = "right";
+      targetCtx.fillText(`ALT ${stage.altFt || "37,000 FT"}`, gw - 20 * uiScale, cy);
+    }
+    targetCtx.restore();
+  }
+
+  function drawFlightHazards(targetCtx, gw, gh, uiScale, _unused, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+
+    // 1. Aerodynamic Shear / Pitot Ice / Stall Scissors / Rising Sea Corridors
+    oneMinFlightCorridors.forEach(cor => {
+      targetCtx.save();
+      const isActive = (cor.state === "active");
+      const isFading = (cor.state === "fading");
+      const warnFrac = 1 - Math.max(0, cor.warnTimer / Math.max(0.1, cor.warnMax));
+
+      if (cor.isLineBand) {
+        if (cor.state === "warning") {
+          targetCtx.strokeStyle = cor.color;
+          targetCtx.globalAlpha = 0.24 + warnFrac * 0.28;
+          targetCtx.lineWidth = cor.halfW * 2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cor.x1, cor.y1);
+          targetCtx.lineTo(cor.x2, cor.y2);
+          targetCtx.stroke();
+
+          targetCtx.setLineDash([12 * uiScale, 8 * uiScale]);
+          targetCtx.globalAlpha = 0.92;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 2.0 * uiScale;
+          targetCtx.stroke();
+          targetCtx.setLineDash([]);
+        } else if (isActive) {
+          targetCtx.strokeStyle = "#040812";
+          targetCtx.globalAlpha = 0.72;
+          targetCtx.lineWidth = cor.halfW * 2.15;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cor.x1, cor.y1);
+          targetCtx.lineTo(cor.x2, cor.y2);
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = cor.color;
+          targetCtx.globalAlpha = 0.86;
+          targetCtx.lineWidth = cor.halfW * 1.65;
+          if (isGfxHigh) {
+            targetCtx.shadowColor = cor.color;
+            targetCtx.shadowBlur = 16;
+          }
+          targetCtx.stroke();
+          targetCtx.shadowBlur = 0;
+
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.globalAlpha = 0.96;
+          targetCtx.lineWidth = Math.max(2, cor.halfW * 0.35);
+          targetCtx.stroke();
+        } else {
+          targetCtx.strokeStyle = cor.color;
+          targetCtx.globalAlpha = 0.16;
+          targetCtx.setLineDash([8 * uiScale, 8 * uiScale]);
+          targetCtx.lineWidth = cor.halfW * 1.1;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cor.x1, cor.y1);
+          targetCtx.lineTo(cor.x2, cor.y2);
+          targetCtx.stroke();
+        }
+        const lx = (cor.x1 + cor.x2) / 2;
+        const ly = (cor.y1 + cor.y2) / 2;
+        targetCtx.font = `900 ${Math.round(10.5 * uiScale)}px monospace`;
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.globalAlpha = isFading ? 0.3 : 0.95;
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText(cor.label, lx, ly - cor.halfW - 10 * uiScale);
+      } else {
+        if (cor.state === "warning") {
+          targetCtx.fillStyle = cor.color;
+          targetCtx.globalAlpha = 0.12 + warnFrac * 0.14;
+          targetCtx.fillRect(cor.x, cor.y, cor.w, cor.h);
+          targetCtx.globalAlpha = 0.88;
+          targetCtx.strokeStyle = cor.color;
+          targetCtx.lineWidth = 2.0 * uiScale;
+          targetCtx.setLineDash([10 * uiScale, 7 * uiScale]);
+          targetCtx.strokeRect(cor.x, cor.y, cor.w, cor.h);
+          targetCtx.setLineDash([]);
+        } else if (isActive) {
+          targetCtx.fillStyle = "#040814";
+          targetCtx.globalAlpha = 0.64;
+          targetCtx.fillRect(cor.x - 2, cor.y - 2, cor.w + 4, cor.h + 4);
+          targetCtx.fillStyle = cor.color;
+          targetCtx.globalAlpha = 0.44;
+          targetCtx.fillRect(cor.x, cor.y, cor.w, cor.h);
+
+          // High-contrast top/bottom warning stripes or ocean wave crest
+          targetCtx.globalAlpha = 0.96;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 2.6 * uiScale;
+          targetCtx.strokeRect(cor.x, cor.y, cor.w, cor.h);
+          if (!isGfxLow && cor.kind === "sea") {
+            targetCtx.strokeStyle = "#cffafe";
+            targetCtx.lineWidth = 3.0 * uiScale;
+            targetCtx.beginPath();
+            for (let wx = cor.x; wx <= cor.x + cor.w; wx += 18 * uiScale) {
+              const wy = cor.y + Math.sin(wx * 0.04 + cor.phase) * 6 * uiScale;
+              if (wx === cor.x) targetCtx.moveTo(wx, wy); else targetCtx.lineTo(wx, wy);
+            }
+            targetCtx.stroke();
+          }
+        } else {
+          targetCtx.fillStyle = cor.color;
+          targetCtx.globalAlpha = 0.10;
+          targetCtx.fillRect(cor.x, cor.y, cor.w, cor.h);
+          targetCtx.strokeStyle = cor.color;
+          targetCtx.globalAlpha = 0.25;
+          targetCtx.setLineDash([6 * uiScale, 6 * uiScale]);
+          targetCtx.strokeRect(cor.x, cor.y, cor.w, cor.h);
+        }
+        targetCtx.font = `900 ${Math.round(10.5 * uiScale)}px monospace`;
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.globalAlpha = isFading ? 0.25 : 0.96;
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText(cor.label, cor.x + cor.w / 2, cor.y + cor.h / 2);
+      }
+      targetCtx.restore();
+    });
+
+    // 2. Jagged Storm Lightning & Manual Electrical Bolts
+    oneMinFlightBolts.forEach(b => {
+      if (!b.segs || b.segs.length === 0) return;
+      targetCtx.save();
+      if (b.state === "warning") {
+        const warnFrac = 1 - Math.max(0, b.warnTimer / Math.max(0.1, b.warnMax));
+        targetCtx.strokeStyle = b.color;
+        targetCtx.globalAlpha = 0.45 + warnFrac * 0.45;
+        targetCtx.lineWidth = Math.max(1.8, 2.5 * uiScale);
+        targetCtx.setLineDash([8 * uiScale, 6 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.moveTo(b.segs[0].x1, b.segs[0].y1);
+        b.segs.forEach(sg => targetCtx.lineTo(sg.x2, sg.y2));
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.arc(b.x1, b.y1, 5 * uiScale, 0, Math.PI * 2);
+        targetCtx.arc(b.x2, b.y2, 5 * uiScale, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else {
+        targetCtx.lineCap = "round";
+        targetCtx.lineJoin = "round";
+        // Outer glow halo
+        targetCtx.strokeStyle = b.color;
+        targetCtx.globalAlpha = 0.36;
+        targetCtx.lineWidth = b.width * 1.9;
+        targetCtx.beginPath();
+        targetCtx.moveTo(b.segs[0].x1, b.segs[0].y1);
+        b.segs.forEach(sg => targetCtx.lineTo(sg.x2, sg.y2));
+        targetCtx.stroke();
+
+        // Neon bolt body
+        targetCtx.globalAlpha = 0.94;
+        targetCtx.lineWidth = b.width;
+        if (isGfxHigh) {
+          targetCtx.shadowColor = b.color;
+          targetCtx.shadowBlur = 18;
+        }
+        targetCtx.stroke();
+        targetCtx.shadowBlur = 0;
+
+        // Razor white inner arc
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.globalAlpha = 1.0;
+        targetCtx.lineWidth = Math.max(2, b.width * 0.42);
+        targetCtx.stroke();
+
+        if (b.twigs && b.twigs.length > 0) {
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = Math.max(1.6, b.width * 0.45);
+          b.twigs.forEach(tw => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(tw.x1, tw.y1);
+            targetCtx.lineTo(tw.x2, tw.y2);
+            targetCtx.stroke();
+          });
+        }
+      }
+      targetCtx.restore();
+    });
+
+    // 3. Black Box 37.5 kHz / D5 Sonar Beacons
+    oneMinFlightBeacons.forEach(bc => {
+      targetCtx.save();
+      if (bc.state === "charging") {
+        const frac = 1 - Math.max(0, bc.warnTimer / Math.max(0.1, bc.warnMax));
+        targetCtx.fillStyle = "#ff6b00";
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.lineWidth = 2.0 * uiScale;
+        const boxW = 24 * uiScale, boxH = 16 * uiScale;
+        targetCtx.fillRect(bc.x - boxW / 2, bc.y - boxH / 2, boxW, boxH);
+        targetCtx.strokeRect(bc.x - boxW / 2, bc.y - boxH / 2, boxW, boxH);
+
+        targetCtx.strokeStyle = "#ff6b00";
+        targetCtx.lineWidth = 2.4 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.arc(bc.x, bc.y, 24 * uiScale, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.font = `900 ${Math.round(9.5 * uiScale)}px monospace`;
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.textAlign = "center";
+        targetCtx.fillText(bc.label, bc.x, bc.y - 28 * uiScale);
+      } else {
+        const lethal = (bc.alpha > 0.34 && !bc.hitPlayer);
+        if (lethal) {
+          targetCtx.strokeStyle = "#080402";
+          targetCtx.globalAlpha = 0.65;
+          targetCtx.lineWidth = bc.ringWidth * 1.75;
+          targetCtx.beginPath();
+          targetCtx.arc(bc.x, bc.y, Math.max(2, bc.radius), 0, Math.PI * 2);
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = bc.color;
+          targetCtx.globalAlpha = Math.max(0.62, bc.alpha);
+          targetCtx.lineWidth = bc.ringWidth;
+          if (isGfxHigh) {
+            targetCtx.shadowColor = bc.color;
+            targetCtx.shadowBlur = 16;
+          }
+          targetCtx.beginPath();
+          targetCtx.arc(bc.x, bc.y, Math.max(2, bc.radius), 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.shadowBlur = 0;
+
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.globalAlpha = 0.96;
+          targetCtx.lineWidth = Math.max(1.8, bc.ringWidth * 0.38);
+          targetCtx.beginPath();
+          targetCtx.arc(bc.x, bc.y, Math.max(2, bc.radius), 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          targetCtx.strokeStyle = bc.color;
+          targetCtx.globalAlpha = 0.18;
+          targetCtx.setLineDash([8 * uiScale, 8 * uiScale]);
+          targetCtx.lineWidth = Math.max(1.2, bc.ringWidth * 0.35);
+          targetCtx.beginPath();
+          targetCtx.arc(bc.x, bc.y, Math.max(2, bc.radius), 0, Math.PI * 2);
+          targetCtx.stroke();
+        }
+      }
+      targetCtx.restore();
+    });
+
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
@@ -73175,7 +74502,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const beatHz = (oneMinLevel === "alien" || oneMinLevel === "zombie") ? 2.388 : 2.1667;
     const beatPulse = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * beatHz) % 1)), 2.5) : 0;
     if (isGfxUltraLow) {
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : "#05020a"));
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : "#05020a")));
       targetCtx.fillRect(0, 0, gw, gh);
     } else {
       const bgGrad = targetCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(gw, gh) * 0.75);
@@ -73183,6 +74510,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         bgGrad.addColorStop(0, beatPulse > 0.45 ? "#042e27" : "#021e1a");
         bgGrad.addColorStop(0.55, "#010b0e");
         bgGrad.addColorStop(1.0, "#000305");
+      } else if (oneMinLevel === "flight") {
+        const flightInner = ["#06213e", "#082b4f", "#0c3452", "#261604", "#2c1104", "#31050c", "#2d1205", "#290612", "#042736", "#050b16"][oneMinStageIdx] || "#06213e";
+        bgGrad.addColorStop(0, beatPulse > 0.48 ? "#0d355e" : flightInner);
+        bgGrad.addColorStop(0.58, "#020b1a");
+        bgGrad.addColorStop(1.0, "#01030a");
       } else if (oneMinLevel === "plague") {
         const eraInner = ["#1a0826", "#1c1f06", "#280307", "#1e0a15", "#041c2c", "#05221e", "#241105", "#240709", "#1f1804", "#08080c"][oneMinStageIdx] || "#1a0408";
         bgGrad.addColorStop(0, eraInner);
@@ -73235,7 +74567,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.fillRect(0, 0, gw, gh);
 
         // Hạt tro tàn u tối (Stage 6: băng lạnh 0:43; Stages 7-9: tàn lửa máu bi kịch)
-        if (!isGfxLow && oneMinStageIdx >= 4) {
+        if (!isGfxLow && oneMinStageIdx >= 4 && oneMinLevel !== "flight") {
           const ashCount = isGfxHigh ? 14 : 7;
           const isCold = (oneMinStageIdx === 6);
           const ashCol = isCold ? "rgba(178, 223, 219, 0.34)" : ((oneMinStageIdx >= 7) ? "rgba(255, 42, 85, 0.38)" : "rgba(255, 170, 60, 0.24)");
@@ -73268,6 +74600,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawZombieArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "plague") {
       drawPlagueArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "flight") {
+      drawFlightArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (!isGfxUltraLow) {
       targetCtx.save();
       targetCtx.strokeStyle = "rgba(0, 229, 255, 0.04)";
@@ -73292,12 +74626,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     }
 
-    // 3. EVOLVING CORE VISUAL (STAR / ALIEN / ZOMBIE — PLAGUE USES DIRECT ARENA HAZARDS)
+    // 3. EVOLVING CORE VISUAL (STAR / ALIEN / ZOMBIE — PLAGUE & FLIGHT USE DIRECT ARENA HAZARDS)
     if (oneMinLevel === "alien") {
       drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "zombie") {
       drawZombiePatientCenter(targetCtx, cx, cy, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
-    } else if (oneMinLevel !== "plague") {
+    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight") {
       drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
@@ -73305,6 +74639,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawZombieHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "plague") {
       drawPlagueHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "flight") {
+      drawFlightHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
     // 4. Oscilloscope / ECG Monitor Wave in background (razor-crisp behind bullets)
@@ -74141,6 +75477,123 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           });
           break;
         }
+        case "lightningBolt": {
+          // Jagged Storm Z-Bolt with dark outline + electric cyan body + white lightning spine
+          targetCtx.beginPath();
+          targetCtx.moveTo(r * 0.25, -r * 1.45);
+          targetCtx.lineTo(-r * 0.65, -r * 0.05);
+          targetCtx.lineTo(r * 0.15, -r * 0.05);
+          targetCtx.lineTo(-r * 0.32, r * 1.45);
+          targetCtx.lineTo(r * 0.72, r * 0.08);
+          targetCtx.lineTo(-r * 0.08, r * 0.08);
+          targetCtx.closePath();
+          targetCtx.strokeStyle = "#040814";
+          targetCtx.lineWidth = 2.6;
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fill();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.4;
+          targetCtx.stroke();
+          break;
+        }
+        case "windShear": {
+          // Aerodynamic Twin-Fin Streamlined Gust Chevron
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, r * 1.35);
+          targetCtx.lineTo(r * 0.92, -r * 0.70);
+          targetCtx.lineTo(0, -r * 0.18);
+          targetCtx.lineTo(-r * 0.92, -r * 0.70);
+          targetCtx.closePath();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fill();
+          targetCtx.lineWidth = 1.5;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, r * 0.75);
+          targetCtx.lineTo(0, -r * 1.25);
+          targetCtx.stroke();
+          break;
+        }
+        case "iceCrystal": {
+          // Pitot Blocking 6-Point Frost Snowflake Crystal
+          targetCtx.strokeStyle = "#082032";
+          targetCtx.lineWidth = 2.6;
+          for (let sp = 0; sp < 3; sp++) {
+            const a = (sp * Math.PI) / 3;
+            targetCtx.beginPath();
+            targetCtx.moveTo(Math.cos(a) * -r * 1.2, Math.sin(a) * -r * 1.2);
+            targetCtx.lineTo(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2);
+            targetCtx.stroke();
+          }
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.7;
+          for (let sp = 0; sp < 3; sp++) {
+            const a = (sp * Math.PI) / 3;
+            targetCtx.beginPath();
+            targetCtx.moveTo(Math.cos(a) * -r * 1.2, Math.sin(a) * -r * 1.2);
+            targetCtx.lineTo(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2);
+            targetCtx.stroke();
+          }
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.8, r * 0.36), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "pitchArrow": {
+          // Avionics PFD Pitch Delta Wing Symbol (- ▲ -)
+          targetCtx.fillStyle = "#080604";
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.32);
+          targetCtx.lineTo(r * 1.05, r * 0.82);
+          targetCtx.lineTo(0, r * 0.36);
+          targetCtx.lineTo(-r * 1.05, r * 0.82);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fill();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.stroke();
+          break;
+        }
+        case "vortexOrb": {
+          // Rotating 3-Blade Wingtip Stall Buffet Turbine Vortex
+          targetCtx.fillStyle = "#140804";
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.8;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2, r * 0.92), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.6;
+          for (let bIdx = 0; bIdx < 3; bIdx++) {
+            const ba = (bIdx * Math.PI * 2) / 3;
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, 0);
+            targetCtx.quadraticCurveTo(Math.cos(ba + 0.5) * r * 0.65, Math.sin(ba + 0.5) * r * 0.65, Math.cos(ba) * r * 0.95, Math.sin(ba) * r * 0.95);
+            targetCtx.stroke();
+          }
+          break;
+        }
+        case "blackBoxBeacon": {
+          // Armored International-Orange Flight Data Recorder (37.5 kHz / D₅)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.fillRect(-r * 0.82, -r * 0.60, r * 1.64, r * 1.20);
+          targetCtx.strokeRect(-r * 0.82, -r * 0.60, r * 1.64, r * 1.20);
+          targetCtx.fillStyle = "#0a0402";
+          targetCtx.fillRect(-r * 0.50, -r * 0.16, r * 1.00, r * 0.32);
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(r * 0.42, -r * 0.32, Math.max(1.2, r * 0.18), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
         default: {
           targetCtx.beginPath();
           targetCtx.arc(0, 0, r, 0, Math.PI * 2);
@@ -74514,9 +75967,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.font = `900 ${Math.round(15 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.textAlign = "center";
-      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : "🌟 LÕI CHIẾN THẮNG 🌟")), vc.x, vc.y - pulseR - 12 * uiScale);
+      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : "🌟 LÕI CHIẾN THẮNG 🌟"))), vc.x, vc.y - pulseR - 12 * uiScale);
       targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : "#00e5ff"));
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : "#00e5ff")));
       targetCtx.fillText("CHẠM ĐỂ HOÀN THÀNH MÀN CHƠI!", vc.x, vc.y + pulseR + 22 * uiScale);
       targetCtx.restore();
     }
@@ -74640,6 +76093,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const mIdx = Math.max(0, Math.min(4, oneMinZombieMutLevel || 0));
       targetCtx.fillStyle = mutCols[mIdx];
       targetCtx.fillText(`🧬 BIẾN ĐỔI: ${mutTags[mIdx]}`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
+    } else if (oneMinLevel === "flight") {
+      targetCtx.fillStyle = stage.color || "#38bdf8";
+      targetCtx.fillText(`✈️ ${stage.airSpeed || "275 KT"} · ${stage.vsi || "0 FT/MIN"}`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
     }
 
     targetCtx.restore();
