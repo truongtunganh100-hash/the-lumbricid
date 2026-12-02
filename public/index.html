@@ -1402,8 +1402,39 @@
         margin: 0 0 2px !important;
       }
 
+      /* SẢNH CHÍNH (#panel-root) TRÊN ĐIỆN THOẠI DỌC: HERO + 2 CỘT ĐỐI XỨNG */
+      #panel-root[style*="display: flex"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 8px 10px !important;
+        width: 92vw !important;
+        max-width: 380px !important;
+      }
+
+      #panel-root #nav-difficulty,
+      #panel-root #nav-onemin {
+        flex-basis: 100% !important;
+        width: 100% !important;
+        max-width: 380px !important;
+        padding: 11px 14px !important;
+        font-size: 13px !important;
+        margin: 0 !important;
+      }
+
+      #panel-root .menu-btn:not(#nav-difficulty):not(#nav-onemin) {
+        flex: 1 1 calc(50% - 8px) !important;
+        min-width: 130px !important;
+        max-width: 185px !important;
+        padding: 10px 6px !important;
+        font-size: 11.5px !important;
+        letter-spacing: 0.6px !important;
+        white-space: nowrap !important;
+      }
+
       #panel-map #nav-race,
-      #panel-map #nav-onemin,
       #panel-map #nav-tsunami,
       #panel-map #nav-darknight,
       #panel-map #nav-endless {
@@ -1591,6 +1622,29 @@
 
     #panel-root {
       display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px 12px;
+      max-width: 440px;
+    }
+
+    #panel-root #nav-difficulty,
+    #panel-root #nav-onemin {
+      flex-basis: 100%;
+      width: min(380px, 92vw);
+      max-width: 380px;
+    }
+
+    #panel-root .menu-btn:not(#nav-difficulty):not(#nav-onemin) {
+      flex: 1 1 calc(50% - 8px);
+      min-width: 165px;
+      max-width: 184px;
+      padding: 12px 12px;
+      font-size: 13.5px;
+      letter-spacing: 1px;
+      white-space: nowrap;
     }
 
     .menu-btn {
@@ -2032,7 +2086,24 @@
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
       }
 
-      #panel-root .menu-btn:not(#nav-difficulty):not(#btn-quick-play):not(.quick-play-btn) {
+      #panel-root #nav-onemin {
+        flex-basis: 100% !important;
+        width: min(340px, 92vw) !important;
+        max-width: 360px !important;
+        height: 32px !important;
+        padding: 0 14px !important;
+        font-size: 12px !important;
+        font-weight: 900 !important;
+        letter-spacing: 1px !important;
+        border-radius: 999px !important;
+        margin: 0 auto 2px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+      }
+
+      #panel-root .menu-btn:not(#nav-difficulty):not(#btn-quick-play):not(.quick-play-btn):not(#nav-onemin) {
         flex: 1 1 calc(50% - 8px) !important;
         min-width: 125px !important;
         max-width: 170px !important;
@@ -2521,9 +2592,9 @@
       }
 
       
-    /* === CHẾ ĐỘ 1 MINS (HOW A STAR EXPLODES · BEAT DASH) === */
+    /* === CHẾ ĐỘ FAST BEAT TRÊN SẢNH CHÍNH === */
     #nav-onemin,
-    #panel-map #nav-onemin {
+    #panel-root #nav-onemin {
       touch-action: manipulation;
       transform: none !important;
       rotate: 0deg !important;
@@ -2535,14 +2606,13 @@
       border: 2px solid #ff3366 !important;
       box-shadow: 0 0 22px rgba(255, 51, 102, 0.65), inset 0 0 14px rgba(255, 255, 255, 0.25) !important;
       animation: pulseOneMinGlow 2.2s infinite alternate !important;
-      margin: 4px 0 !important;
-      width: 250px !important;
-      padding: 8px 14px !important;
+      margin: 2px auto !important;
+      padding: 11px 20px !important;
       align-items: center !important;
       justify-content: center !important;
       text-align: center !important;
       cursor: pointer !important;
-      border-radius: 6px !important;
+      border-radius: 100px !important;
     }
     @keyframes pulseOneMinGlow {
       0% { box-shadow: 0 0 14px rgba(255, 51, 102, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.2); }
@@ -17735,6 +17805,9 @@
       <div id="panel-root" class="menu-panel" style="display: flex;">
         <button id="nav-difficulty" class="menu-btn quick-play-btn zoom-rotate-item">🎮 CHỌN ĐỘ KHÓ (CHƠI BÌNH
           THƯỜNG)</button>
+        <button id="nav-onemin" class="menu-btn hot-mode-btn slide-up-item" aria-label="Fast Beat">
+          <span class="boss-btn-text">⚡ FAST BEAT</span>
+        </button>
         <button id="nav-map" class="menu-btn">🕹️ Chế Độ Chơi Khác</button>
         <button id="nav-2p" class="menu-btn">👥 2 Người</button>
         <button id="nav-skin" class="menu-btn">🎨 Chọn Skin</button>
@@ -17856,10 +17929,6 @@
           </div>
           <div class="mode-lock-text" id="mode-lock-text-darknight"></div>
         </div>
-        
-        <button id="nav-onemin" class="menu-btn hot-mode-btn slide-up-item" aria-label="Fast Beat">
-          <span class="boss-btn-text">⚡ FAST BEAT</span>
-        </button>
 <div class="skin-coming-soon zoom-rotate-item">
           <div class="csoon-icon">🕹️</div>
           <div class="csoon-title">Coming Soon</div>
@@ -18088,7 +18157,7 @@
               <span class="fastbeat-lvl-sub">10 kỷ nguyên tử thần (Sốt rét → Cái Chết Đen → Cúm 1918 → COVID-19 → Hàng Tỷ Sinh Mệnh &amp; Disease X)</span>
             </button>
           </div>
-          <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI CHẾ ĐỘ CHƠI KHÁC</button>
+          <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI SẢNH CHÍNH</button>
         </div>
       </div>
 
@@ -24592,10 +24661,10 @@
           backTarget = panelMap;
         } else if (currentActivePanel === panelFastBeat) {
           type = "map";
-          backTarget = panelMap;
+          backTarget = panelRoot;
         } else if (currentActivePanel === panelOneMin) {
           type = "map";
-          backTarget = panelFastBeat || panelMap;
+          backTarget = panelFastBeat || panelRoot;
         } else if (currentActivePanel === panelDarkNight) {
           if (darkNightOpenedFromSettings) {
             type = "settings";
@@ -44999,12 +45068,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             let type = "difficulty";
             let backTarget = panelRoot;
             if (openSubPanel === panelMap) type = "map";
-            else if (openSubPanel === panelRace || openSubPanel === panelFastBeat) {
+            else if (openSubPanel === panelRace) {
               type = "map";
               backTarget = panelMap;
+            } else if (openSubPanel === panelFastBeat) {
+              type = "map";
+              backTarget = panelRoot;
             } else if (openSubPanel === panelOneMin) {
               type = "map";
-              backTarget = panelFastBeat || panelMap;
+              backTarget = panelFastBeat || panelRoot;
             }
             else if (openSubPanel === panelSettings) type = "settings";
             else if (openSubPanel === panel2p) {
@@ -61053,11 +61125,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (openSubPanel) {
           // Xử lý các view phụ của chế độ 2 người chơi nếu có
           if (openSubPanel === panelOneMin) {
-            switchPanel(panelOneMin, panelFastBeat || panelMap, "out", "map");
+            switchPanel(panelOneMin, panelFastBeat || panelRoot, "out", "map");
             return true;
           }
           if (openSubPanel === panelFastBeat) {
-            switchPanel(panelFastBeat, panelMap, "out", "map");
+            switchPanel(panelFastBeat, panelRoot, "out", "map");
             return true;
           }
           if (openSubPanel === panel2p) {
@@ -66531,7 +66603,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       oneMinNavGuardUntil = performance.now() + 380;
       initAudio();
       playSound("click");
-      switchPanel(panelMap, panelFastBeat || panelOneMin, "in", "map");
+      switchPanel(panelRoot, panelFastBeat || panelOneMin, "in", "map");
     });
   }
 
