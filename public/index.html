@@ -2600,7 +2600,7 @@
     }
     #panel-fastbeat .fastbeat-modal-card {
       width: 95vw;
-      max-width: 620px;
+      max-width: 780px;
       max-height: 92vh;
       max-height: 92dvh;
       overflow-y: auto;
@@ -2619,10 +2619,10 @@
     }
     #panel-fastbeat .fastbeat-level-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
       width: 100%;
-      max-width: 560px;
+      max-width: 740px;
     }
     #panel-fastbeat .fastbeat-level-card {
       position: relative;
@@ -2655,6 +2655,11 @@
       border: 2px solid #00ffa3 !important;
       box-shadow: 0 0 24px rgba(0, 255, 163, 0.45) !important;
     }
+    #panel-fastbeat #btn-fastbeat-level-zombie {
+      background: linear-gradient(145deg, rgba(28, 6, 10, 0.96) 0%, rgba(168, 12, 36, 0.90) 60%, rgba(0, 160, 72, 0.72) 100%) !important;
+      border: 2px solid #ff1744 !important;
+      box-shadow: 0 0 24px rgba(255, 23, 68, 0.50) !important;
+    }
     #panel-fastbeat .fastbeat-lvl-badge {
       font-size: 9px;
       font-weight: 900;
@@ -2667,6 +2672,10 @@
     #panel-fastbeat #btn-fastbeat-level-alien .fastbeat-lvl-badge {
       background: linear-gradient(90deg, #00ffa3, #00e5ff);
       color: #02140e;
+    }
+    #panel-fastbeat #btn-fastbeat-level-zombie .fastbeat-lvl-badge {
+      background: linear-gradient(90deg, #00e676, #ff1744);
+      color: #ffffff;
     }
     #panel-fastbeat .fastbeat-lvl-title {
       font-size: 12px;
@@ -2703,6 +2712,10 @@
       border-color: #00ffa3 !important;
       box-shadow: 0 0 45px rgba(0, 255, 163, 0.42), inset 0 0 25px rgba(0, 0, 0, 0.85) !important;
     }
+    #panel-onemin .onemin-modal-card.level-zombie {
+      border-color: #ff1744 !important;
+      box-shadow: 0 0 45px rgba(255, 23, 68, 0.45), inset 0 0 25px rgba(0, 0, 0, 0.88) !important;
+    }
     #panel-onemin .onemin-selected-badge {
       font-size: 9.5px;
       font-weight: 900;
@@ -2718,6 +2731,11 @@
       border-color: #00ffa3;
       color: #69f0ae;
     }
+    #panel-onemin .onemin-modal-card.level-zombie .onemin-selected-badge {
+      background: rgba(255, 23, 68, 0.20);
+      border-color: #ff1744;
+      color: #ff8a80;
+    }
     #panel-onemin #btn-start-onemin {
       background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%) !important;
       color: #ffffff !important;
@@ -2729,6 +2747,10 @@
     #panel-onemin .onemin-modal-card.level-alien #btn-start-onemin {
       background: linear-gradient(135deg, #00c853 0%, #00b0ff 100%) !important;
       box-shadow: 0 0 20px rgba(0, 255, 163, 0.65) !important;
+    }
+    #panel-onemin .onemin-modal-card.level-zombie #btn-start-onemin {
+      background: linear-gradient(135deg, #ff1744 0%, #00c853 100%) !important;
+      box-shadow: 0 0 20px rgba(255, 23, 68, 0.65) !important;
     }
     #panel-onemin #btn-start-onemin:hover {
       box-shadow: 0 0 32px rgba(255, 0, 85, 0.95) !important;
@@ -18031,9 +18053,14 @@
               <span class="fastbeat-lvl-sub">10 giai đoạn tiến hóa ngôi sao, cưa bắn đạn &amp; đại nổ Supernova</span>
             </button>
             <button id="btn-fastbeat-level-alien" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 02 · 67S · MỚI</span>
+              <span class="fastbeat-lvl-badge">LEVEL 02 · 67S · 143 BPM</span>
               <span class="fastbeat-lvl-title">👽 HOW AN ALIEN INVASION STARTS</span>
               <span class="fastbeat-lvl-sub">Nhạc &amp; beat từ video · Radar 1.675s, 2 nhịp ngắt Primes/Countdown &amp; UFO</span>
+            </button>
+            <button id="btn-fastbeat-level-zombie" class="menu-btn fastbeat-level-card" type="button">
+              <span class="fastbeat-lvl-badge">LEVEL 03 · 67S · MỚI</span>
+              <span class="fastbeat-lvl-title">🧟 HOW A ZOMBIE OUTBREAK STARTS</span>
+              <span class="fastbeat-lvl-sub">Nhạc &amp; nội dung video · Phòng cách ly Ward 67, biến đổi DNA → Undead &amp; R₀=3</span>
             </button>
           </div>
           <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI CHẾ ĐỘ CHƠI KHÁC</button>
@@ -65069,7 +65096,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
    * CHẾ ĐỘ 1 MINS: HOW A STAR EXPLODES (DELUXE EDITION)
    * ========================================================================= */
   isOneMinMode = false;
-  let oneMinLevel = "star"; // "star" | "alien"
+  let oneMinLevel = "star"; // "star" | "alien" | "zombie"
   let oneMinDifficulty = "normal"; // easy, normal, hard, insane
   let oneMinState = "idle"; // "countdown", "playing", "core_spawned", "victory"
   let oneMinCountdownTimer = 3.0;
@@ -65114,6 +65141,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   let oneMinAlienPrimeFlash = null;
   let oneMinAlienDropStage = -1;
   let oneMinAlienBoss = null;
+  let oneMinZombiePatient = null;
+  let oneMinZombieStageTracker = -1;
+  let oneMinZombieMutLevel = 0;
 
   // Difficulty Presets (Balanced speed, HP & density scaling across all 4 tiers)
   const ONE_MIN_DIFF_CONFIG = {
@@ -65479,7 +65509,170 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
-  // Fast Beat Level Registry (Star Explodes & Alien Invasion)
+  // 10-Stage Specifications matching "HOW A ZOMBIE OUTBREAK STARTS" (0s -> 67.0s, Ward 67)
+  const ZOMBIE_OUTBREAK_STAGES = [
+    {
+      id: "HEARTBEAT",
+      color: "#00e676",
+      status: "ECG II · HR 72 · SpO2 98 · INFECTED 0001",
+      subtitle: "patient zero has 67 seconds",
+      formula: "h(t) = Σ Aₖ e^(-(t-tₖ)² / 2σ²)",
+      caption: "a heartbeat is five bumps added together",
+      midiRoot: 48,
+      chordOffsets: [0, 4, 7, 11]
+    },
+    {
+      id: "BREATHING",
+      color: "#ffdd44",
+      status: "RESP · VENTILATOR · HR 76 · SpO2 98",
+      subtitle: "oxygen lines pressurized",
+      formula: "p(t) = P(1 - e^(-t / RC))",
+      caption: "a machine fills the lungs like a capacitor",
+      midiRoot: 50,
+      chordOffsets: [0, 3, 7, 10]
+    },
+    {
+      id: "PULSE OX",
+      color: "#00e5ff",
+      status: "PLETH · SpO2 LOW (97 → 88%)",
+      subtitle: "hypoxia onset detected",
+      formula: "SpO2 = 110 - 25R · AC/DC",
+      caption: "the beep drops a note as the oxygen falls",
+      midiRoot: 52,
+      chordOffsets: [0, 3, 7, 10, 12]
+    },
+    {
+      id: "FEVER",
+      color: "#ffaa00",
+      status: "TEMP CORE · TEMP HIGH 41.4°C · HR 128",
+      subtitle: "thermal tremor at ceiling",
+      formula: "T(t) = 37 + 4.6(1 - e^(-t / τ))",
+      caption: "it climbs fast, then shakes at the top",
+      midiRoot: 53,
+      chordOffsets: [0, 4, 7, 11, 14]
+    },
+    {
+      id: "INCUBATION",
+      color: "#ff3d71",
+      status: "GENOME 16/16 · NOT HUMAN",
+      subtitle: "dna strands rewriting",
+      formula: "y± = ±A sin(kx - ωt), M(n) = 2ⁿ",
+      caption: "it rewrites the DNA: 2 letters, then 4, 8, 16",
+      midiRoot: 55,
+      chordOffsets: [0, 1, 5, 7, 10]
+    },
+    {
+      id: "THE BITE",
+      color: "#66ff44",
+      status: "ECG II · LEADS OFF · HR 159 · INFECTED 0002",
+      subtitle: "one bite steps the count up",
+      formula: "I(t) = 1 + H(t - t_b), İ = δ(t - t_b)",
+      caption: "one bite, a spike, and the count steps up for good",
+      midiRoot: 57,
+      chordOffsets: [0, 3, 6, 10, 12]
+    },
+    {
+      id: "FLATLINE",
+      color: "#80cbc4",
+      status: "ASYSTOLE · TIME OF DEATH 0:43 · HR 00",
+      subtitle: "decaying pulse to silence",
+      formula: "Aₖ = A₀ e^(-k / τ) ⇒ h(t) = 0",
+      caption: "each beat smaller, then no bumps left to add",
+      midiRoot: 52,
+      chordOffsets: [0, 7, 12]
+    },
+    {
+      id: "IT WAKES",
+      color: "#ff1744",
+      status: "RHYTHM UNKNOWN · TEMP 31.8°C · HR 188",
+      subtitle: "the heart started again",
+      formula: "h(t) → -h(t)",
+      caption: "same heart, upside down",
+      midiRoot: 45,
+      chordOffsets: [0, 1, 6, 7, 13]
+    },
+    {
+      id: "R0 > 1",
+      color: "#ff2a55",
+      status: "WARD 67 · R0 = 3 · GEN 1→5 · INFECTED 0242",
+      subtitle: "it's spreading exponentially",
+      formula: "İ = βSI - γI, R₀ = β / γ > 1",
+      caption: "each one infects three, until the beds run out",
+      midiRoot: 47,
+      chordOffsets: [0, 3, 6, 10, 12, 15]
+    },
+    {
+      id: "OUTBREAK",
+      color: "#ff0033",
+      status: "FLATLINE TONE · OUTBREAK · HR 240 · INF 0308",
+      subtitle: "CONTAINMENT BREACH AT WARD 67",
+      formula: "h(t) ≠ 0, I → N",
+      caption: "everyone in the ward, all at once",
+      midiRoot: 48,
+      chordOffsets: [0, 1, 3, 6, 7, 10, 12]
+    }
+  ];
+
+  function evalZombieStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const p = u / 4;
+    const cyc = u % 1;
+    switch (stageIdx) {
+      case 0: { // Normal PQRST ECG wave
+        const pqrst =
+          0.08 * Math.exp(-Math.pow((cyc - 0.22) / 0.045, 2))
+          - 0.14 * Math.exp(-Math.pow((cyc - 0.36) / 0.022, 2))
+          + 0.48 * Math.exp(-Math.pow((cyc - 0.42) / 0.024, 2))
+          - 0.18 * Math.exp(-Math.pow((cyc - 0.48) / 0.024, 2))
+          + 0.14 * Math.exp(-Math.pow((cyc - 0.66) / 0.055, 2));
+        return Math.max(0.08, Math.min(0.95, 0.44 - pqrst));
+      }
+      case 1: { // Ventilator capacitor rise/fall curve p(t) = P(1 - e^-t/RC)
+        const c2 = (u % 1.333) / 1.333;
+        return (c2 < 0.65)
+          ? (0.82 - 0.64 * (1 - Math.exp(-c2 * 4.2)))
+          : (0.18 + 0.64 * (1 - Math.exp(-(c2 - 0.65) * 8.0)));
+      }
+      case 2: { // Stepped SpO2 dropping staircase
+        const step = Math.floor(u * 3);
+        const drop = step * 0.045;
+        return Math.max(0.18, Math.min(0.86, 0.28 + drop + (((u * 6) % 1) < 0.45 ? 0 : 0.24)));
+      }
+      case 3: { // High Fever climbing curve shaking at ceiling
+        const rise = 1 - Math.exp(-u * 1.4);
+        const shake = rise > 0.72 ? Math.sin(u * 26) * 0.065 : 0;
+        return Math.max(0.10, Math.min(0.90, 0.84 - rise * 0.64 + shake));
+      }
+      case 4: { // DNA Double Helix wave
+        return 0.5 + 0.36 * Math.sin(u * 4.5);
+      }
+      case 5: { // Tachycardia Leads-Off Step Jump
+        const fast = (u * 2.2) % 1;
+        const spike = 0.46 * Math.exp(-Math.pow((fast - 0.45) / 0.055, 2));
+        return Math.max(0.08, Math.min(0.92, (u > 2.0 ? 0.42 : 0.62) - spike));
+      }
+      case 6: { // Exponentially decaying ECG to flatline 0
+        const decay = Math.exp(-p * 2.6);
+        const beat = 0.42 * decay * Math.exp(-Math.pow((cyc - 0.45) / 0.04, 2));
+        return (p > 0.82) ? 0.50 : (0.52 - beat);
+      }
+      case 7: { // INVERTED Undead Heartbeat: h(t) -> -h(t)
+        const fCyc = (u * 1.8) % 1;
+        const invR = 0.52 * Math.exp(-Math.pow((fCyc - 0.42) / 0.032, 2)) - 0.18 * Math.exp(-Math.pow((fCyc - 0.52) / 0.025, 2));
+        return Math.max(0.06, Math.min(0.94, 0.36 + invR));
+      }
+      case 8: { // R0=3 Epidemic exponential fan jitter
+        return Math.max(0.08, Math.min(0.92, 0.78 - 0.62 * Math.pow(p, 1.35) + Math.sin(u * 18) * 0.10));
+      }
+      case 9: { // Outbreak flatline chaos trace
+        return Math.max(0.06, Math.min(0.94, 0.50 + 0.42 * Math.sin(u * 22) * Math.cos(u * 7.5)));
+      }
+      default:
+        return 0.5;
+    }
+  }
+
+  // Fast Beat Level Registry (Star Explodes, Alien Invasion & Zombie Outbreak)
   const ONE_MIN_LEVEL_CONFIGS = {
     star: {
       id: "star",
@@ -65508,6 +65701,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       pullText: "🛸 TIA KÉO ĐĨA BAY!",
       winBanner: "👽 SỐNG SÓT CUỘC XÂM LĂNG! 🛸",
       winSubtitle: "🛸 CHINH PHỤC 67.0S - GIẢI MÃ TÍN HIỆU 1420 MHZ & VƯỢT QUA ĐĨA BAY MẸ! 👽"
+    },
+    zombie: {
+      id: "zombie",
+      badge: "FAST BEAT · LEVEL 03 · 143 BPM (WARD 67)",
+      shortName: "HOW A ZOMBIE OUTBREAK STARTS",
+      title: "🧟 HOW A ZOMBIE OUTBREAK STARTS 🧟",
+      desc: "Level Bệnh Viện Cách Ly Ward 67 đồng bộ theo nhạc video: Theo dõi nhịp ECG → Sốt cao → Đột biến DNA → Bị cắn → Tắt thở 0:43 → Tỉnh dậy đảo ngược h(t)→-h(t) & Đại dịch R₀=3!",
+      audioSrc: "audio/how_a_zombie_outbreak_starts.m4a",
+      accentColor: "#ff1744",
+      stages: ZOMBIE_OUTBREAK_STAGES,
+      stageTags: ["ECG", "RESP", "SpO2", "FEVER", "DNA", "BITE", "FLAT", "WAKES", "R0=3", "OUTBREAK"],
+      pullText: "☣ LÂY NHIỄM ĐẠI DỊCH R₀=3!",
+      winBanner: "🧪 CHẾ NGỰ ĐẠI DỊCH WARD 67! ☣",
+      winSubtitle: "🧪 SỐNG SÓT 67.0S - GIẢI MÃ BỆNH NHÂN SỐ 0 & THOÁT KHU CÁCH LY WARD 67! 🧟"
     }
   };
 
@@ -65520,9 +65727,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   function evalActiveOneMinWave(stageIdx, x) {
-    return (oneMinLevel === "alien")
-      ? evalAlienStageWave(stageIdx, x)
-      : evalOneMinStageWave(stageIdx, x);
+    if (oneMinLevel === "alien") return evalAlienStageWave(stageIdx, x);
+    if (oneMinLevel === "zombie") return evalZombieStageWave(stageIdx, x);
+    return evalOneMinStageWave(stageIdx, x);
   }
 
   // =========================================================================
@@ -65678,26 +65885,27 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         this.filterNode.frequency.setTargetAtTime(Math.min(18000, cutoff), now, 0.02);
       }
       const isAlienBreakdown = (oneMinLevel === "alien" && (stageIdx === 4 || stageIdx === 8));
+      const isZombieFlatline = (oneMinLevel === "zombie" && stageIdx === 6 && stageProg > 0.42);
       if (this.voiceGain) {
-        this.voiceGain.gain.setTargetAtTime(isAlienBreakdown ? 0.10 : 0.36, now, 0.03);
+        this.voiceGain.gain.setTargetAtTime(isAlienBreakdown ? 0.10 : (isZombieFlatline ? 0.08 : 0.36), now, 0.03);
       }
       if (this.arpGain) {
-        this.arpGain.gain.setTargetAtTime(isAlienBreakdown ? 0.03 : 0.18, now, 0.03);
+        this.arpGain.gain.setTargetAtTime(isAlienBreakdown ? 0.03 : (isZombieFlatline ? 0.02 : 0.18), now, 0.03);
       }
-      if (this.subGain && isAlienBreakdown) {
+      if (this.subGain && (isAlienBreakdown || isZombieFlatline)) {
         this.subGain.gain.setTargetAtTime(0.04, now, 0.03);
       }
 
-      // Rhythmic Drum Machine (Kick, Snare, Hi-hat — Breakdown Chimes in Alien Stage 4 & 8)
+      // Rhythmic Drum Machine (Breakdown Chimes in Alien, Medical ECG/Flatline Tone in Zombie)
       const beatStep = Math.floor(currentX * 8);
       const beatKey = stageIdx * 32 + beatStep;
       if (beatKey !== this.lastBeatKey) {
         this.lastBeatKey = beatKey;
-        this.triggerDrums(beatStep, stageIdx, now);
+        this.triggerDrums(beatStep, stageIdx, now, stageProg);
       }
     },
 
-    triggerDrums(stepIndex, stageIdx, now) {
+    triggerDrums(stepIndex, stageIdx, now, stageProg = 0) {
       if (!this.audioCtx || !this.isActive) return;
 
       // In Alien Invasion, Stage 4 (Primes) & Stage 8 (Countdown) drop drums & play pure chime pings
@@ -65720,6 +65928,41 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           } catch (_) {}
         }
         return;
+      }
+
+      // In Zombie Outbreak, play Hospital Monitor ECG/SpO2 beeps and 0:43 Flatline Asystole tone
+      if (oneMinLevel === "zombie") {
+        if (stageIdx <= 2 && stepIndex % 8 === 0) {
+          try {
+            const osc = this.audioCtx.createOscillator();
+            const g = this.audioCtx.createGain();
+            osc.type = "sine";
+            const dropStep = (stageIdx === 2) ? (Math.floor(stepIndex / 8) * 2) : 0;
+            osc.frequency.setValueAtTime(oneMinMidiToFreq(86 - dropStep), now);
+            g.gain.setValueAtTime(0.24, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(g);
+            g.connect(this.masterGain || this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } catch (_) {}
+        } else if (stageIdx === 6 && stageProg > 0.42) {
+          if (stepIndex % 8 === 0) {
+            try {
+              const osc = this.audioCtx.createOscillator();
+              const g = this.audioCtx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(1046, now);
+              g.gain.setValueAtTime(0.22, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+              osc.connect(g);
+              g.connect(this.masterGain || this.audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.68);
+            } catch (_) {}
+          }
+          return;
+        }
       }
 
       // 1. Kick on beat 1 and 3 (stepIndex % 4 === 0)
@@ -65946,6 +66189,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinLasers = [];
           oneMinShockwaves = [];
           oneMinPickups = [];
+          oneMinAlienSaucers = [];
+          oneMinAlienBoss = null;
+          oneMinZombiePatient = null;
           oneMinWallContractFrac = 0;
           oneMinVictoryCore = {
             x: (cols * gridSize) / 2,
@@ -65996,6 +66242,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const card = document.getElementById("onemin-modal-card");
     if (card && card.classList) {
       card.classList.toggle("level-alien", levelId === "alien");
+      card.classList.toggle("level-zombie", levelId === "zombie");
     }
     const titleEl = document.getElementById("onemin-panel-title");
     if (titleEl) {
@@ -66006,7 +66253,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const descEl = document.getElementById("onemin-panel-desc");
     if (descEl) {
       descEl.textContent = cfg.desc;
-      descEl.style.color = (levelId === "alien") ? "#d9fff0" : "#fce4ec";
+      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : "#fce4ec");
     }
   }
 
@@ -66048,7 +66295,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
   let oneMinNavGuardUntil = 0;
 
-  ["star", "alien"].forEach(lvl => {
+  ["star", "alien", "zombie"].forEach(lvl => {
     const b = document.getElementById("btn-fastbeat-level-" + lvl);
     if (b) {
       b.addEventListener("click", () => {
@@ -66514,6 +66761,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       angerPulse: 0,
       jawOpen: 0
     } : null;
+    oneMinZombieStageTracker = -1;
+    oneMinZombieMutLevel = 0;
+    oneMinZombiePatient = (oneMinLevel === "zombie") ? {
+      x: (cols * gridSize) / 2,
+      y: (rows * gridSize) / 2,
+      vx: 0,
+      vy: 0,
+      radius: 28 * Math.pow(initMapScale, 0.78),
+      eyeLookX: -1,
+      eyeLookY: 0,
+      pulse: 0,
+      angerPulse: 0,
+      tremor: 0
+    } : null;
     if (oneMinVictoryTimeoutId) {
       clearTimeout(oneMinVictoryTimeoutId);
       oneMinVictoryTimeoutId = null;
@@ -66630,6 +66891,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinAlienPrimeFlash = null;
     oneMinAlienDropStage = -1;
     oneMinAlienBoss = null;
+    oneMinZombiePatient = null;
+    oneMinZombieStageTracker = -1;
+    oneMinZombieMutLevel = 0;
   }
 
   // =========================================================================
@@ -67506,6 +67770,673 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // =========================================================================
+  // LEVEL 3 ENGINE ("HOW A ZOMBIE OUTBREAK STARTS" — WARD 67 QUARANTINE)
+  // Patient Zero Evolution, DNA Mutation, Flatline 0:43, Inverted ECG & R0=3
+  // =========================================================================
+  function spawnZombieStageAttack(stageIdx, beatStep, arenaW, arenaH, p) {
+    const { cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy } = p;
+    const pz = oneMinZombiePatient;
+    const bx = pz ? pz.x : cx;
+    const by = pz ? pz.y : cy;
+    const pulsePatient = () => {
+      if (pz) {
+        pz.angerPulse = 1.0;
+        pz.tremor = 1.0;
+      }
+    };
+
+    switch (stageIdx) {
+      case 0: { // HEARTBEAT (0-6.7s): ECG PQRST Sonar Charge + Bio-Vial Bombs & Guided Edge Pulses
+        if (beatStep === 2 || beatStep === 5) {
+          pulsePatient();
+          oneMinShockwaves.push({
+            cx: bx, cy: by,
+            radius: 10 * mapScale,
+            maxRadius: 95 * mapScale,
+            speed: 135 * mapScale,
+            thickness: 3.5 * mapScale,
+            color: "#00e676",
+            alpha: 0.55
+          });
+        }
+        if (beatStep < 8) break;
+        if (beatStep === 8 || beatStep === 20) {
+          pulsePatient();
+          const aimX = cx + ((beatStep === 8) ? (arenaW * 0.14) : (-arenaW * 0.14));
+          const aimY = cy + ((beatStep === 8) ? (-arenaH * 0.14) : (arenaH * 0.14));
+          const a = Math.atan2(aimY - by, aimX - bx);
+          const fragCount = Math.max(5, Math.min(16, Math.round(8 * countMult * countScale)));
+          oneMinBullets.push({
+            x: bx + Math.cos(a) * 18 * mapScale,
+            y: by + Math.sin(a) * 18 * mapScale,
+            vx: Math.cos(a) * (86 * speedMult),
+            vy: Math.sin(a) * (86 * speedMult),
+            radius: 19.5 * bulletSizeMult,
+            color: "#00e676",
+            glow: "#ffffff",
+            shape: "clusterBomb",
+            isClusterBomb: true,
+            fuseTimer: 1.05,
+            fuseMax: 1.05,
+            fragCount: fragCount,
+            fragSpeed: 128 * speedMult,
+            fragColor: "#00e676",
+            fragAltColor: "#69f0ae",
+            fragShapeA: "comet",
+            fragShapeB: "orbCore",
+            rot: 0,
+            rotSpeed: 3.5,
+            spawnGrace: 0.25,
+            life: 2.6
+          });
+        } else if (beatStep === 14 || beatStep === 26) {
+          const colsN = Math.max(3, Math.min(7, Math.round(4.0 * countMult * Math.pow(mapScale, 0.72))));
+          const fromTop = (beatStep === 14);
+          const warnT = (oneMinDifficulty === "easy") ? 0.65 : 0.48;
+          for (let i = 0; i < colsN; i++) {
+            const xFrac = 0.16 + 0.68 * ((i + 0.5) / colsN);
+            oneMinBullets.push({
+              x: arenaW * xFrac,
+              y: fromTop ? (22 * mapScale) : (arenaH - 22 * mapScale),
+              vx: 0,
+              vy: (fromTop ? 1 : -1) * (96 * speedMult),
+              radius: 9.6 * bulletSizeMult,
+              color: "#00e676",
+              glow: "#b9f6ca",
+              shape: "crescent",
+              rot: fromTop ? Math.PI : 0,
+              rotSpeed: 0,
+              warnTimer: warnT,
+              warnMax: warnT,
+              life: 6.2
+            });
+          }
+        }
+        break;
+      }
+      case 1: { // BREATHING (6.7-13.4s): Ventilator Capacitor Bombs + 4-Corner Orbs + Rail Lasers
+        if (beatStep % 8 === 0) {
+          pulsePatient();
+          const a = beatStep * 0.42;
+          const fragCount = Math.max(6, Math.min(18, Math.round(9 * countMult * countScale)));
+          oneMinBullets.push({
+            x: bx, y: by,
+            vx: Math.cos(a) * (102 * speedMult),
+            vy: Math.sin(a) * (102 * speedMult),
+            radius: 19.5 * bulletSizeMult,
+            color: "#ffdd44",
+            glow: "#ffffff",
+            shape: "clusterBomb",
+            isClusterBomb: true,
+            fuseTimer: 0.70,
+            fuseMax: 0.70,
+            fragCount: fragCount,
+            fragSpeed: 152 * speedMult,
+            fragColor: "#ffdd44",
+            fragAltColor: "#ffe57f",
+            fragShapeA: "crescent",
+            fragShapeB: "orbCore",
+            rot: 0,
+            rotSpeed: -4.2,
+            life: 2.2
+          });
+        } else if (beatStep % 4 === 2) {
+          const corners = [
+            { x: arenaW * 0.08, y: arenaH * 0.12 },
+            { x: arenaW * 0.92, y: arenaH * 0.88 },
+            { x: arenaW * 0.92, y: arenaH * 0.12 },
+            { x: arenaW * 0.08, y: arenaH * 0.88 }
+          ];
+          const src = corners[Math.floor(beatStep / 4) % 4];
+          const arms = Math.max(2, Math.min(5, Math.round(3.0 * countMult * Math.pow(mapScale, 0.5))));
+          const baseAim = Math.atan2(by - src.y, bx - src.x);
+          oneMinBullets.push({
+            x: src.x, y: src.y, vx: 0, vy: 0,
+            radius: 16.5 * bulletSizeMult,
+            color: "#ffdd44",
+            glow: "#ffffff",
+            shape: "clusterBomb",
+            isClusterBomb: true,
+            noExplosionRing: true,
+            fuseTimer: 0.38,
+            fuseMax: 0.38,
+            spawnGrace: 0.40,
+            fragCount: arms,
+            fragSpeed: 155 * speedMult,
+            aimAngle: baseAim,
+            fanSpread: 0.34,
+            fragColor: "#ffdd44",
+            fragAltColor: "#ffffff",
+            fragShapeA: "trident",
+            fragShapeB: "orbCore",
+            rot: baseAim,
+            rotSpeed: 5.0,
+            life: 1.5
+          });
+        }
+        if (beatStep === 16) {
+          pulsePatient();
+          pushHazardRing(bx, by, 14 * mapScale, Math.max(arenaW, arenaH) * 0.46, cfg.shockwaveSpd * 0.92 * mapScale, 5.5 * mapScale, "#ffdd44", 0.85);
+          [0.22, 0.78].forEach(yf => pushHazardLaser(0, arenaH * yf, arenaW, arenaH * yf, laserWidthBase * 0.85, "#ffdd44", cfg.laserWarnTime, 0.28));
+        }
+        break;
+      }
+      case 2: { // PULSE OX (13.4-20.1s): SpO2 LOW Stepped Staircase Drops & Hypoxia Scan Lasers
+        const grooveStep = (beatStep >= 16) ? 4 : 6;
+        if (beatStep % grooveStep === 0) {
+          const baseLanes = (oneMinDifficulty === "insane") ? 11 : (oneMinDifficulty === "hard" ? 9 : (oneMinDifficulty === "easy" ? 5 : 7));
+          const laneCount = Math.max(5, Math.round(baseLanes * Math.pow(mapScale, 0.82)));
+          const safeLane = Math.floor(((beatStep * 3 + 4) % Math.max(1, laneCount - 2)));
+          const laneW = arenaW / laneCount;
+          const dropSpd = (beatStep >= 16 ? 185 : 148) * speedMult;
+          const usePixel = (Math.floor(beatStep / grooveStep) % 2 === 0);
+          for (let l = 0; l < laneCount; l++) {
+            if (l === safeLane || l === safeLane + 1) continue;
+            if (oneMinDifficulty === "easy" && (l + Math.floor(beatStep / grooveStep)) % 2 === 1) continue;
+            oneMinBullets.push({
+              x: l * laneW + laneW / 2,
+              y: -14 * mapScale,
+              vx: 0,
+              vy: dropSpd,
+              radius: 9.2 * bulletSizeMult,
+              color: (l % 2 === 0) ? "#00e5ff" : "#38bdf8",
+              glow: "#e0f7fa",
+              shape: usePixel ? "pixel" : "diamond",
+              rot: 0,
+              rotSpeed: usePixel ? 0 : 4.0,
+              life: 4.8
+            });
+          }
+        }
+        if (beatStep === 10) {
+          [0.24, 0.76].forEach(xf => pushHazardLaser(arenaW * xf, 0, arenaW * xf, arenaH, laserWidthBase * 0.88, "#00e5ff", cfg.laserWarnTime, 0.28));
+        } else if (beatStep === 22) {
+          pulsePatient();
+          pushHazardLaser(0, cy, arenaW, cy, laserWidthBase * 0.92, "#38bdf8", cfg.laserWarnTime, 0.28);
+          pushHazardRing(cx, cy, 16 * mapScale, Math.max(arenaW, arenaH) * 0.50, cfg.shockwaveSpd * mapScale, 5.5 * mapScale, "#00e5ff", 0.84);
+        }
+        if (beatStep >= 16 && beatStep % 4 === 2) {
+          const sideN = Math.max(2, Math.min(6, Math.round(3.0 * countMult * Math.pow(mapScale, 0.65))));
+          const fromRight = (Math.floor(beatStep / 4) % 2 === 1);
+          const spd = 160 * speedMult;
+          for (let i = 0; i < sideN; i++) {
+            const sy = arenaH * (0.18 + 0.64 * ((i + 0.5) / sideN));
+            oneMinBullets.push({
+              x: fromRight ? arenaW + 16 : -16,
+              y: sy,
+              vx: (fromRight ? -1 : 1) * spd,
+              vy: 0,
+              radius: 8.8 * bulletSizeMult,
+              color: "#00e5ff",
+              glow: "#ffffff",
+              shape: "chevron",
+              rot: fromRight ? -Math.PI / 2 : Math.PI / 2,
+              rotSpeed: 0,
+              life: 5.5
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // FEVER (20.1-26.8s): 41.4°C TEMP HIGH Heat Spikes, Trembling Fever Rings & Lasers
+        if (beatStep % 8 === 0) {
+          pulsePatient();
+          const diag = (Math.floor(beatStep / 8) % 2 === 1);
+          if (diag) {
+            pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.90, "#ffaa00", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.90, "#ffaa00", cfg.laserWarnTime, 0.28);
+          } else {
+            pushHazardLaser(0, by, arenaW, by, laserWidthBase * 0.90, "#ffdd44", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(bx, 0, bx, arenaH, laserWidthBase * 0.90, "#ffaa00", cfg.laserWarnTime, 0.28);
+          }
+          pushHazardRing(bx, by, 14 * mapScale, Math.max(arenaW, arenaH) * 0.58, cfg.shockwaveSpd * 1.10 * mapScale, 6.0 * mapScale, "#ffaa00", 0.88);
+        } else if (beatStep % 4 === 2) {
+          const perSide = Math.max(2, Math.min(6, Math.round(3.2 * countMult * Math.pow(mapScale, 0.58))));
+          const spd = 165 * speedMult;
+          const aOff = beatStep * 0.25;
+          for (let k = 0; k < perSide * 2; k++) {
+            const a = aOff + (k * Math.PI * 2 / (perSide * 2));
+            oneMinBullets.push({
+              x: bx + Math.cos(a) * 18 * mapScale,
+              y: by + Math.sin(a) * 18 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 9.2 * bulletSizeMult,
+              color: (k % 2 === 0) ? "#ffaa00" : "#ff6d00",
+              glow: "#ffffff",
+              shape: (k % 2 === 0) ? "starburst" : "fang",
+              rot: a + Math.PI / 2,
+              rotSpeed: (k % 2 === 0) ? 6.0 : 0,
+              life: 5.0
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // INCUBATION (26.8-33.5s): GENOME 02->16/16 NOT HUMAN Double Helix & Mutation Bullets
+        const genSteps = [1, 9, 17, 25];
+        const gIdx = genSteps.indexOf(beatStep);
+        if (gIdx !== -1) {
+          pulsePatient();
+          const labels = ["DNA 02/16", "DNA 04/16", "DNA 08/16", "NOT HUMAN"];
+          oneMinAlienPrimeFlash = { label: labels[gIdx], color: (gIdx >= 3) ? "#ff1744" : "#ff3d71", life: 1.0, maxLife: 1.0 };
+          pushHazardRing(bx, by, 16 * mapScale, Math.max(arenaW, arenaH) * 0.56, cfg.shockwaveSpd * mapScale, 5.8 * mapScale, "#ff3d71", 0.86);
+        }
+        if (beatStep % 4 === 0) {
+          const basePairs = Math.max(3, Math.min(10, Math.round(4.8 * countMult * Math.pow(mapScale, 0.72))));
+          const spd = 152 * speedMult;
+          const spinA = beatStep * 0.34;
+          for (let i = 0; i < basePairs; i++) {
+            const a1 = spinA + (i * Math.PI * 2 / basePairs);
+            const isMutant = (i % 2 === 0);
+            oneMinBullets.push({
+              x: bx + Math.cos(a1) * 16 * mapScale,
+              y: by + Math.sin(a1) * 16 * mapScale,
+              vx: Math.cos(a1) * spd,
+              vy: Math.sin(a1) * spd,
+              radius: 9.2 * bulletSizeMult,
+              color: isMutant ? "#ff3d71" : "#00ff88",
+              glow: "#ffffff",
+              shape: (i % 3 === 0) ? "dnaNode" : "orbCore",
+              rot: a1,
+              rotSpeed: isMutant ? 5.5 : -5.5,
+              life: 5.2
+            });
+          }
+        }
+        if (beatStep === 12 || beatStep === 24) {
+          pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.88, "#ff3d71", cfg.laserWarnTime, 0.28);
+          pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.88, "#00ff88", cfg.laserWarnTime, 0.28);
+        }
+        break;
+      }
+      case 5: { // THE BITE (33.5-40.2s): ECG LEADS OFF · HR 159 · Step Spike Fangs & Acid Ward Lasers
+        if (beatStep % 4 === 0) {
+          const lanes = Math.max(3, Math.min(9, Math.round(5.0 * countMult * Math.pow(mapScale, 0.62))));
+          const fromLeft = (Math.floor(beatStep / 4) % 2 === 0);
+          const spd = 192 * speedMult;
+          const warnT = (oneMinDifficulty === "easy") ? 0.38 : 0.28;
+          for (let i = 0; i < lanes; i++) {
+            const yFrac = 0.14 + 0.72 * ((i + 0.5) / lanes);
+            oneMinBullets.push({
+              x: fromLeft ? (20 * mapScale) : (arenaW - 20 * mapScale),
+              y: arenaH * yFrac,
+              vx: (fromLeft ? 1 : -1) * spd,
+              vy: Math.sin(beatStep + i) * 28 * speedMult,
+              radius: 9.4 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#66ff44" : "#ff1744",
+              glow: "#ffffff",
+              shape: (i % 2 === 0) ? "fang" : "trident",
+              rot: fromLeft ? (Math.PI / 2) : (-Math.PI / 2),
+              rotSpeed: 0,
+              warnTimer: warnT,
+              warnMax: warnT,
+              life: 5.0
+            });
+          }
+        }
+        if (beatStep === 8 || beatStep === 20) {
+          pulsePatient();
+          oneMinAlienPrimeFlash = { label: "LEADS OFF!", color: "#66ff44", life: 0.90, maxLife: 0.90 };
+          pushHazardRing(bx, by, 16 * mapScale, Math.max(arenaW, arenaH) * 0.62, cfg.shockwaveSpd * 1.15 * mapScale, 6.2 * mapScale, "#66ff44", 0.88);
+          [0.24, 0.50, 0.76].forEach(xf => pushHazardLaser(arenaW * xf, 0, arenaW * xf, arenaH, laserWidthBase * 0.86, "#66ff44", cfg.laserWarnTime, 0.28));
+        }
+        if (beatStep === 16) {
+          const fragN = Math.max(6, Math.min(16, Math.round(9 * countMult * countScale)));
+          oneMinBullets.push({
+            x: cx, y: cy, vx: 0, vy: 0,
+            radius: 19 * bulletSizeMult,
+            color: "#ff1744",
+            glow: "#66ff44",
+            shape: "clusterBomb",
+            isClusterBomb: true,
+            fuseTimer: 0.52,
+            fuseMax: 0.52,
+            fragCount: fragN,
+            fragSpeed: 165 * speedMult,
+            fragColor: "#66ff44",
+            fragAltColor: "#ff1744",
+            fragShapeA: "biohazard",
+            fragShapeB: "fang",
+            rot: 0,
+            rotSpeed: 6.5,
+            life: 2.0
+          });
+        }
+        break;
+      }
+      case 6: { // FLATLINE (40.2-46.9s): ASYSTOLE TIME OF DEATH 0:43 · Exponentially Decaying Pulses
+        if (beatStep === 12) {
+          oneMinAlienPrimeFlash = { label: "DEATH 0:43", color: "#80cbc4", life: 1.2, maxLife: 1.2 };
+          pushHazardRing(cx, cy, 18 * mapScale, Math.max(arenaW, arenaH) * 0.64, cfg.shockwaveSpd * 0.85 * mapScale, 6.0 * mapScale, "#80cbc4", 0.85);
+        }
+        if (beatStep % 8 === 0 && beatStep <= 20) {
+          const decayFrac = 1 - (beatStep / 28);
+          const count = Math.max(4, Math.min(12, Math.round(8 * decayFrac * Math.max(0.75, countMult) * Math.pow(mapScale, 0.65))));
+          const spd = Math.max(85, 145 * decayFrac) * speedMult;
+          for (let i = 0; i < count; i++) {
+            const a = (i * Math.PI * 2 / count) + beatStep * 0.18;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * (arenaW * 0.34),
+              y: cy + Math.sin(a) * (arenaH * 0.34),
+              vx: -Math.cos(a) * spd,
+              vy: -Math.sin(a) * spd,
+              radius: 9.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#80cbc4" : "#b2dfdb",
+              glow: "#ffffff",
+              shape: (i % 2 === 0) ? "pulseRing" : "diamond",
+              rot: a,
+              rotSpeed: -4.0,
+              life: 4.8
+            });
+          }
+        }
+        if (beatStep === 8 || beatStep === 20) {
+          [0.25, 0.75].forEach(yf => pushHazardLaser(0, arenaH * yf, arenaW, arenaH * yf, laserWidthBase * 0.88, "#80cbc4", cfg.laserWarnTime, 0.28));
+        }
+        break;
+      }
+      case 7: { // IT WAKES (46.9-53.6s): THE HEART STARTED AGAIN · h(t)->-h(t) Inverted Blood ECG
+        if (beatStep % 8 === 0) {
+          pulsePatient();
+          if (beatStep === 0) {
+            oneMinAlienPrimeFlash = { label: "-h(t) WAKES!", color: "#ff1744", life: 1.0, maxLife: 1.0 };
+          }
+          const pat = Math.floor(beatStep / 8) % 2;
+          if (pat === 0) {
+            pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.96, "#ff1744", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.96, "#ff1744", cfg.laserWarnTime, 0.28);
+          } else {
+            pushHazardLaser(0, by, arenaW, by, laserWidthBase * 0.96, "#ff1744", cfg.laserWarnTime, 0.28);
+            pushHazardLaser(bx, 0, bx, arenaH, laserWidthBase * 0.96, "#ff6d00", cfg.laserWarnTime, 0.28);
+          }
+          pushHazardRing(bx, by, 14 * mapScale, Math.max(arenaW, arenaH) * 0.70, cfg.shockwaveSpd * 1.25 * mapScale, 6.8 * mapScale, "#ff1744", 0.92);
+        }
+        // Inverted blood fangs surging downward & upward simultaneously
+        if (beatStep % 6 === 2) {
+          const colsN = Math.max(4, Math.min(11, Math.round(5.6 * countMult * Math.pow(mapScale, 0.60))));
+          const spd = 178 * speedMult;
+          const upWave = (Math.floor(beatStep / 6) % 2 === 1);
+          for (let i = 0; i < colsN; i++) {
+            const xf = 0.10 + 0.80 * ((i + 0.5) / colsN);
+            oneMinBullets.push({
+              x: arenaW * xf,
+              y: upWave ? arenaH - 14 * mapScale : 14 * mapScale,
+              vx: 0,
+              vy: (upWave ? -1 : 1) * spd,
+              radius: 9.6 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#ff1744" : "#ffffff",
+              glow: "#ff8a80",
+              shape: (i % 2 === 0) ? "fang" : "biohazard",
+              rot: upWave ? 0 : Math.PI,
+              rotSpeed: (i % 2 === 0) ? 0 : 6.0,
+              life: 4.8
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // R0 > 1 (53.6-60.3s): WARD 67 R0=3 · Continuous Rotating Biohazard Laser + GEN 1..5 Split Bombs
+        if (beatStep < 26 && !oneMinLasers.some(l => l.isRotating)) {
+          pulsePatient();
+          const armPairs = (oneMinDifficulty === "easy") ? 1 : 2;
+          const rotSpd = (oneMinDifficulty === "easy") ? 0.68 : ((oneMinDifficulty === "normal") ? 0.86 : ((oneMinDifficulty === "hard") ? 1.02 : 1.16));
+          const beamLen = Math.max(arenaW, arenaH) * 0.88;
+          const warnT = Math.max(0.80, cfg.laserWarnTime * 1.15);
+          for (let arm = 0; arm < armPairs; arm++) {
+            const initA = -Math.PI / 2 + (arm * (Math.PI / armPairs));
+            oneMinLasers.push({
+              isRotating: true,
+              anchorZombie: true,
+              angle: initA,
+              rotSpeed: rotSpd,
+              beamLen: beamLen,
+              ox: bx, oy: by,
+              x1: bx - Math.cos(initA) * beamLen,
+              y1: by - Math.sin(initA) * beamLen,
+              x2: bx + Math.cos(initA) * beamLen,
+              y2: by + Math.sin(initA) * beamLen,
+              width: laserWidthBase * 0.92,
+              state: "warning",
+              warningTimer: warnT,
+              fireTimer: 6.4,
+              color: (arm % 2 === 0) ? "#ff2a55" : "#ff6d00"
+            });
+          }
+        }
+        const genTicks = [1, 7, 13, 19, 25];
+        const gIdx = genTicks.indexOf(beatStep);
+        if (gIdx !== -1) {
+          pulsePatient();
+          const genLabels = ["GEN 1 · 2", "GEN 2 · 6", "GEN 3 · 18", "GEN 4 · 54", "GEN 5 · 162"];
+          oneMinAlienPrimeFlash = { label: genLabels[gIdx], color: "#ff2a55", life: 0.92, maxLife: 0.92 };
+          // Exponential 3-branching carrier bomb (fragCount multiples of 3!)
+          const fragN = Math.max(3, Math.min(15, Math.round((3 + gIdx * 1.5) * countMult * Math.pow(mapScale, 0.58))));
+          const burstSpd = 152 * speedMult;
+          const aAim = gIdx * 0.65;
+          oneMinBullets.push({
+            x: bx + Math.cos(aAim) * 20 * mapScale,
+            y: by + Math.sin(aAim) * 20 * mapScale,
+            vx: Math.cos(aAim) * (95 * speedMult),
+            vy: Math.sin(aAim) * (95 * speedMult),
+            radius: 18.5 * bulletSizeMult,
+            color: "#ff2a55",
+            glow: "#ffffff",
+            shape: "clusterBomb",
+            isClusterBomb: true,
+            fuseTimer: 0.55,
+            fuseMax: 0.55,
+            fragCount: fragN,
+            fragSpeed: burstSpd,
+            fragColor: "#ff2a55",
+            fragAltColor: "#66ff44",
+            fragShapeA: "biohazard",
+            fragShapeB: "fang",
+            rot: aAim,
+            rotSpeed: 6.0,
+            life: 2.2
+          });
+          if (gIdx % 2 === 0) {
+            pushHazardRing(bx, by, 16 * mapScale, Math.max(arenaW, arenaH) * 0.62, cfg.shockwaveSpd * 1.12 * mapScale, 6.0 * mapScale, "#ff2a55", 0.88);
+          }
+          if (beatStep === 13) {
+            [0.14, 0.86].forEach(yf => pushHazardLaser(0, arenaH * yf, arenaW, arenaH * yf, laserWidthBase * 0.86, "#ff2a55", cfg.laserWarnTime, 0.28));
+          } else if (beatStep === 19) {
+            [0.14, 0.86].forEach(xf => pushHazardLaser(arenaW * xf, 0, arenaW * xf, arenaH, laserWidthBase * 0.86, "#ff6d00", cfg.laserWarnTime, 0.28));
+          }
+        }
+        break;
+      }
+      case 9: { // OUTBREAK (60.3-67.0s): SHATTERED SCREEN · CONTAINMENT BREACH · HR 240 · INF 0308
+        oneMinWallContractFrac = 0;
+        if (beatStep <= 2 && oneMinAlienSaucers.filter(s => s.hoverFleet).length === 0) {
+          [0.16, 0.84].forEach((xf, idx) => {
+            oneMinAlienSaucers.push({
+              x: arenaW * xf,
+              y: -30 * mapScale,
+              vx: 0,
+              vy: 165 * speedMult,
+              targetY: arenaH * 0.17,
+              radius: 22 * Math.pow(mapScale, 0.8),
+              color: (idx === 0) ? "#ff0033" : "#66ff44",
+              brakeMode: false,
+              hoverFleet: true,
+              fireTimer: 0.55 + idx * 0.30,
+              fireCooldown: (oneMinDifficulty === "easy") ? 1.25 : ((oneMinDifficulty === "insane") ? 0.65 : ((oneMinDifficulty === "hard") ? 0.80 : 0.98)),
+              life: 7.5,
+              maxLife: 7.5,
+              phase: idx * Math.PI
+            });
+          });
+        }
+        if (beatStep % 8 === 0) {
+          pulsePatient();
+          const baseC = (oneMinDifficulty === "easy") ? 6 : ((oneMinDifficulty === "insane") ? 15 : ((oneMinDifficulty === "hard") ? 13 : 10));
+          const count = Math.max(6, Math.min(18, Math.round(baseC * Math.pow(mapScale, 0.68))));
+          const spd = 150 * speedMult;
+          for (let i = 0; i < count; i++) {
+            const a = (i * Math.PI * 2 / count) + (beatStep * 0.22);
+            const isCrimson = (i % 3 === 0);
+            const isWhite = (i % 3 === 1);
+            oneMinBullets.push({
+              x: bx + Math.cos(a) * 20 * mapScale,
+              y: by + Math.sin(a) * 20 * mapScale,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd,
+              radius: 9.8 * bulletSizeMult,
+              color: isCrimson ? "#ff0033" : (isWhite ? "#ffffff" : "#66ff44"),
+              glow: "#ff8a80",
+              shape: isCrimson ? "biohazard" : (isWhite ? "nova4" : "starburst"),
+              rot: a,
+              rotSpeed: 6.5,
+              life: 5.2,
+              spawnGrace: 0.16
+            });
+          }
+          pushHazardRing(bx, by, 18 * mapScale, Math.max(arenaW, arenaH) * 0.78, cfg.shockwaveSpd * 1.25 * mapScale, 7.5 * mapScale, (beatStep % 16 === 0) ? "#ff0033" : "#66ff44", 0.92);
+        }
+        if (beatStep % 8 === 4) {
+          const baseLanes = (oneMinDifficulty === "insane") ? 10 : (oneMinDifficulty === "hard" ? 8 : (oneMinDifficulty === "easy" ? 5 : 7));
+          const laneCount = Math.max(5, Math.round(baseLanes * Math.pow(mapScale, 0.78)));
+          const stepIdx = Math.floor(beatStep / 8);
+          const safeStart = Math.max(1, Math.min(laneCount - 4, 1 + ((stepIdx * 2) % Math.max(1, laneCount - 4))));
+          const laneW = arenaW / laneCount;
+          const warnT = (oneMinDifficulty === "easy") ? 0.56 : 0.44;
+          for (let l = 0; l < laneCount; l++) {
+            if (l >= safeStart && l <= safeStart + 2) continue;
+            oneMinBullets.push({
+              x: l * laneW + laneW / 2,
+              y: 24 * mapScale,
+              vx: 0,
+              vy: 205 * speedMult,
+              radius: 9.2 * bulletSizeMult,
+              color: (l % 2 === 0) ? "#ff0033" : "#ff6d00",
+              glow: "#ffffff",
+              shape: (l % 2 === 0) ? "fang" : "biohazard",
+              rot: Math.PI,
+              rotSpeed: (l % 2 === 0) ? 0 : 6.0,
+              warnTimer: warnT,
+              warnMax: warnT,
+              life: 4.0
+            });
+          }
+        }
+        if (beatStep === 6) {
+          [0.16, 0.84].forEach(xf => pushHazardLaser(arenaW * xf, 0, arenaW * xf, arenaH, laserWidthBase * 0.92, "#66ff44", cfg.laserWarnTime, 0.30));
+        } else if (beatStep === 18) {
+          pushHazardLaser(0, 0, arenaW, arenaH, laserWidthBase * 0.96, "#ff0033", cfg.laserWarnTime, 0.30);
+          pushHazardLaser(arenaW, 0, 0, arenaH, laserWidthBase * 0.96, "#ff0033", cfg.laserWarnTime, 0.30);
+        } else if (beatStep === 26) {
+          pushHazardLaser(0, cy, arenaW, cy, laserWidthBase * 0.96, "#ffffff", cfg.laserWarnTime, 0.30);
+          pushHazardLaser(cx, 0, cx, arenaH, laserWidthBase * 0.96, "#ff0033", cfg.laserWarnTime, 0.30);
+        }
+        break;
+      }
+    }
+  }
+
+  function updateZombieEntities(dt, arenaW, arenaH, mapScale, speedMult, bulletSizeMult) {
+    const cx = arenaW / 2;
+    const cy = arenaH / 2;
+    if (oneMinZombiePatient) {
+      const pz = oneMinZombiePatient;
+      pz.radius = 28 * Math.pow(Math.max(1.0, mapScale), 0.78);
+      pz.pulse += dt * 4.2;
+      if (pz.angerPulse > 0) pz.angerPulse = Math.max(0, pz.angerPulse - dt * 1.8);
+      if (pz.tremor > 0) pz.tremor = Math.max(0, pz.tremor - dt * 1.5);
+
+      const t = oneMinPlayTime || 0;
+      let tx = cx, ty = cy;
+      if (oneMinStageIdx <= 2) {
+        tx = cx + Math.sin(t * 0.50) * (arenaW * 0.12);
+        ty = cy + Math.cos(t * 0.95) * (arenaH * 0.08);
+      } else if (oneMinStageIdx <= 5) {
+        tx = cx + Math.sin(t * 0.85) * (arenaW * 0.24);
+        ty = cy + Math.cos(t * 0.65) * (arenaH * 0.16);
+      } else if (oneMinStageIdx === 6) {
+        tx = cx; ty = cy;
+      } else if (oneMinStageIdx === 7) {
+        tx = cx + Math.cos(t * 1.25) * (arenaW * 0.28);
+        ty = cy + Math.sin(t * 1.60) * (arenaH * 0.20);
+      } else if (oneMinStageIdx === 8) {
+        tx = cx + Math.sin(t * 0.72) * (arenaW * 0.08);
+        ty = cy + Math.cos(t * 0.72) * (arenaH * 0.06);
+      } else {
+        tx = cx + Math.sin(t * 0.85) * (arenaW * 0.14);
+        ty = arenaH * 0.24 + Math.cos(t * 1.40) * (arenaH * 0.05);
+      }
+      const lerpAmt = Math.min(1, dt * 3.8);
+      pz.vx = (tx - pz.x) * 3.8;
+      pz.vy = (ty - pz.y) * 3.8;
+      pz.x += (tx - pz.x) * lerpAmt;
+      pz.y += (ty - pz.y) * lerpAmt;
+
+      if (worm.body && worm.body[0]) {
+        const hx = (worm.body[0].x + 0.5) * gridSize;
+        const hy = (worm.body[0].y + 0.5) * gridSize;
+        const dx = hx - pz.x;
+        const dy = hy - pz.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1) {
+          pz.eyeLookX = dx / dist;
+          pz.eyeLookY = dy / dist;
+        }
+        if (oneMinPlayTime >= 3.0 && oneMinStageIdx !== 6 && dist <= pz.radius * 0.70) {
+          if (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0) {
+            spawnOneMinGrazeSpark(pz.x, pz.y, "#ff1744", 4);
+          } else {
+            oneMinTakeDamage();
+          }
+        }
+      }
+    }
+
+    if (oneMinAlienPrimeFlash) {
+      oneMinAlienPrimeFlash.life -= dt;
+      if (oneMinAlienPrimeFlash.life <= 0) oneMinAlienPrimeFlash = null;
+    }
+
+    // Reuse wingmen containment drones in Stage 10 cleanly
+    for (let i = oneMinAlienSaucers.length - 1; i >= 0; i--) {
+      const s = oneMinAlienSaucers[i];
+      s.life -= dt;
+      s.phase += dt * 4.0;
+      if (s.hoverFleet) {
+        if (s.y < s.targetY) {
+          s.y = Math.min(s.targetY, s.y + s.vy * dt);
+        } else {
+          s.x += Math.sin(s.phase * 0.7) * 55 * mapScale * dt;
+        }
+      }
+      s.fireTimer -= dt;
+      if (s.fireTimer <= 0) {
+        s.fireTimer = s.fireCooldown || 0.85;
+        const shotN = (oneMinDifficulty === "easy") ? 2 : ((oneMinDifficulty === "insane") ? 3 : 2);
+        const inwardA = (s.x < cx) ? (Math.PI * 0.42) : (Math.PI * 0.58);
+        const spd = 158 * speedMult;
+        for (let k = 0; k < shotN; k++) {
+          const a = inwardA + (k - (shotN - 1) / 2) * 0.24;
+          oneMinBullets.push({
+            x: s.x,
+            y: s.y + s.radius * 0.35,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            radius: 8.6 * bulletSizeMult,
+            color: s.color,
+            glow: "#ffffff",
+            shape: (k % 2 === 0) ? "fang" : "biohazard",
+            rot: a + Math.PI / 2,
+            rotSpeed: (k % 2 === 0) ? 0 : 6.0,
+            spawnGrace: 0.14,
+            life: 4.5
+          });
+        }
+      }
+      if (s.life <= 0) oneMinAlienSaucers.splice(i, 1);
+    }
+  }
+
+  // =========================================================================
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
@@ -67523,7 +68454,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // Số lượng đạn cân bằng theo độ khó & diện tích bản đồ (giảm bớt đạn cho độ khó thấp)
     const diffCountMult = cfg.densityMult || 0.85;
-    const countScale = Math.pow(Math.max(1.0, mapScale), (oneMinLevel === "alien") ? 0.90 : 1.05);
+    const countScale = Math.pow(Math.max(1.0, mapScale), (oneMinLevel === "alien" || oneMinLevel === "zombie") ? 0.90 : 1.05);
     const countMult = diffCountMult;
 
     // Độ dày và số làn tia laser tăng theo cấp số nhân cho bản đồ lớn
@@ -67536,6 +68467,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     if (oneMinLevel === "alien") {
       return spawnAlienStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
+    if (oneMinLevel === "zombie") {
+      return spawnZombieStageAttack(stageIdx, beatStep, arenaW, arenaH, {
         cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
       });
     }
@@ -68476,7 +69412,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinWallContractFrac = 0;
       }
 
-      // Trigger Supernova / Arrival climax flash on reaching stage 9, plus Alien Stage 5 Drop flash
+      // Trigger Supernova / Arrival / Outbreak climax & Zombie Mutation stage evolution announcements
       if (oneMinLevel === "alien" && oneMinStageIdx !== oneMinAlienDropStage) {
         oneMinAlienDropStage = oneMinStageIdx;
         if (oneMinStageIdx === 5) {
@@ -68485,6 +69421,26 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinFloatingBanners.push({ text: "⚡ DOPPLER SHIFT · IT'S COMING! ⚡", color: "#38bdf8", x: cx, y: cy - 42 * mapScale, life: 1.8, maxLife: 1.8 });
         } else if (oneMinStageIdx === 9) {
           oneMinFloatingBanners.push({ text: "👽 THEY'RE HERE · HẠM ĐỘI ĐĨA BAY! 🛸", color: "#00ffa3", x: cx, y: cy - 42 * mapScale, life: 2.0, maxLife: 2.0 });
+        }
+      }
+      if (oneMinLevel === "zombie") {
+        oneMinZombieMutLevel = (oneMinStageIdx <= 1) ? 0 : (oneMinStageIdx <= 3 ? 1 : (oneMinStageIdx <= 5 ? 2 : (oneMinStageIdx <= 7 ? 3 : 4)));
+        if (oneMinStageIdx !== oneMinZombieStageTracker) {
+          oneMinZombieStageTracker = oneMinStageIdx;
+          if (oneMinStageIdx === 2) {
+            oneMinFloatingBanners.push({ text: "🩺 BIẾN ĐỔI GĐ II · SpO2 THẤP & SỐT CAO!", color: "#ffaa00", x: cx, y: cy - 40 * mapScale, life: 1.8, maxLife: 1.8 });
+          } else if (oneMinStageIdx === 4) {
+            oneMinScreenFlash = 0.35;
+            oneMinFloatingBanners.push({ text: "🧬 BIẾN ĐỔI GĐ III · ĐỘT BIẾN GEN 16/16!", color: "#ff3d71", x: cx, y: cy - 40 * mapScale, life: 1.9, maxLife: 1.9 });
+          } else if (oneMinStageIdx === 6) {
+            oneMinFloatingBanners.push({ text: "📉 ASYSTOLE · TIME OF DEATH 0:43...", color: "#80cbc4", x: cx, y: cy - 40 * mapScale, life: 2.0, maxLife: 2.0 });
+          } else if (oneMinStageIdx === 7) {
+            oneMinScreenFlash = 0.72;
+            screenShake = 28;
+            oneMinFloatingBanners.push({ text: "👁 BIẾN ĐỔI GĐ IV · HỒI SINH UNDEAD h(t)→-h(t)!", color: "#ff1744", x: cx, y: cy - 42 * mapScale, life: 2.2, maxLife: 2.2 });
+          } else if (oneMinStageIdx === 9) {
+            oneMinFloatingBanners.push({ text: "☣ GĐ V CỰC ĐẠI · OUTBREAK WARD 67! 🧟", color: "#ff0033", x: cx, y: cy - 42 * mapScale, life: 2.2, maxLife: 2.2 });
+          }
         }
       }
       if (oneMinStageIdx === 9 && !oneMinSupernovaTriggered) {
@@ -68510,6 +69466,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       if (oneMinLevel === "alien") {
         const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
         updateAlienEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
+      } else if (oneMinLevel === "zombie") {
+        const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
+        updateZombieEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
       }
 
       // Đảm bảo giun không bị kẹt ngoài ranh giới khi tường đấu trường thu hẹp ở Màn 8-9
@@ -68597,6 +69556,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinAlienTractor = null;
         oneMinAlienPrimeFlash = null;
         oneMinAlienBoss = null;
+        oneMinZombiePatient = null;
         oneMinWallContractFrac = 0;
         oneMinVictoryCore = {
           x: cx,
@@ -68608,8 +69568,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         screenShake = 24;
         playSound("powerup");
         oneMinFloatingBanners.push({
-          text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟",
-          color: (oneMinLevel === "alien") ? "#00ffa3" : "#00e5ff",
+          text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟"),
+          color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : "#00e5ff"),
           x: cx,
           y: cy - 38 * mapScale,
           life: 3.5,
@@ -68723,8 +69683,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           l.state = "firing";
           l.fireTimer = Math.min(l.fireTimer, 0.08);
         }
-        const ox = (l.anchorBoss && oneMinAlienBoss) ? oneMinAlienBoss.x : cx;
-        const oy = (l.anchorBoss && oneMinAlienBoss) ? oneMinAlienBoss.y : cy;
+        const ox = (l.anchorBoss && oneMinAlienBoss)
+          ? oneMinAlienBoss.x
+          : ((l.anchorZombie && oneMinZombiePatient) ? oneMinZombiePatient.x : cx);
+        const oy = (l.anchorBoss && oneMinAlienBoss)
+          ? oneMinAlienBoss.y
+          : ((l.anchorZombie && oneMinZombiePatient) ? oneMinZombiePatient.y : cy);
         const effRotSpd = (l.state === "warning") ? (l.rotSpeed * 0.35) : l.rotSpeed;
         l.angle += effRotSpd * dt;
         const bLen = l.beamLen || Math.max(arenaW, arenaH) * 0.88;
@@ -69826,6 +70790,364 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.restore();
   }
 
+  function drawZombieArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+    const stColor = stage.color || "#00e676";
+    const sIdx = oneMinStageIdx || 0;
+    const sProg = oneMinStageProgress || 0;
+
+    // 1. Live Quarantine Ward 67 Telemetry Strip (exact video vitals: HR, SpO2, TEMP, INFECTED)
+    if (!isGfxUltraLow) {
+      targetCtx.strokeStyle = (sIdx >= 7) ? "rgba(255, 23, 68, 0.08)" : "rgba(0, 230, 118, 0.06)";
+      targetCtx.lineWidth = 1;
+      const step = 42 * uiScale;
+      targetCtx.beginPath();
+      for (let x = step; x < gw; x += step) {
+        targetCtx.moveTo(x, 0); targetCtx.lineTo(x, gh);
+      }
+      for (let y = step; y < gh; y += step) {
+        targetCtx.moveTo(0, y); targetCtx.lineTo(gw, y);
+      }
+      targetCtx.stroke();
+    }
+
+    const hrVals = [72, 76, 84, 126, 132, 159, Math.max(0, Math.round(72 * Math.max(0, 1 - sProg * 1.4))), 188, 210, 240];
+    const spo2Vals = [98, 98, Math.max(84, Math.round(97 - sProg * 13)), 84, 84, 71, Math.max(0, Math.round(71 * Math.max(0, 1 - sProg * 1.3))), 0, 0, 0];
+    const tempVals = ["37.0", "37.0", "37.1", (37.4 + sProg * 4.0).toFixed(1), "41.6", "41.6", "38.7", "31.8", "31.8", "31.8"];
+    const infVals = ["0001", "0001", "0001", "0001", "0001", (sProg > 0.5 ? "0002" : "0001"), "0002", "0002", String(Math.min(242, Math.round(2 * Math.pow(3, Math.floor(sProg * 5))))).padStart(4, "0"), "0308"];
+
+    targetCtx.font = `bold ${Math.round(10 * uiScale)}px monospace`;
+    targetCtx.textAlign = "center";
+    targetCtx.fillStyle = stColor;
+    targetCtx.globalAlpha = 0.85;
+    targetCtx.fillText(
+      `WARD 67 · BED 07 | HR ${hrVals[sIdx]} · SpO2 ${spo2Vals[sIdx]}% · TEMP ${tempVals[sIdx]}°C · INFECTED ${infVals[sIdx]}`,
+      cx,
+      Math.max(20 * uiScale, 24)
+    );
+    targetCtx.globalAlpha = 1.0;
+
+    // 2. Stage 4 ("INCUBATION"): Rotating Double Helix DNA Rewriting Green -> Crimson (02 OF 16 -> 16 OF 16 NOT HUMAN)
+    if (sIdx === 4 && !isGfxUltraLow) {
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.28;
+      const rungs = 16;
+      const mutCount = Math.max(2, Math.min(16, Math.round(2 * Math.pow(2, sProg * 3))));
+      const dnaW = gw * 0.68;
+      const dnaStart = gw * 0.16;
+      const dnaAmp = 52 * uiScale;
+      for (let i = 0; i < rungs; i++) {
+        const px = dnaStart + (i / (rungs - 1)) * dnaW;
+        const ph = pulseT * 2.2 + i * 0.45;
+        const y1 = cy - Math.sin(ph) * dnaAmp;
+        const y2 = cy + Math.sin(ph) * dnaAmp;
+        const isMut = (i < mutCount);
+        targetCtx.strokeStyle = isMut ? "#ff3d71" : "#00ff88";
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(px, y1);
+        targetCtx.lineTo(px, y2);
+        targetCtx.stroke();
+        [y1, y2].forEach(yy => {
+          targetCtx.fillStyle = isMut ? "#ff3d71" : "#00ff88";
+          targetCtx.beginPath();
+          targetCtx.arc(px, yy, Math.max(2, 3.6 * uiScale), 0, Math.PI * 2);
+          targetCtx.fill();
+        });
+      }
+      targetCtx.restore();
+    }
+
+    // 3. Stage 8 ("R0 > 1 · IT'S SPREADING"): 3-Branching Exponential Infection Tree (GEN 1..5 -> 0242)
+    if (sIdx === 8 && !isGfxUltraLow) {
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.25;
+      targetCtx.strokeStyle = "#ff2a55";
+      targetCtx.fillStyle = "#ff2a55";
+      targetCtx.lineWidth = 1.4 * uiScale;
+      const levels = Math.min(4, 1 + Math.floor(sProg * 4));
+      const drawBranch = (x0, y0, spanY, depth) => {
+        if (depth > levels) return;
+        const nextX = x0 + (gw * 0.15);
+        for (let k = -1; k <= 1; k++) {
+          const nextY = y0 + k * spanY;
+          targetCtx.beginPath();
+          targetCtx.moveTo(x0, y0);
+          targetCtx.lineTo(nextX, nextY);
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.arc(nextX, nextY, Math.max(1.5, (4.5 - depth) * uiScale), 0, Math.PI * 2);
+          targetCtx.fill();
+          drawBranch(nextX, nextY, spanY * 0.34, depth + 1);
+        }
+      };
+      drawBranch(gw * 0.14, cy, gh * 0.22, 1);
+      targetCtx.restore();
+    }
+
+    // 4. Stage 9 ("OUTBREAK"): Shattered CRT Glass Spiderweb Cracks & Quarantine Siren Border
+    if (sIdx === 9 && !isGfxUltraLow) {
+      targetCtx.save();
+      const impactX = gw * 0.64;
+      const impactY = gh * 0.34;
+      targetCtx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+      targetCtx.lineWidth = 1.5 * uiScale;
+      const rays = 11;
+      for (let r = 0; r < rays; r++) {
+        const ang = (r / rays) * Math.PI * 2 + 0.22;
+        const len = (r % 2 === 0 ? 0.55 : 0.38) * Math.max(gw, gh);
+        const mx = impactX + Math.cos(ang + 0.08) * len * 0.42;
+        const my = impactY + Math.sin(ang + 0.08) * len * 0.42;
+        targetCtx.beginPath();
+        targetCtx.moveTo(impactX, impactY);
+        targetCtx.lineTo(mx, my);
+        targetCtx.lineTo(impactX + Math.cos(ang) * len, impactY + Math.sin(ang) * len);
+        targetCtx.stroke();
+      }
+      // Concentric glass fracture rings
+      [0.06, 0.13, 0.22].forEach(fr => {
+        targetCtx.beginPath();
+        targetCtx.arc(impactX, impactY, Math.max(6, Math.min(gw, gh) * fr), 0, Math.PI * 2);
+        targetCtx.stroke();
+      });
+
+      const siren = Math.abs(Math.sin(oneMinPlayTime * 7.5));
+      targetCtx.strokeStyle = `rgba(255, 0, 51, ${0.22 + siren * 0.38})`;
+      targetCtx.lineWidth = (5 + siren * 5) * uiScale;
+      targetCtx.strokeRect(4, 4, gw - 8, gh - 8);
+      targetCtx.restore();
+    }
+
+    // 5. Stage 6 ("FLATLINE") Dim Flicker & Stage 7 Inverted Wake Stamp
+    if (oneMinAlienPrimeFlash && oneMinAlienPrimeFlash.life > 0) {
+      const frac = Math.max(0, oneMinAlienPrimeFlash.life / oneMinAlienPrimeFlash.maxLife);
+      targetCtx.save();
+      targetCtx.globalAlpha = frac * 0.88;
+      targetCtx.strokeStyle = oneMinAlienPrimeFlash.color;
+      targetCtx.lineWidth = 2.6 * uiScale;
+      const haloR = Math.max(12, (58 + (1 - frac) * 90) * starScale);
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, haloR, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.fillStyle = oneMinAlienPrimeFlash.color;
+      targetCtx.font = `900 ${Math.round(28 * uiScale)}px monospace`;
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillText(oneMinAlienPrimeFlash.label, cx, cy - haloR * 0.72);
+      targetCtx.restore();
+    }
+
+    if (stage && stage.formula) {
+      targetCtx.font = `bold ${Math.round(10 * uiScale)}px monospace`;
+      targetCtx.fillStyle = stColor;
+      targetCtx.globalAlpha = 0.82;
+      targetCtx.textAlign = "center";
+      targetCtx.fillText(`// ${stage.formula} //`, cx, gh - 44 * uiScale);
+    }
+    targetCtx.restore();
+  }
+
+  function drawZombiePatientCenter(targetCtx, cx, cy, starScale, stageIdx, stageProg, playTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    const pz = oneMinZombiePatient;
+    const bx = pz ? pz.x : cx;
+    const by = pz ? pz.y : cy;
+    const tremor = (stageIdx === 3 || (pz && pz.tremor > 0.1)) ? Math.sin(playTime * 42) * 2.5 * starScale : 0;
+    const stages = ZOMBIE_OUTBREAK_STAGES;
+    const st = stages[stageIdx] || stages[0];
+    const coreR = Math.max(20, (26 + Math.sin(pulseT * 2.2) * 3.5) * starScale);
+    const isUndead = (stageIdx >= 7);
+    const isDead = (stageIdx === 6 && stageProg > 0.40);
+
+    targetCtx.save();
+    targetCtx.translate(bx + tremor, by);
+
+    // Outer perimeter clearance ring (fair dodge guide)
+    targetCtx.strokeStyle = isUndead ? "rgba(255, 23, 68, 0.58)" : (st.color + "55");
+    targetCtx.lineWidth = 1.6 * starScale;
+    targetCtx.setLineDash([5 * starScale, 5 * starScale]);
+    targetCtx.lineDashOffset = -pulseT * 12;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, Math.max(10, coreR * 1.48), 0, Math.PI * 2);
+    targetCtx.stroke();
+    targetCtx.setLineDash([]);
+
+    // Hospital Bed Capsule & Containment Restraints (restraints lock from Stage 3, break open Stage 7+)
+    const bedW = coreR * 1.9;
+    const bedH = coreR * 1.15;
+    targetCtx.fillStyle = isDead ? "#070b0d" : "#0b1318";
+    targetCtx.strokeStyle = st.color;
+    targetCtx.lineWidth = 2.0 * starScale;
+    targetCtx.fillRect(-bedW / 2, -bedH / 2, bedW, bedH);
+    targetCtx.strokeRect(-bedW / 2, -bedH / 2, bedW, bedH);
+
+    // Restraint straps / broken shackles
+    if (stageIdx >= 3 && stageIdx <= 6) {
+      targetCtx.strokeStyle = "#ffaa00";
+      targetCtx.lineWidth = 2.2 * starScale;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-bedW * 0.42, -bedH * 0.35); targetCtx.lineTo(bedW * 0.42, -bedH * 0.35);
+      targetCtx.moveTo(-bedW * 0.42, bedH * 0.35); targetCtx.lineTo(bedW * 0.42, bedH * 0.35);
+      targetCtx.stroke();
+    } else if (isUndead) {
+      // Crimson undead bio-tendrils & mutated fangs erupting outward
+      targetCtx.strokeStyle = "#ff0033";
+      targetCtx.lineWidth = 2.2 * starScale;
+      for (let k = 0; k < 6; k++) {
+        const ka = pulseT * 0.9 + (k * Math.PI / 3);
+        targetCtx.beginPath();
+        targetCtx.moveTo(Math.cos(ka) * coreR * 0.6, Math.sin(ka) * coreR * 0.6);
+        targetCtx.lineTo(Math.cos(ka) * coreR * 1.38, Math.sin(ka) * coreR * 1.38);
+        targetCtx.stroke();
+      }
+    }
+
+    // Patient Zero Head Silhouette inside ward capsule
+    targetCtx.fillStyle = isDead ? "#263238" : (isUndead ? "#3a0712" : (stageIdx >= 4 ? "#4a192c" : "#1c333b"));
+    targetCtx.strokeStyle = isUndead ? "#ff1744" : "#ffffff";
+    targetCtx.lineWidth = 1.6 * starScale;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, Math.max(7, coreR * 0.56), 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // Eyes tracking player: calm closed/cyan -> red-veined -> BLOOD RED GLOWING ZOMBIE EYES (Stage 7+)
+    const lookX = pz ? pz.eyeLookX : 0;
+    const lookY = pz ? pz.eyeLookY : 0;
+    if (!isDead) {
+      const eyeY = -coreR * 0.08 + lookY * coreR * 0.10;
+      const eyeCol = isUndead ? "#ff1744" : (stageIdx >= 4 ? "#ff3d71" : (stageIdx >= 3 ? "#ffaa00" : "#00e676"));
+      [-1, 1].forEach(side => {
+        targetCtx.fillStyle = eyeCol;
+        if (isGfxHigh && isUndead) {
+          targetCtx.shadowColor = "#ff1744";
+          targetCtx.shadowBlur = 12;
+        }
+        targetCtx.beginPath();
+        targetCtx.arc(side * coreR * 0.22 + lookX * coreR * 0.12, eyeY, Math.max(1.8, (isUndead ? 4.2 : 2.8) * starScale), 0, Math.PI * 2);
+        targetCtx.fill();
+      });
+      targetCtx.shadowBlur = 0;
+    }
+
+    targetCtx.restore();
+  }
+
+  function drawZombieTransformedWorm(targetCtx, stageIdx, mutLevel, pulseT, isGfxUltraLow, isGfxHigh) {
+    if (!worm || !worm.body || worm.body.length === 0) return;
+    const h = worm.body[0];
+    const hx = (h.x + 0.5) * gridSize;
+    const hy = (h.y + 0.5) * gridSize;
+    const fDir = (worm.dir && (worm.dir.x !== 0 || worm.dir.y !== 0)) ? worm.dir : (oneMinFacingDir || { x: 1, y: 0 });
+    const fAng = Math.atan2(fDir.y, fDir.x);
+
+    targetCtx.save();
+
+    // Per-segment biological metamorphosis overlays (Stages 2..9)
+    worm.body.forEach((seg, idx) => {
+      const sx = (seg.x + 0.5) * gridSize;
+      const sy = (seg.y + 0.5) * gridSize;
+      const jitter = (mutLevel === 1) ? Math.sin(pulseT * 28 + idx) * 1.4 : 0;
+
+      if (mutLevel === 0) {
+        // Phase I: Clean healthy green medical telemetry dot
+        if (idx === 0 && !isGfxUltraLow) {
+          targetCtx.strokeStyle = "rgba(0, 230, 118, 0.72)";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.arc(sx, sy, Math.max(4, gridSize * 0.85), 0, Math.PI * 2);
+          targetCtx.stroke();
+        }
+      } else if (mutLevel === 1) {
+        // Phase II: Fever & Hypoxia thermal aura & orange heat nodes
+        targetCtx.strokeStyle = (stageIdx === 2) ? "#00e5ff" : "#ffaa00";
+        targetCtx.lineWidth = 1.6;
+        targetCtx.beginPath();
+        targetCtx.arc(sx + jitter, sy, Math.max(3, gridSize * 0.62), 0, Math.PI * 2);
+        targetCtx.stroke();
+      } else if (mutLevel === 2) {
+        // Phase III: DNA Double-Helix Mutation Rings rewriting green -> crimson
+        const strandCol = ((idx + Math.floor(pulseT * 4)) % 2 === 0) ? "#ff3d71" : "#00ff88";
+        targetCtx.strokeStyle = strandCol;
+        targetCtx.lineWidth = 2.0;
+        const orbR = Math.max(4, gridSize * 0.74);
+        targetCtx.beginPath();
+        targetCtx.arc(sx, sy, orbR, pulseT * 3 + idx, pulseT * 3 + idx + Math.PI);
+        targetCtx.stroke();
+      } else if (mutLevel >= 3) {
+        // Phase IV & V: Undead / Apex Biohazard — jagged crimson dorsal spine claws along body
+        const isFlat = (stageIdx === 6);
+        const spCol = isFlat ? "#80cbc4" : (mutLevel >= 4 ? "#ff0033" : "#ff1744");
+        targetCtx.fillStyle = spCol;
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.lineWidth = 0.9;
+        [-1, 1].forEach(side => {
+          const perp = fAng + side * (Math.PI / 2);
+          const tipLen = gridSize * (mutLevel >= 4 ? 0.92 : 0.72);
+          targetCtx.beginPath();
+          targetCtx.moveTo(sx + Math.cos(perp) * tipLen, sy + Math.sin(perp) * tipLen);
+          targetCtx.lineTo(sx + Math.cos(fAng) * gridSize * 0.25, sy + Math.sin(fAng) * gridSize * 0.25);
+          targetCtx.lineTo(sx - Math.cos(fAng) * gridSize * 0.25, sy - Math.sin(fAng) * gridSize * 0.25);
+          targetCtx.closePath();
+          targetCtx.fill();
+        });
+      }
+    });
+
+    // Head Mutations: Fangs (Phase III+) -> Glowing Blood-Red Zombie Eyes & Apex Horns (Phase IV-V)
+    if (mutLevel >= 2) {
+      targetCtx.save();
+      targetCtx.translate(hx, hy);
+      targetCtx.rotate(fAng);
+      const isFlat = (stageIdx === 6);
+      const fangCol = isFlat ? "#b2dfdb" : (mutLevel >= 4 ? "#ff0033" : "#ff3d71");
+
+      // Mutant Fangs / Predator Claws jutting ahead of worm head
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.strokeStyle = fangCol;
+      targetCtx.lineWidth = 1.4;
+      [-1, 1].forEach(side => {
+        targetCtx.beginPath();
+        targetCtx.moveTo(gridSize * 0.35, side * gridSize * 0.30);
+        targetCtx.lineTo(gridSize * (mutLevel >= 4 ? 1.05 : 0.80), side * gridSize * 0.16);
+        targetCtx.lineTo(gridSize * 0.25, side * gridSize * 0.08);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      });
+
+      // Glowing Crimson Undead Eyes & Apex Horns
+      if (mutLevel >= 3 && !isFlat) {
+        if (isGfxHigh) {
+          targetCtx.shadowColor = "#ff1744";
+          targetCtx.shadowBlur = 12;
+        }
+        targetCtx.fillStyle = "#ff1744";
+        [-1, 1].forEach(side => {
+          targetCtx.beginPath();
+          targetCtx.arc(gridSize * 0.22, side * gridSize * 0.22, Math.max(2.0, gridSize * 0.19), 0, Math.PI * 2);
+          targetCtx.fill();
+        });
+        targetCtx.shadowBlur = 0;
+      }
+
+      if (mutLevel >= 4) {
+        // Orbiting biohazard spore aura around Apex Mutant head
+        targetCtx.strokeStyle = "#66ff44";
+        targetCtx.lineWidth = 1.6;
+        for (let sp = 0; sp < 3; sp++) {
+          const sa = pulseT * 3.5 + (sp * Math.PI * 2 / 3);
+          targetCtx.fillStyle = (sp % 2 === 0) ? "#ff0033" : "#66ff44";
+          targetCtx.beginPath();
+          targetCtx.arc(Math.cos(sa) * gridSize * 1.1, Math.sin(sa) * gridSize * 1.1, Math.max(1.8, gridSize * 0.14), 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+      targetCtx.restore();
+    }
+
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
@@ -69843,11 +71165,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const isGfxMedium = (graphicsQuality === "medium");
     const isGfxHigh = (graphicsQuality === "high" || (!isGfxLow && !isGfxMedium));
 
-    // 1. Deep Space Observatory / Radio Telescope Background + Beat Ambient Pulse
-    const beatHz = (oneMinLevel === "alien") ? 2.388 : 2.1667;
+    // 1. Deep Space Observatory / Hospital Quarantine ICU Background + Beat Ambient Pulse
+    const beatHz = (oneMinLevel === "alien" || oneMinLevel === "zombie") ? 2.388 : 2.1667;
     const beatPulse = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * beatHz) % 1)), 2.5) : 0;
     if (isGfxUltraLow) {
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : "#05020a";
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : "#05020a");
       targetCtx.fillRect(0, 0, gw, gh);
     } else {
       const bgGrad = targetCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(gw, gh) * 0.75);
@@ -69855,6 +71177,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         bgGrad.addColorStop(0, beatPulse > 0.45 ? "#042e27" : "#021e1a");
         bgGrad.addColorStop(0.55, "#010b0e");
         bgGrad.addColorStop(1.0, "#000305");
+      } else if (oneMinLevel === "zombie") {
+        const isOutbreakPhase = (oneMinStageIdx >= 7);
+        bgGrad.addColorStop(0, isOutbreakPhase ? (beatPulse > 0.45 ? "#2e040c" : "#1a0308") : (beatPulse > 0.45 ? "#072916" : "#04160e"));
+        bgGrad.addColorStop(0.55, isOutbreakPhase ? "#100205" : "#020b08");
+        bgGrad.addColorStop(1.0, "#010103");
       } else {
         bgGrad.addColorStop(0, beatPulse > 0.45 ? "#17092b" : "#0c0618");
         bgGrad.addColorStop(0.55, "#06030c");
@@ -69873,10 +71200,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       }
     }
 
-    // 2. Observatory HUD Reticle & Grid (Alien uses Radar Observatory instead of Star Reticle)
+    // 2. Observatory HUD Reticle / Alien Radar / Zombie Ward 67 Telemetry Backdrop
     const pulseT = oneMinIdlePhase * 1.5;
     if (oneMinLevel === "alien") {
       drawAlienArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "zombie") {
+      drawZombieArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (!isGfxUltraLow) {
       targetCtx.save();
       targetCtx.strokeStyle = "rgba(0, 229, 255, 0.04)";
@@ -69901,17 +71230,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     }
 
-    // 3. EVOLVING CORE VISUAL (STAR EXPLODES VS ALIEN INVASION)
+    // 3. EVOLVING CORE VISUAL (STAR EXPLODES VS ALIEN INVASION VS ZOMBIE PATIENT ZERO)
     if (oneMinLevel === "alien") {
       drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "zombie") {
+      drawZombiePatientCenter(targetCtx, cx, cy, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else {
       drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
-    // 4. Oscilloscope Wave in background (softened in Alien mode so hazards remain razor-clear)
+    // 4. Oscilloscope / ECG Monitor Wave in background (razor-crisp behind bullets)
     if (!isGfxUltraLow) {
       targetCtx.save();
-      targetCtx.strokeStyle = stage.color + ((oneMinLevel === "alien") ? "2e" : (isGfxHigh ? "60" : "40"));
+      targetCtx.strokeStyle = stage.color + ((oneMinLevel === "alien") ? "2e" : ((oneMinLevel === "zombie") ? "46" : (isGfxHigh ? "60" : "40")));
       targetCtx.lineWidth = (isGfxLow ? 1.6 : 2.2) * starScale;
       if (isGfxHigh && oneMinLevel !== "alien") {
         targetCtx.shadowColor = stage.color;
@@ -70436,6 +71767,61 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.fill();
           break;
         }
+        case "biohazard": {
+          // 3-Blade Biohazard Rotor symbol
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.2;
+          for (let blade = 0; blade < 3; blade++) {
+            const ba = blade * (Math.PI * 2 / 3);
+            targetCtx.beginPath();
+            targetCtx.arc(Math.cos(ba) * r * 0.48, Math.sin(ba) * r * 0.48, Math.max(1.5, r * 0.56), ba - 0.85, ba + 0.85);
+            targetCtx.lineTo(0, 0);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+          }
+          targetCtx.fillStyle = "#060812";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.30, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "fang": {
+          // Sharp Zombie Viral Tooth / Claw Fang pointing forward
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.48);
+          targetCtx.lineTo(r * 0.72, r * 0.78);
+          targetCtx.lineTo(0, r * 0.32);
+          targetCtx.lineTo(-r * 0.72, r * 0.78);
+          targetCtx.closePath();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fill();
+          targetCtx.lineWidth = 1.4;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.stroke();
+          break;
+        }
+        case "dnaNode": {
+          // DNA Base-Pair Barbell Node
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = Math.max(1.6, r * 0.25);
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.85, 0);
+          targetCtx.lineTo(r * 0.85, 0);
+          targetCtx.stroke();
+          [-1, 1].forEach(side => {
+            targetCtx.fillStyle = side < 0 ? b.color : "#ffffff";
+            targetCtx.beginPath();
+            targetCtx.arc(side * r * 0.78, 0, Math.max(2, r * 0.48), 0, Math.PI * 2);
+            targetCtx.fill();
+          });
+          break;
+        }
         default: {
           targetCtx.beginPath();
           targetCtx.arc(0, 0, r, 0, Math.PI * 2);
@@ -70543,8 +71929,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.restore();
     });
 
-    // 8b. Alien Saucer Entities (Stage 6 Braking & Stage 9 Fleet)
-    if (oneMinLevel === "alien") {
+    // 8b. Hovering Wingmen / Containment Drone Entities (Alien Stage 6 & Stage 9, Zombie Stage 9)
+    if (oneMinLevel === "alien" || oneMinLevel === "zombie") {
       drawAlienSaucers(targetCtx, uiScale, isGfxHigh);
     }
 
@@ -70613,6 +71999,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         worm.dir.x !== 0 || worm.dir.y !== 0
       );
       targetCtx.globalAlpha = 1.0;
+
+      // In Zombie Outbreak ("zombie"), render the 5-phase biological transformation onto player worm
+      if (oneMinLevel === "zombie") {
+        drawZombieTransformedWorm(targetCtx, oneMinStageIdx, oneMinZombieMutLevel, pulseT, isGfxUltraLow, isGfxHigh);
+      }
 
       // Hiệu ứng khiên bảo vệ phát quang khi có bất tử
       if (worm.isShielded || isInv) {
@@ -70765,9 +72156,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.font = `900 ${Math.round(15 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.textAlign = "center";
-      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : "🌟 LÕI CHIẾN THẮNG 🌟", vc.x, vc.y - pulseR - 12 * uiScale);
+      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : "🌟 LÕI CHIẾN THẮNG 🌟"), vc.x, vc.y - pulseR - 12 * uiScale);
       targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : "#00e5ff";
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : "#00e5ff");
       targetCtx.fillText("CHẠM ĐỂ HOÀN THÀNH MÀN CHƠI!", vc.x, vc.y + pulseR + 22 * uiScale);
       targetCtx.restore();
     }
@@ -70884,6 +72275,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     } else {
       targetCtx.fillStyle = "#00e5ff";
       targetCtx.fillText("⚡ LƯỚT SẴN SÀNG", gw - padX - 16 * uiScale, badgeY + badgeH + 14 * uiScale);
+    }
+    if (oneMinLevel === "zombie") {
+      const mutTags = ["GĐ I · BỆNH NHÂN", "GĐ II · SỐT CAO", "GĐ III · ĐỘT BIẾN DNA", "GĐ IV · UNDEAD", "GĐ V · ĐẠI DỊCH APEX"];
+      const mutCols = ["#00e676", "#ffaa00", "#ff3d71", "#ff1744", "#ff0033"];
+      const mIdx = Math.max(0, Math.min(4, oneMinZombieMutLevel || 0));
+      targetCtx.fillStyle = mutCols[mIdx];
+      targetCtx.fillText(`🧬 BIẾN ĐỔI: ${mutTags[mIdx]}`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
     }
 
     targetCtx.restore();
