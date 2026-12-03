@@ -70808,7 +70808,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.46);
     const activeDur = Math.max(0.22, typeof opts.activeDur === "number" ? opts.activeDur : 0.42);
     oneMinAnimalStrikes.push({
-      kind: opts.kind || "chargeLane", // "sonarRing" | "gapRing" | "chargeLane" | "heartPulse" | "nervePath" | "bloodVessel" | "nukeRing" | "xBeam" | "tailSweep" | "dropBomb" | "mineNode" | "bolaChain" | "serpentChain" | "trailWarhead"
+      kind: opts.kind || "chargeLane", // "sonarRing" | "gapRing" | "ampullaeZone" | "hydroWave" | "needleConverge" | "chargeLane" | "heartPulse" | "nervePath" | "bloodVessel" | "nukeRing" | "xBeam" | "tailSweep" | "dropBomb" | "mineNode" | "bolaChain" | "serpentChain" | "trailWarhead"
       x: opts.x,
       y: opts.y,
       x2: typeof opts.x2 === "number" ? opts.x2 : opts.x,
@@ -70818,6 +70818,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       vx: typeof opts.vx === "number" ? opts.vx : 0,
       vy: typeof opts.vy === "number" ? opts.vy : 0,
       points: opts.points || null,
+      originPoints: opts.originPoints || null,
+      progress: 0,
       sweepAngle: typeof opts.sweepAngle === "number" ? opts.sweepAngle : 0,
       sweepOmega: typeof opts.sweepOmega === "number" ? opts.sweepOmega : 2.2,
       sweepLen: typeof opts.sweepLen === "number" ? opts.sweepLen : 180,
@@ -70876,7 +70878,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     if (loopIdx === 0 || (loopIdx % 2 === 1 && oneMinStageIdx >= 1)) {
       oneMinFloatingBanners.push({
-        text: `⚡ PORTAL-BOOM BEAT #${loopIdx + 1} · ${stage.rank} ⚡`,
+        text: `⚡ ${(stage.id || stage.rank)} · BEAT #${loopIdx + 1} ⚡`,
         color: col,
         x: cx,
         y: cy - 54 * mapScale,
@@ -70887,6 +70889,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     oneMinAnimalSites.push({
       loopIdx,
+      stageIdx: oneMinStageIdx,
       x: cx,
       y: cy,
       color: col,
@@ -70895,7 +70898,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       elapsed: 0,
       nextSubBeat: 0,
       maxLife: 0.90,
-      boomCount: Math.max(2, Math.min(8, Math.round(4.0 * df))),
+      df,
+      boomCount: Math.max(1, Math.min(6, Math.round(2.4 * df))),
       scissorPerSide: Math.max(1, Math.min(4, Math.round(1.6 * df))),
       speedMult,
       bulletSizeMult,
@@ -70906,81 +70910,303 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   function fireAnimalBeatSiteSubStep(site, subStep) {
-    const { loopIdx, x, y, color, accent2, boomCount, scissorPerSide, speedMult, bulletSizeMult, mapScale, arenaW, arenaH } = site;
+    const { loopIdx, stageIdx, x, y, color, accent2, df, boomCount, scissorPerSide, speedMult, bulletSizeMult, mapScale, arenaW, arenaH } = site;
     const pad = 18 * mapScale;
+    const hx = (worm && worm.body && worm.body[0]) ? (worm.body[0].x + 0.5) * gridSize : x;
+    const hy = (worm && worm.body && worm.body[0]) ? (worm.body[0].y + 0.5) * gridSize : y;
 
-    if (subStep === 0) {
-      // Beat 1 (+0.00s): 2-Door Rotating GapRing! Players slip through rotating safe gateways!
-      pushAnimalStrike({
-        kind: "gapRing",
-        x, y,
-        radius: 24 * mapScale,
-        maxRadius: Math.hypot(arenaW, arenaH) * 0.46,
-        expandSpeed: 185 * speedMult,
-        ringWidth: 12 * mapScale,
-        gapCount: 2,
-        gapArc: 1.48, // ~85 deg per open safe portal
-        rotAngle: (loopIdx * 0.72),
-        rotSpeed: ((loopIdx % 2 === 0) ? 1 : -1) * 1.15,
-        color, accent2,
-        label: "ROTATING GATE RING",
-        warnDur: 0.36
-      });
-      spawnOneMinGrazeSpark(x, y, color, 6);
-    } else if (subStep === 1) {
-      // Beat 2 (+0.28s): 4-Corner Boomerang Specimen Blades arcing outward then snapping smoothly back!
-      const corners = [
-        { x: pad, y: pad },
-        { x: arenaW - pad, y: arenaH - pad },
-        { x: arenaW - pad, y: pad },
-        { x: pad, y: arenaH - pad }
-      ];
-      for (let i = 0; i < boomCount; i++) {
-        const c = corners[i % corners.length];
-        const sideSign = ((i % 2 === 0) ? 1 : -1);
-        const a = Math.atan2(y - c.y, x - c.x) + sideSign * 0.18;
-        const spd = 210 * speedMult;
-        oneMinBullets.push({
-          x: c.x, y: c.y,
-          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          radius: 14.8 * bulletSizeMult,
-          color: (i % 2 === 0) ? color : accent2,
-          glow: "#ffffff",
-          shape: "sharkFin",
-          rot: a + Math.PI / 2, rotSpeed: 7.5,
-          warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.4,
-          isBeatSiteWeave: true,
-          weaveTimer: 0.12,
-          isBoomerang: true,
-          boomPhase: "out",
-          boomTimer: 1.05,
-          boomOutSpd: spd,
-          boomOriginX: c.x,
-          boomOriginY: c.y,
-          boomBend: sideSign * 0.85
-        });
+    switch (stageIdx) {
+      case 0: { // TOP 8 ARCHIVE: Rotating Gate GapRing + Specimen Card Corner Gliders
+        if (subStep === 0) {
+          pushAnimalStrike({
+            kind: "gapRing", x, y, radius: 24 * mapScale,
+            maxRadius: Math.hypot(arenaW, arenaH) * 0.36,
+            expandSpeed: 240 * speedMult, ringWidth: 11 * mapScale,
+            gapCount: 2, gapArc: 1.56, rotAngle: loopIdx * 0.65, rotSpeed: 1.1,
+            color, accent2, warnDur: 0.30
+          });
+        } else if (subStep === 1) {
+          const cards = [
+            { x: pad, y: pad },
+            { x: arenaW - pad, y: arenaH - pad },
+            { x: arenaW - pad, y: pad },
+            { x: pad, y: arenaH - pad }
+          ];
+          const n = Math.max(2, Math.min(4, Math.round(2.8 * df)));
+          for (let i = 0; i < n; i++) {
+            const c = cards[i % cards.length];
+            const a = Math.atan2(y - c.y, x - c.x);
+            oneMinBullets.push({
+              x: c.x, y: c.y,
+              vx: Math.cos(a) * 185 * speedMult, vy: Math.sin(a) * 185 * speedMult,
+              radius: 14.0 * bulletSizeMult, color: (i % 2 === 0) ? color : accent2,
+              glow: "#ffffff", shape: "animalGlyph", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8,
+              isBeatSiteWeave: true, weaveTimer: 0.14
+            });
+          }
+        }
+        break;
       }
-    } else if (subStep === 2) {
-      // Beat 3 (+0.52s): Twin Framing Edge Bolts along top/bottom rim
-      for (let i = 0; i < scissorPerSide; i++) {
-        const yOff = i * 20 * mapScale;
-        const spd = 180 * speedMult;
-        oneMinBullets.push({
-          x: pad, y: arenaH * 0.18 + yOff,
-          vx: spd, vy: 0,
-          radius: 12.2 * bulletSizeMult,
-          color, glow: "#ffffff", shape: "animalGlyph",
-          rot: Math.PI / 2, rotSpeed: 0, spawnGrace: 0.14, life: 3.8
-        });
-        oneMinBullets.push({
-          x: arenaW - pad, y: arenaH * 0.82 - yOff,
-          vx: -spd, vy: 0,
-          radius: 12.2 * bulletSizeMult,
-          color: accent2, glow: "#ffffff", shape: "animalGlyph",
-          rot: -Math.PI / 2, rotSpeed: 0, spawnGrace: 0.14, life: 3.8
-        });
+      case 1: { // #8 SHARK: Bio-Electric Ampullae Sonar + Abyssal Boomerang Dorsal Fins
+        if (subStep === 0) {
+          const ax = (loopIdx % 2 === 0) ? arenaW * 0.28 : arenaW * 0.72;
+          pushAnimalStrike({
+            kind: "ampullaeZone",
+            x: ax, y: arenaH * 0.84,
+            radius: 56 * mapScale, maxRadius: 84 * mapScale,
+            burstCount: Math.max(2, Math.min(4, boomCount)),
+            burstRadius: 13.5 * bulletSizeMult, burstSpd: 155 * speedMult,
+            burstShape: "sharkFin", color, accent2,
+            warnDur: 0.38, activeDur: 1.15
+          });
+        } else if (subStep === 1) {
+          [-1, 1].slice(0, Math.min(2, boomCount)).forEach((side, idx) => {
+            const sx = (idx === 0) ? pad : arenaW - pad;
+            const sy = arenaH - pad;
+            const a = Math.atan2(y - sy, x - sx) + side * 0.16;
+            const spd = 215 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: sy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              radius: 16.5 * bulletSizeMult, color: (idx === 0) ? color : "#ffffff",
+              glow: "#0ea5e9", shape: "sharkFin", rot: a + Math.PI / 2, rotSpeed: side * 8.0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.3,
+              isBoomerang: true, boomPhase: "out", boomTimer: 0.90,
+              boomOutSpd: spd, boomOriginX: sx, boomOriginY: sy, boomBend: side * 0.85
+            });
+          });
+        }
+        break;
+      }
+      case 2: { // #7 HIPPO: Heavy Ricochet Megaboulders + Side Wall Stampede Pelting
+        if (subStep === 0) {
+          const fromLeft = (loopIdx % 2 === 0);
+          const sx = fromLeft ? pad : arenaW - pad;
+          const cnt = Math.max(1, Math.min(3, Math.round(1.6 * df)));
+          for (let i = 0; i < cnt; i++) {
+            const fy = arenaH * (0.28 + i * 0.22);
+            oneMinBullets.push({
+              x: sx, y: fy,
+              vx: (fromLeft ? 1 : -1) * 165 * speedMult,
+              vy: (i % 2 === 0 ? 1 : -1) * 95 * speedMult,
+              radius: 21.5 * bulletSizeMult, color: "#a855f7", glow: "#e9d5ff",
+              shape: "nukeCore", rot: 0, rotSpeed: fromLeft ? 4.0 : -4.0,
+              warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 4.4,
+              isRicochet: true, bouncesLeft: 1, isHippoCharge: true, chargeFreeze: 0.14, chargeAccel: 175 * speedMult
+            });
+          }
+        } else if (subStep === 1) {
+          for (let i = 0; i < scissorPerSide; i++) {
+            const fromLeft = ((loopIdx + i) % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? pad : arenaW - pad, y: arenaH * (0.38 + i * 0.14),
+              vx: (fromLeft ? 1 : -1) * 185 * speedMult, vy: 0,
+              radius: 14.5 * bulletSizeMult, color, glow: "#ffffff",
+              shape: "fangDrop", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 3.6
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // #6 CROCODILE: Spinning Death-Roll Bola Chain + Orbiting Jaw Teeth
+        if (subStep === 0) {
+          const fromLeft = (loopIdx % 2 === 0);
+          pushAnimalStrike({
+            kind: "bolaChain",
+            x: fromLeft ? pad + 16 * mapScale : arenaW - pad - 16 * mapScale,
+            y: arenaH * (fromLeft ? 0.36 : 0.64),
+            vx: (fromLeft ? 1 : -1) * 150 * speedMult, vy: 0,
+            chainHalfLen: 44 * mapScale, bolaAngle: 0, bolaOmega: (fromLeft ? 3.3 : -3.3),
+            ballRadius: 11 * mapScale, pathWidth: 8 * mapScale,
+            color, accent2, warnDur: 0.36, activeDur: 2.10
+          });
+        } else if (subStep === 1) {
+          const n = Math.max(1, Math.min(3, Math.round(1.8 * df)));
+          for (let i = 0; i < n; i++) {
+            const a = (i * Math.PI * 2) / n + loopIdx * 0.55;
+            oneMinBullets.push({
+              x: x + Math.cos(a) * 46 * mapScale, y: y + Math.sin(a) * 46 * mapScale,
+              vx: Math.cos(a + 0.5) * 165 * speedMult, vy: Math.sin(a + 0.5) * 165 * speedMult,
+              radius: 14.8 * bulletSizeMult, color: (i % 2 === 0) ? color : "#ffffff",
+              glow: "#22c55e", shape: "fangDrop", rot: a, rotSpeed: 0,
+              spawnGrace: 0.14, life: 3.6, isDeathRoll: true, rollSpin: 1.55
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // #5 KISSING BUG: Silent Coronary HeartPulse + Crawling Splitting Chagas Parasites
+        if (subStep === 0) {
+          pushAnimalStrike({
+            kind: "heartPulse", x, y,
+            radius: 30 * mapScale, maxRadius: 86 * mapScale,
+            color: "#fb923c", accent2: "#ef4444", warnDur: 0.36, activeDur: 0.36
+          });
+        } else if (subStep === 1) {
+          const cnt = Math.max(1, Math.min(3, boomCount));
+          for (let i = 0; i < cnt; i++) {
+            const sx = cxOffset(arenaW, i, cnt, loopIdx);
+            const a = Math.atan2(y - pad, x - sx);
+            oneMinBullets.push({
+              x: sx, y: pad, vx: Math.cos(a) * 155 * speedMult, vy: Math.sin(a) * 155 * speedMult,
+              radius: 14.8 * bulletSizeMult, color: "#fb923c", glow: "#fed7aa",
+              shape: "parasiteWorm", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isCrackSplit: true, crackTravel: 0.42, crackHold: 0.18
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // #4 RABID DOG: Hydrophobia Repelling Water Wave + Frantic Synapse Sparks
+        if (subStep === 0) {
+          const fromLeft = (loopIdx % 2 === 0);
+          pushAnimalStrike({
+            kind: "hydroWave",
+            x: fromLeft ? 0 : arenaW - 76 * mapScale,
+            y: arenaH * 0.22,
+            w: 76 * mapScale, h: arenaH * 0.56,
+            vx: (fromLeft ? 1 : -1) * 130 * speedMult, vy: 0,
+            waveAmp: 8 * mapScale, waveFreq: 5.5,
+            color: "#38bdf8", accent2: "#e0f2fe",
+            label: "🌊 HYDROPHOBIA", warnDur: 0.36, activeDur: 1.55
+          });
+        } else if (subStep === 1) {
+          const hopN = Math.max(1, Math.min(3, Math.round(1.8 * df)));
+          const sxBase = (loopIdx % 2 === 0) ? arenaW * 0.72 : arenaW * 0.28;
+          for (let i = 0; i < hopN; i++) {
+            const a = Math.atan2(hy - (arenaH - pad), hx - sxBase) + (i - (hopN - 1) / 2) * 0.35;
+            oneMinBullets.push({
+              x: sxBase, y: arenaH - pad,
+              vx: Math.cos(a) * 185 * speedMult, vy: Math.sin(a) * 185 * speedMult,
+              radius: 14.5 * bulletSizeMult, color: "#facc15", glow: "#fef08a",
+              shape: "parasiteWorm", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isNerveHop: true, isSynapseZigzag: true, hopTimer: 0.24, hopSign: (i % 2 === 0) ? 1 : -1
+            });
+          }
+        }
+        break;
+      }
+      case 6: { // #3 VENOMOUS SNAKES: Slithering Emerald SerpentChain + <0.1s Air Fang Strike
+        if (subStep === 0) {
+          const fromLeft = (loopIdx % 2 === 0);
+          const sx = fromLeft ? pad : arenaW - pad;
+          const sy = arenaH * (fromLeft ? 0.32 : 0.68);
+          pushAnimalStrike({
+            kind: "serpentChain", x: sx, y: sy,
+            baseAngle: Math.atan2(hy - sy, hx - sx),
+            speed: 175 * speedMult, waveAmp: 0.65, waveFreq: 6.0,
+            segCount: 5, segSpacing: 4, segRadius: 10.5 * mapScale,
+            color: "#2dd4bf", accent2: "#ffffff", warnDur: 0.34, activeDur: 2.35
+          });
+        } else if (subStep === 1) {
+          const ox = (loopIdx % 2 === 0) ? arenaW * 0.85 : arenaW * 0.15;
+          const aimA = Math.atan2(hy - y, hx - ox);
+          pushAnimalBite({
+            kind: "fangPair", x: ox, y, aimAngle: aimA,
+            openSpread: 74 * Math.PI / 180, jawLen: 150 * Math.pow(Math.max(1.0, mapScale), 0.90),
+            toothWidth: 20 * mapScale, color: "#2dd4bf",
+            warnDur: 0.34, activeDur: 0.24
+          });
+        }
+        break;
+      }
+      case 7: { // #2 HUMANS: Guided TrailWarhead Missile + Sonic Edge Spears
+        if (subStep === 0) {
+          const sx = (loopIdx % 2 === 0) ? arenaW * 0.18 : arenaW * 0.82;
+          const aimA = Math.atan2(hy - pad, hx - sx);
+          const spd = 185 * speedMult;
+          pushAnimalStrike({
+            kind: "trailWarhead", x: sx, y: pad,
+            vx: Math.cos(aimA) * spd, vy: Math.sin(aimA) * spd,
+            speed: spd, turnRate: 1.85, homingDur: 0.85,
+            radius: 12.0 * mapScale, warShape: "missile",
+            color: "#f8fafc", accent2: "#38bdf8", warnDur: 0.32, activeDur: 2.25
+          });
+        } else if (subStep === 1) {
+          for (let i = 0; i < scissorPerSide; i++) {
+            const fromLeft = ((loopIdx + i) % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? pad : arenaW - pad, y: arenaH * (0.28 + i * 0.16),
+              vx: (fromLeft ? 1 : -1) * 215 * speedMult, vy: 0,
+              radius: 14.5 * bulletSizeMult, color: "#f8fafc", glow: "#38bdf8",
+              shape: "proboscisNeedle", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 3.6
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // #1 MOSQUITO: 6-Stylet Capillary Needle Converge + Bloodstream Erythrocyte Torrent
+        if (subStep === 0) {
+          const targetX = cxOffset(arenaW, 0, 1, loopIdx);
+          const targetY = arenaH * 0.70;
+          const origins = [0.16, 0.28, 0.40, 0.60, 0.72, 0.84].map(xf => ({ x: arenaW * xf, y: pad }));
+          pushAnimalStrike({
+            kind: "needleConverge",
+            x: targetX, y: targetY, x2: targetX, y2: targetY,
+            originPoints: origins, pathWidth: 5.5 * mapScale,
+            radius: 16 * mapScale, color: "#ef4444", accent2: "#fda4af",
+            warnDur: 0.38, activeDur: 0.68
+          });
+        } else if (subStep === 1) {
+          const malN = Math.max(1, Math.min(3, Math.round(1.8 * df)));
+          for (let i = 0; i < malN; i++) {
+            const fromLeft = ((loopIdx + i) % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? pad : arenaW - pad, y: arenaH * 0.70,
+              vx: 0, vy: 120 * speedMult,
+              radius: 15.0 * bulletSizeMult, color: (i % 2 === 0) ? "#f43f5e" : "#ffffff",
+              glow: "#ef4444", shape: "parasiteWorm", rot: Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 4.0, isBloodstreamFlow: true,
+              veinTop: arenaH * 0.64, flowDir: fromLeft ? 1 : -1, flowSpd: 215 * speedMult
+            });
+          }
+        }
+        break;
+      }
+      default: { // #0 APEX IS US: Rotating Judgement GapRing + Rotating All-Species Accent
+        if (subStep === 0) {
+          pushAnimalStrike({
+            kind: "gapRing", x, y, radius: 24 * mapScale,
+            maxRadius: Math.hypot(arenaW, arenaH) * 0.46,
+            expandSpeed: 195 * speedMult, ringWidth: 12 * mapScale,
+            gapCount: 2, gapArc: 1.50, rotAngle: loopIdx * 0.72,
+            rotSpeed: ((loopIdx % 2 === 0) ? 1 : -1) * 1.25,
+            color, accent2, warnDur: 0.34
+          });
+        } else if (subStep === 1) {
+          const mode = loopIdx % 3;
+          const cnt = Math.max(2, Math.min(4, Math.round(2.4 * df)));
+          for (let i = 0; i < cnt; i++) {
+            const side = (i % 2 === 0) ? -1 : 1;
+            const sx = side < 0 ? pad : arenaW - pad;
+            const sy = (i < 2) ? pad : arenaH - pad;
+            const a = Math.atan2(y - sy, x - sx);
+            const spd = 205 * speedMult;
+            oneMinBullets.push({
+              x: sx, y: sy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              radius: 16.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? color : "#ffffff", glow: "#ffffff",
+              shape: mode === 0 ? "sharkFin" : (mode === 1 ? "nukeCore" : "proboscisNeedle"),
+              rot: a + Math.PI / 2, rotSpeed: mode === 1 ? 4.2 : 8.0,
+              spawnGrace: 0.14, life: 4.2,
+              isBoomerang: mode === 0, boomPhase: "out", boomTimer: 0.85,
+              boomOutSpd: spd, boomOriginX: sx, boomOriginY: sy, boomBend: side * 0.85,
+              isRicochet: mode === 1, bouncesLeft: 1
+            });
+          }
+        }
+        break;
       }
     }
+  }
+
+  function cxOffset(arenaW, i, cnt, loopIdx) {
+    const spread = (cnt > 1) ? ((i / (cnt - 1)) - 0.5) * 0.48 : (((loopIdx % 2 === 0) ? -0.18 : 0.18));
+    return arenaW * (0.5 + spread);
   }
 
   function spawnAnimalsStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
@@ -70991,31 +71217,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const stage = ANIMAL_RANK_STAGES[stageIdx] || ANIMAL_RANK_STAGES[0];
     const col = stage.color;
 
-    // Shared Act C Leaderboard Bar Surge helper matching each segment's closing bar animation
-    const fireLeaderboardSurge = (barColor, shapeName, baseRowFrac) => {
-      const barN = Math.max(2, Math.min(5, bCnt(3)));
-      const fromLeft = (stageIdx % 2 === 1);
-      for (let i = 0; i < barN; i++) {
-        const spreadY = ((i / Math.max(1, barN - 1)) - 0.5) * (arenaH * 0.24);
-        const sy = Math.max(28 * mapScale, Math.min(arenaH - 28 * mapScale, arenaH * baseRowFrac + spreadY));
-        const sx = fromLeft ? (14 * mapScale) : (arenaW - 14 * mapScale);
-        const spd = (195 + i * 12) * speedMult;
-        oneMinBullets.push({
-          x: sx, y: sy,
-          vx: (fromLeft ? 1 : -1) * spd, vy: 0,
-          radius: 13.5 * bulletSizeMult,
-          color: (i % 2 === 0) ? barColor : "#ffffff",
-          glow: barColor,
-          shape: shapeName || "animalGlyph",
-          rot: (fromLeft ? 0 : Math.PI) + Math.PI / 2,
-          rotSpeed: 0,
-          warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.12, life: 4.1
-        });
-      }
-    };
-
     switch (stageIdx) {
-      case 0: { // 0.00-5.50s: TOP 8 LINEUP — Giant Falling Rank Capsules + Sweeping Bola Chains
+      case 0: { // 0.00-5.50s: TOP 8 LINEUP — Giant Falling Rank Capsules + Specimen Archive Side Brackets
         const rankCols = ["#38bdf8", "#a855f7", "#4ade80", "#fb923c", "#facc15", "#2dd4bf", "#f8fafc", "#ef4444"];
         if (beatStep === 12 || beatStep === 17 || beatStep === 21) {
           const rankIdx = Math.floor((beatStep - 12) / 4);
@@ -71035,53 +71238,37 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           }
         } else if (beatStep === 26) {
-          [-1, 1].forEach(side => {
-            pushAnimalStrike({
-              kind: "bolaChain",
-              x: side < 0 ? 28 * mapScale : arenaW - 28 * mapScale,
-              y: cy + side * arenaH * 0.14,
-              vx: -side * 165 * speedMult,
-              vy: -side * 22 * speedMult,
-              chainHalfLen: 46 * mapScale,
-              bolaAngle: side < 0 ? 0.3 : -0.3,
-              bolaOmega: side * -3.1,
-              ballRadius: 11 * mapScale,
-              pathWidth: 8 * mapScale,
-              color: "#38bdf8", accent2: "#ef4444",
-              warnDur: 0.40, activeDur: 2.35
+          const scanN = Math.max(2, Math.min(4, bCnt(2.5)));
+          for (let i = 0; i < scanN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const fy = arenaH * (0.28 + (i / Math.max(1, scanN - 1)) * 0.44);
+            oneMinBullets.push({
+              x: fromLeft ? 18 * mapScale : arenaW - 18 * mapScale, y: fy,
+              vx: (fromLeft ? 1 : -1) * 175 * speedMult, vy: 0,
+              radius: 14.5 * bulletSizeMult,
+              color: rankCols[i % 8], glow: "#ffffff",
+              shape: "animalGlyph",
+              rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 3.8
             });
-          });
+          }
         }
         break;
       }
-      case 1: { // 5.50-13.00s: #8 GREAT WHITE SHARK — Electric Field Mines + Gap Rings + Boomerang Dorsal Fins + Abyssal Jaws
+      case 1: { // 5.50-13.00s: #8 GREAT WHITE SHARK — Exclusive Ampullae Electro-Zones + Abyssal Jaws + Boomerang Fins
         if (beatStep === 3 || beatStep === 15) {
-          const mineX = cx + ((beatStep === 3) ? -arenaW * 0.22 : arenaW * 0.22);
+          const zoneX = cx + ((beatStep === 3) ? -arenaW * 0.24 : arenaW * 0.24);
           pushAnimalStrike({
-            kind: "mineNode",
-            x: mineX, y: arenaH * 0.30,
-            radius: 30 * mapScale,
+            kind: "ampullaeZone",
+            x: zoneX, y: arenaH * 0.80,
+            radius: 64 * mapScale, maxRadius: 96 * mapScale,
             color: "#38bdf8", accent2: "#ffffff",
             burstCount: Math.max(2, Math.min(4, bCnt(3))),
-            burstRadius: 13.0 * bulletSizeMult,
-            burstSpd: 145 * speedMult,
+            burstRadius: 14.0 * bulletSizeMult,
+            burstSpd: 160 * speedMult,
             burstShape: "sharkFin",
-            label: "ELECTRIC FIELD MINE",
-            warnDur: 0.48, activeDur: 1.45
-          });
-          pushAnimalStrike({
-            kind: "gapRing",
-            x: mineX, y: arenaH * 0.30,
-            radius: 18 * mapScale,
-            maxRadius: Math.hypot(arenaW, arenaH) * 0.42,
-            expandSpeed: 195 * speedMult,
-            ringWidth: 11 * mapScale,
-            gapCount: 1,
-            gapArc: 1.75,
-            rotAngle: (beatStep === 3 ? 0.5 : -0.5),
-            rotSpeed: (beatStep === 3 ? 1.4 : -1.4),
-            color: "#38bdf8", accent2: "#ffffff",
-            warnDur: 0.44
+            label: "⚡ AMPULLAE ELECTRO-RECEPTOR",
+            warnDur: 0.46, activeDur: 1.45
           });
         }
         if (beatStep >= 6 && beatStep < 25) {
@@ -71147,11 +71334,25 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
         } else if (beatStep === 27) {
-          fireLeaderboardSurge("#38bdf8", "sharkFin", 0.52);
+          // Shark Act C Climax: Abyssal Deep Breach Fountain across lower surface!
+          const finN = Math.max(2, Math.min(5, bCnt(3)));
+          for (let i = 0; i < finN; i++) {
+            const fx = arenaW * (0.18 + (i / Math.max(1, finN - 1)) * 0.64);
+            const dx = (i - (finN - 1) / 2) * 58 * speedMult;
+            oneMinBullets.push({
+              x: fx, y: arenaH - 14 * mapScale,
+              vx: dx, vy: -(310 + (i % 2) * 30) * speedMult,
+              radius: 17.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#38bdf8" : "#ffffff", glow: "#0ea5e9",
+              shape: "sharkFin", rot: 0, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.2,
+              isSharkAmbush: true, isParabolicArc: true, gravAccel: 275 * speedMult * speedMult
+            });
+          }
         }
         break;
       }
-      case 2: { // 13.00-20.50s: #7 HIPPOPOTAMUS — Massive Charge + Banked Ricochet Boulders + 150 deg Jaw Clamp
+      case 2: { // 13.00-20.50s: #7 HIPPOPOTAMUS — Exclusive 30 KM/H Territorial Charge + Banked Ricochet Boulders + 150 deg Jaw Clamp
         if (beatStep < 15 && (beatStep === 4 || beatStep === 11)) {
           const fromLeft = (beatStep === 4);
           const ly = Math.max(60 * mapScale, Math.min(arenaH - 60 * mapScale, hy));
@@ -71220,11 +71421,26 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           }
         } else if (beatStep === 27) {
-          fireLeaderboardSurge("#a855f7", "animalGlyph", 0.52);
+          // Hippo Act C Climax: Cross-Arena Diagonal Twin Ricochet Megaboulders!
+          const slamN = Math.max(2, Math.min(4, bCnt(2)));
+          for (let i = 0; i < slamN; i++) {
+            const fromLeft = (i % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? 20 * mapScale : arenaW - 20 * mapScale,
+              y: arenaH * (0.28 + (i % 2) * 0.44),
+              vx: (fromLeft ? 1 : -1) * 175 * speedMult,
+              vy: (fromLeft ? 1 : -1) * 95 * speedMult,
+              radius: 22.0 * bulletSizeMult,
+              color: "#a855f7", glow: "#e9d5ff",
+              shape: "nukeCore", rot: 0, rotSpeed: fromLeft ? 4.2 : -4.2,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.4,
+              isRicochet: true, bouncesLeft: 1, isHippoCharge: true, chargeFreeze: 0.12, chargeAccel: 185 * speedMult
+            });
+          }
         }
         break;
       }
-      case 3: { // 20.50-28.00s: #6 CROCODILE — 3,700 PSI Bite + Death-Roll Bola Chains + Tail Sweep + Spiral Teeth
+      case 3: { // 20.50-28.00s: #6 CROCODILE — Exclusive 3,700 PSI Clamp + Death-Roll Bola Chains + Rotating Tail Sweep + Spiral Teeth
         if (beatStep < 14) {
           if (beatStep === 4 || beatStep === 10) {
             const aimA = Math.atan2(hy - cy, hx - cx);
@@ -71304,77 +71520,58 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
         } else if (beatStep === 27) {
-          fireLeaderboardSurge("#4ade80", "fangDrop", 0.54);
+          // Crocodile Act C Climax: Rapid Counter-Spin Death Roll Jaw Vortex!
+          const rollN = Math.max(3, Math.min(6, bCnt(4)));
+          for (let i = 0; i < rollN; i++) {
+            const a = (i * Math.PI * 2) / rollN;
+            oneMinBullets.push({
+              x: cx, y: cy,
+              vx: Math.cos(a) * 165 * speedMult, vy: Math.sin(a) * 165 * speedMult,
+              radius: 15.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#4ade80" : "#ffffff", glow: "#22c55e",
+              shape: "fangDrop", rot: a, rotSpeed: 0,
+              spawnGrace: 0.14, life: 4.0, isDeathRoll: true, rollSpin: 1.95
+            });
+          }
         }
         break;
       }
-      case 4: { // 28.00-35.50s: #5 KISSING BUG — Blood-Cyst DropBombs + Slithering Trypanosoma Worms + Heart Crack Gap Ring
+      case 4: { // 28.00-35.50s: #5 KISSING BUG — Exclusive Creeping Chagas Parasites + Silent Coronary HeartPulse Ruptures
         if (beatStep < 16 && (beatStep === 4 || beatStep === 11)) {
-          const bombCnt = Math.max(1, Math.min(3, bCnt(2)));
-          for (let i = 0; i < bombCnt; i++) {
-            const tx = cx + ((i - (bombCnt - 1) / 2) * arenaW * 0.28);
-            const ty = hy * 0.5 + cy * 0.5 + (i % 2 === 0 ? -40 : 40) * mapScale;
-            pushAnimalStrike({
-              kind: "dropBomb",
-              x: tx, y: ty,
-              radius: 26 * mapScale,
-              color: "#fb923c", accent2: "#ef4444",
-              burstCount: Math.max(2, Math.min(4, bCnt(3))),
-              burstRadius: 14.5 * bulletSizeMult,
-              burstSpd: 148 * speedMult,
-              burstShape: "parasiteWorm",
-              warnDur: 0.68, activeDur: 0.28
+          const creepN = Math.max(2, Math.min(5, bCnt(3)));
+          for (let i = 0; i < creepN; i++) {
+            const sx = arenaW * (0.14 + (i / Math.max(1, creepN - 1)) * 0.72);
+            const sy = 18 * mapScale;
+            const toHeart = Math.atan2(cy - sy, cx - sx);
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(toHeart) * 135 * speedMult, vy: Math.sin(toHeart) * 135 * speedMult,
+              radius: 15.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#fb923c" : "#f97316", glow: "#fed7aa",
+              shape: "parasiteWorm",
+              rot: toHeart + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 4.5,
+              isCreepWave: true, creepAmp: 42 * speedMult, creepFreq: 5.5
             });
           }
-          [-1, 1].forEach(side => {
-            const sx = cx + side * arenaW * 0.28;
-            const sy = 20 * mapScale;
-            pushAnimalStrike({
-              kind: "serpentChain",
-              x: sx, y: sy,
-              baseAngle: Math.atan2(arenaH * 0.66 - sy, cx - sx),
-              speed: 155 * speedMult,
-              waveAmp: 0.70,
-              waveFreq: 5.8,
-              segCount: 6,
-              segSpacing: 4,
-              segRadius: 11 * mapScale,
-              color: "#fb923c", accent2: "#fed7aa",
-              warnDur: 0.42, activeDur: 2.85
-            });
-          });
         } else if (beatStep >= 16 && beatStep < 26) {
           if (beatStep === 16 || beatStep === 21) {
             pushAnimalStrike({
               kind: "heartPulse",
               x: cx, y: cy,
-              radius: 34 * mapScale,
-              maxRadius: (beatStep === 21 ? 115 : 88) * mapScale,
+              radius: 36 * mapScale,
+              maxRadius: (beatStep === 21 ? 124 : 92) * mapScale,
               color: "#fb923c", accent2: "#ef4444",
               label: beatStep === 21 ? "💔 YEAR 20 · HEART CRACK!" : "💓 YEAR 6 · CHAGAS",
-              warnDur: 0.46, activeDur: 0.42
+              warnDur: 0.46, activeDur: 0.44
             });
-            pushAnimalStrike({
-              kind: "gapRing",
-              x: cx, y: cy,
-              radius: 26 * mapScale,
-              maxRadius: Math.hypot(arenaW, arenaH) * 0.46,
-              expandSpeed: 200 * speedMult,
-              ringWidth: 11 * mapScale,
-              gapCount: 2,
-              gapArc: 1.50,
-              rotAngle: beatStep * 0.4,
-              rotSpeed: 1.65,
-              color: "#fb923c", accent2: "#ef4444",
-              warnDur: 0.42
-            });
-            const crackN = Math.max(2, Math.min(4, bCnt(3)));
+            const crackN = Math.max(2, Math.min(5, bCnt(3.5)));
             for (let i = 0; i < crackN; i++) {
               const a = (i * Math.PI * 2) / crackN + (beatStep * 0.35);
               oneMinBullets.push({
                 x: cx, y: cy,
                 vx: Math.cos(a) * 165 * speedMult, vy: Math.sin(a) * 165 * speedMult,
-                radius: 15.0 * bulletSizeMult,
+                radius: 15.5 * bulletSizeMult,
                 color: "#fb923c", glow: "#ffffff",
                 shape: "parasiteWorm",
                 rot: a + Math.PI / 2, rotSpeed: 0,
@@ -71386,11 +71583,29 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
         } else if (beatStep === 27) {
-          fireLeaderboardSurge("#fb923c", "parasiteWorm", 0.50);
+          // Kissing Bug Act C Climax: Ventricular Rupture Ring of Chagas Parasites Splitting Radiantly!
+          pushAnimalStrike({
+            kind: "heartPulse", x: cx, y: cy,
+            radius: 32 * mapScale, maxRadius: 110 * mapScale,
+            color: "#ef4444", accent2: "#fb923c",
+            warnDur: 0.36, activeDur: 0.36
+          });
+          const rupN = Math.max(2, Math.min(4, bCnt(3)));
+          for (let i = 0; i < rupN; i++) {
+            const a = (i * Math.PI * 2) / rupN + 0.5;
+            oneMinBullets.push({
+              x: cx, y: cy,
+              vx: Math.cos(a) * 160 * speedMult, vy: Math.sin(a) * 160 * speedMult,
+              radius: 14.8 * bulletSizeMult,
+              color: "#ef4444", glow: "#fed7aa",
+              shape: "parasiteWorm", rot: a + Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 4.0, isCrackSplit: true, crackTravel: 0.32, crackHold: 0.16
+            });
+          }
         }
         break;
       }
-      case 5: { // 35.50-43.00s: #4 RABID DOG — Nerve Path Lightning + Zigzag Orbs + Bola Spine + VACCINE Beam
+      case 5: { // 35.50-43.00s: #4 RABID DOG — Exclusive Nerve Path Lightning + Synapse Zigzags + Hydrophobia Water Waves
         if (beatStep < 17) {
           if (beatStep === 3 || beatStep === 11) {
             const startX = arenaW * (beatStep === 11 ? 0.72 : 0.28);
@@ -71429,39 +71644,56 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
         } else if (beatStep >= 17 && beatStep < 26) {
-          if (beatStep === 18) {
-            const aimA = Math.atan2(hy - arenaH * 0.18, hx - cx);
+          if (beatStep === 18 || beatStep === 22) {
+            // Hydrophobia! Shimmering bright-blue water surge flushing one flank while rabid neurons spasm away!
+            const fromLeft = (beatStep === 18);
             pushAnimalStrike({
-              kind: "bolaChain",
-              x: cx, y: arenaH * 0.18,
-              vx: Math.cos(aimA) * 148 * speedMult,
-              vy: Math.sin(aimA) * 148 * speedMult,
-              chainHalfLen: 48 * mapScale,
-              bolaAngle: aimA,
-              bolaOmega: 3.4,
-              ballRadius: 11.5 * mapScale,
-              pathWidth: 8.5 * mapScale,
-              color: "#ef4444", accent2: "#facc15",
-              label: "100% FATAL BRAIN",
-              warnDur: 0.42, activeDur: 2.30
+              kind: "hydroWave",
+              x: fromLeft ? 0 : arenaW - 92 * mapScale,
+              y: arenaH * 0.16,
+              w: 92 * mapScale, h: arenaH * 0.68,
+              vx: (fromLeft ? 1 : -1) * 145 * speedMult, vy: 0,
+              waveAmp: 9 * mapScale, waveFreq: 6.2,
+              color: "#38bdf8", accent2: "#e0f2fe",
+              label: beatStep === 18 ? "🌊 HYDROPHOBIA · WATER SURGE" : "🌊 PAINFUL THROAT SPASM",
+              warnDur: 0.44, activeDur: 1.70
             });
-          }
-          if (beatStep === 21) {
-            // Single Emerald VACCINE Syringe Laser sweeping horizontally across center
-            pushAnimalStrike({
-              kind: "xBeam",
-              x: arenaW, y: arenaH * 0.50, x2: 0, y2: arenaH * 0.50,
-              pathWidth: 16 * mapScale, color: "#4ade80", accent2: "#ffffff",
-              label: "💉 VACCINE IN TIME",
-              warnDur: 0.48, activeDur: 0.26
-            });
+            const hopN = Math.max(2, Math.min(4, bCnt(2.5)));
+            for (let i = 0; i < hopN; i++) {
+              const bx = fromLeft ? arenaW * 0.78 : arenaW * 0.22;
+              const by = arenaH * (0.25 + (i / Math.max(1, hopN - 1)) * 0.50);
+              const aimA = fromLeft ? Math.PI : 0;
+              oneMinBullets.push({
+                x: bx, y: by,
+                vx: Math.cos(aimA) * 185 * speedMult, vy: Math.sin(aimA) * 185 * speedMult,
+                radius: 15.0 * bulletSizeMult,
+                color: "#facc15", glow: "#ffffff",
+                shape: "parasiteWorm", rot: aimA + Math.PI / 2, rotSpeed: 0,
+                warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0,
+                isNerveHop: true, isSynapseZigzag: true,
+                hopTimer: 0.22, hopSign: (i % 2 === 0) ? 1 : -1
+              });
+            }
           }
         } else if (beatStep === 27) {
-          fireLeaderboardSurge("#facc15", "parasiteWorm", 0.50);
+          // Rabid Dog Act C Climax: Rapid Frantic Brain-Synapse Spasm Jolt!
+          const zigN = Math.max(3, Math.min(5, bCnt(3)));
+          for (let i = 0; i < zigN; i++) {
+            const a = (i * Math.PI * 2) / zigN + 0.35;
+            oneMinBullets.push({
+              x: cx, y: arenaH * 0.22,
+              vx: Math.cos(a) * 190 * speedMult, vy: Math.sin(a) * 190 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#facc15" : "#ef4444", glow: "#fef08a",
+              shape: "parasiteWorm", rot: a + Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 3.8, isNerveHop: true, isSynapseZigzag: true,
+              hopTimer: 0.20, hopSign: (i % 2 === 0) ? 1 : -1
+            });
+          }
         }
         break;
       }
-      case 6: { // 43.00-50.50s: #3 VENOMOUS SNAKES — <0.1s Fang Snaps + Slithering Vipers + LEFT Neuro vs RIGHT Haemo Clots
+      case 6: { // 43.00-50.50s: #3 VENOMOUS SNAKES — Exclusive <0.1s FangPair + Slithering Vipers + Neuro vs Haemo Dual Venom
         if (beatStep < 14) {
           if (beatStep === 2 || beatStep === 9) {
             const fromLeft = (beatStep === 2);
@@ -71537,11 +71769,24 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             });
           }
         } else if (beatStep === 27) {
-          fireLeaderboardSurge("#2dd4bf", "fangDrop", 0.50);
+          // Snakes Act C Climax: Asymmetric Dual Venom Bolt (Cyan Neuro vs Crimson Haemo Clots)!
+          const venN = Math.max(2, Math.min(4, bCnt(2.5)));
+          for (let i = 0; i < venN; i++) {
+            const isLeft = (i % 2 === 0);
+            oneMinBullets.push({
+              x: isLeft ? arenaW * 0.26 : arenaW * 0.74, y: 20 * mapScale,
+              vx: 0, vy: 175 * speedMult,
+              radius: 15.0 * bulletSizeMult,
+              color: isLeft ? "#2dd4bf" : "#ef4444", glow: "#ffffff",
+              shape: "fangDrop", rot: Math.PI, rotSpeed: 0,
+              spawnGrace: 0.14, life: 4.0, isToxinSplit: true,
+              toxinKind: isLeft ? "neuro" : "haemo", splitTimer: 0.48
+            });
+          }
         }
         break;
       }
-      case 7: { // 50.50-58.00s: #2 HUMANS — Spears -> Hot-Wake TrailWarhead Missiles -> Sky DropBomb + 2-Door Nuke GapRing
+      case 7: { // 50.50-58.00s: #2 HUMANS — Exclusive Spears -> Hot-Wake TrailWarhead Missiles -> Nuclear DropBombs + NukeRing + Mushroom Cloud
         if (beatStep <= 10) {
           if (beatStep === 4) {
             pushAnimalStrike({
@@ -71570,7 +71815,6 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           }
         } else if (beatStep >= 11 && beatStep <= 19) {
           if (beatStep === 12 || beatStep === 17) {
-            // 2 Hot-Wake TrailWarhead Cruise Missiles carving glowing ribbons!
             [0.16, 0.84].forEach(xf => {
               const sx = arenaW * xf;
               const sy = 24 * mapScale;
@@ -71589,7 +71833,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           }
         } else if (beatStep >= 20 && beatStep < 28) {
           if (beatStep === 21 || beatStep === 25) {
-            // Sky-Targeted Nuclear Warhead DropBombs + 2-Door Atomic GapRing + Updraft!
+            // Sky-Targeted Nuclear Warhead DropBombs + Atomic NukeRing Shockwave + Mushroom Updraft!
             const targetX = cx + ((beatStep === 21) ? -arenaW * 0.18 : arenaW * 0.18);
             const targetY = cy;
             pushAnimalStrike({
@@ -71603,13 +71847,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               warnDur: 0.65, activeDur: 0.34
             });
             pushAnimalStrike({
-              kind: "gapRing",
+              kind: "nukeRing",
               x: cx, y: cy,
-              radius: 20 * mapScale, maxRadius: Math.hypot(arenaW, arenaH) * 0.52,
-              expandSpeed: 215 * speedMult, ringWidth: 13 * mapScale,
-              gapCount: 2, gapArc: 1.48,
-              rotAngle: beatStep * 0.45,
-              rotSpeed: (beatStep === 21 ? 1.55 : -1.55),
+              radius: 20 * mapScale, maxRadius: Math.hypot(arenaW, arenaH) * 0.50,
+              expandSpeed: 220 * speedMult, ringWidth: 13 * mapScale,
               color: "#fb923c", accent2: "#f8fafc", warnDur: 0.44
             });
             const ashN = Math.max(2, Math.min(4, bCnt(2.5)));
@@ -71631,11 +71872,22 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
         } else if (beatStep === 29) {
-          fireLeaderboardSurge("#f8fafc", "proboscisNeedle", 0.50);
+          // Humans Act C Climax: Cross-Horizon Sonic Spear Barrage
+          const spN = Math.max(2, Math.min(5, bCnt(3)));
+          for (let i = 0; i < spN; i++) {
+            const fy = arenaH * (0.20 + (i / Math.max(1, spN - 1)) * 0.60);
+            oneMinBullets.push({
+              x: 16 * mapScale, y: fy,
+              vx: 225 * speedMult, vy: 0,
+              radius: 15.0 * bulletSizeMult, color: "#f8fafc", glow: "#fb923c",
+              shape: "proboscisNeedle", rot: Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 3.8
+            });
+          }
         }
         break;
       }
-      case 8: { // 58.00-65.50s: #1 MOSQUITO — 1 Surgical Needle Flash + Crimson Serum Drill Warheads + Artery Torrent Spores
+      case 8: { // 58.00-65.50s: #1 MOSQUITO — Exclusive 6-Needle Converging Stylets + Pulsing Blood Vessel + Malaria Spores
         if (beatStep < 15) {
           if (beatStep === 2 || beatStep === 10) {
             pushAnimalStrike({
@@ -71646,29 +71898,18 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               label: "6 NEEDLES · BLOOD VESSEL", warnDur: 0.44, activeDur: 0.42
             });
           }
-          if (beatStep === 4) {
-            const ox = arenaW * 0.22;
+          if (beatStep === 5 || beatStep === 12) {
+            // 6 Physical Mouthpart Stylets Converging Symmetrically into ONE Capillary Puncture Point!
+            const targetX = cx + ((beatStep === 5) ? -arenaW * 0.14 : arenaW * 0.14);
+            const targetY = arenaH * 0.68;
+            const origins = [0.14, 0.27, 0.40, 0.60, 0.73, 0.86].map(xf => ({ x: arenaW * xf, y: 12 * mapScale }));
             pushAnimalStrike({
-              kind: "xBeam",
-              x: ox, y: 0, x2: ox + arenaW * 0.36, y2: arenaH,
-              pathWidth: 11 * mapScale, color: "#ef4444", accent2: "#ffffff",
-              warnDur: 0.46, activeDur: 0.24
-            });
-          } else if (beatStep === 10) {
-            [0.24, 0.72].forEach((xf, idx) => {
-              const sx = arenaW * xf;
-              const sy = 16 * mapScale;
-              const aimA = Math.atan2(arenaH * 0.72 - sy, (idx === 0 ? arenaW * 0.42 : arenaW * 0.56) - sx);
-              const spd = 205 * speedMult;
-              pushAnimalStrike({
-                kind: "trailWarhead",
-                x: sx, y: sy,
-                vx: Math.cos(aimA) * spd, vy: Math.sin(aimA) * spd,
-                speed: spd, turnRate: 1.4, homingDur: 0.75,
-                radius: 11.0 * mapScale, warShape: "needle",
-                color: "#ef4444", accent2: "#fda4af",
-                warnDur: 0.38, activeDur: 2.35
-              });
+              kind: "needleConverge",
+              x: targetX, y: targetY, x2: targetX, y2: targetY,
+              originPoints: origins,
+              pathWidth: 6.5 * mapScale, radius: 18 * mapScale,
+              color: "#ef4444", accent2: "#fda4af",
+              warnDur: 0.46, activeDur: 0.76
             });
           }
         } else if (beatStep >= 15 && beatStep < 26) {
@@ -71691,11 +71932,24 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
         } else if (beatStep === 27) {
-          fireLeaderboardSurge("#ef4444", "proboscisNeedle", 0.50);
+          // Mosquito Act C Climax: High-Pressure Dual Arterial Bloodstream Flush!
+          const flushN = Math.max(2, Math.min(5, bCnt(3)));
+          for (let i = 0; i < flushN; i++) {
+            const fromLeft = (i % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale,
+              y: arenaH * 0.68,
+              vx: 0, vy: 145 * speedMult,
+              radius: 15.5 * bulletSizeMult, color: fromLeft ? "#ef4444" : "#fda4af", glow: "#ffffff",
+              shape: "parasiteWorm", rot: Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 4.0, isBloodstreamFlow: true,
+              veinTop: arenaH * 0.62, flowDir: fromLeft ? 1 : -1, flowSpd: 230 * speedMult
+            });
+          }
         }
         break;
       }
-      case 9: { // 65.50-73.50s: #0 IS US — Orbit Carousel -> Dual GapRings + NukeRing -> 8-Box Creative Hazard Verdict -> JAWS SLAM!
+      case 9: { // 65.50-73.50s: #0 IS US — Orbit Carousel -> Dual GapRings + NukeRing -> 8-Box #8..#1 Signature Verdict -> JAWS SLAM!
         const allShapes = ["sharkFin", "fangDrop", "parasiteWorm", "proboscisNeedle", "nukeCore", "animalGlyph"];
         const allCols = ["#38bdf8", "#a855f7", "#4ade80", "#fb923c", "#facc15", "#2dd4bf", "#f8fafc", "#ef4444"];
         if (beatStep < 6) {
@@ -71761,7 +72015,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
         } else if (beatStep >= 17 && beatStep < 25) {
-          // 8-Card Verdict Sequencer: Each #8..#1 card deploys 1 Distinct Creative Hazard!
+          // 8-Card Verdict Sequencer: Each #8..#1 box unleashes THAT animal's EXACT signature mechanic!
           const cardIdx = beatStep - 17;
           const cardCol = cardIdx % 4;
           const cardRow = Math.floor(cardIdx / 4);
@@ -71769,85 +72023,73 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const boxY = cy + (cardRow === 0 ? -0.15 : 0.15) * arenaH;
           const cCol = allCols[cardIdx % allCols.length];
           const aimA = Math.atan2(hy - boxY, hx - boxX);
-          if (cardIdx === 0) {
+          if (cardIdx === 0) { // #8 SHARK: Dorsal Boomerang Fin
             const outSpd = 215 * speedMult;
             oneMinBullets.push({
-              x: boxX, y: boxY,
-              vx: Math.cos(aimA) * outSpd, vy: Math.sin(aimA) * outSpd,
-              radius: 19.0 * bulletSizeMult,
-              color: cCol, glow: "#ffffff", shape: "sharkFin",
-              rot: aimA + Math.PI / 2, rotSpeed: 8.5,
-              warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 4.2,
-              isBoomerang: true, boomPhase: "out", boomTimer: 0.85,
-              boomOutSpd: outSpd, boomOriginX: boxX, boomOriginY: boxY, boomBend: 0.85
+              x: boxX, y: boxY, vx: Math.cos(aimA) * outSpd, vy: Math.sin(aimA) * outSpd,
+              radius: 19.0 * bulletSizeMult, color: cCol, glow: "#ffffff", shape: "sharkFin",
+              rot: aimA + Math.PI / 2, rotSpeed: 8.5, warnTimer: 0.18, warnMax: 0.18,
+              spawnGrace: 0.14, life: 4.2, isBoomerang: true, boomPhase: "out",
+              boomTimer: 0.85, boomOutSpd: outSpd, boomOriginX: boxX, boomOriginY: boxY, boomBend: 0.85
             });
-          } else if (cardIdx === 1) {
+          } else if (cardIdx === 1) { // #7 HIPPO: Wall-Bouncing Ricochet Megaboulder
             oneMinBullets.push({
               x: boxX, y: boxY,
-              vx: Math.cos(aimA + 0.35) * 185 * speedMult,
-              vy: Math.sin(aimA + 0.35) * 185 * speedMult,
-              radius: 20.5 * bulletSizeMult,
-              color: cCol, glow: "#ffffff", shape: "nukeCore",
-              rot: 0, rotSpeed: 4.2,
-              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.2,
+              vx: Math.cos(aimA + 0.35) * 185 * speedMult, vy: Math.sin(aimA + 0.35) * 185 * speedMult,
+              radius: 20.5 * bulletSizeMult, color: cCol, glow: "#ffffff", shape: "nukeCore",
+              rot: 0, rotSpeed: 4.2, warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.2,
               isRicochet: true, bouncesLeft: 2
             });
-          } else if (cardIdx === 2) {
+          } else if (cardIdx === 2) { // #6 CROCODILE: Spinning Death-Roll Bola Chain
             pushAnimalStrike({
-              kind: "bolaChain",
-              x: boxX, y: boxY,
-              vx: Math.cos(aimA) * 165 * speedMult,
-              vy: Math.sin(aimA) * 165 * speedMult,
+              kind: "bolaChain", x: boxX, y: boxY,
+              vx: Math.cos(aimA) * 165 * speedMult, vy: Math.sin(aimA) * 165 * speedMult,
               chainHalfLen: 40 * mapScale, bolaAngle: aimA, bolaOmega: 3.3,
               ballRadius: 10.5 * mapScale, pathWidth: 7.5 * mapScale,
               color: cCol, accent2: "#ffffff", warnDur: 0.36, activeDur: 2.15
             });
-          } else if (cardIdx === 3) {
-            pushAnimalStrike({
-              kind: "serpentChain",
-              x: boxX, y: boxY,
-              baseAngle: aimA, speed: 170 * speedMult,
-              waveAmp: 0.65, waveFreq: 6.0,
-              segCount: 5, segSpacing: 4, segRadius: 10.0 * mapScale,
-              color: cCol, accent2: "#ffffff", warnDur: 0.36, activeDur: 2.25
-            });
-          } else if (cardIdx === 4) {
-            const wSpd = 190 * speedMult;
-            pushAnimalStrike({
-              kind: "trailWarhead",
-              x: boxX, y: boxY,
-              vx: Math.cos(aimA) * wSpd, vy: Math.sin(aimA) * wSpd,
-              speed: wSpd, turnRate: 1.85, homingDur: 0.85,
-              radius: 11.0 * mapScale, warShape: "needle",
-              color: cCol, accent2: "#ffffff", warnDur: 0.34, activeDur: 2.20
-            });
-          } else if (cardIdx === 5) {
-            pushAnimalStrike({
-              kind: "dropBomb",
-              x: boxX, y: boxY, radius: 28 * mapScale,
-              color: cCol, accent2: "#ffffff",
-              burstCount: 3, burstRadius: 14.0 * bulletSizeMult, burstSpd: 155 * speedMult,
-              burstShape: "parasiteWorm", warnDur: 0.45, activeDur: 0.25
-            });
-          } else if (cardIdx === 6) {
-            pushAnimalStrike({
-              kind: "gapRing",
-              x: boxX, y: boxY, radius: 18 * mapScale,
-              maxRadius: Math.hypot(arenaW, arenaH) * 0.42,
-              expandSpeed: 205 * speedMult, ringWidth: 11 * mapScale,
-              gapCount: 2, gapArc: 1.60, rotAngle: aimA, rotSpeed: -1.65,
-              color: cCol, accent2: "#ffffff", warnDur: 0.34
-            });
-          } else {
+          } else if (cardIdx === 3) { // #5 KISSING BUG: Splitting Chagas Parasite
             oneMinBullets.push({
               x: boxX, y: boxY,
-              vx: Math.cos(aimA) * 215 * speedMult,
-              vy: Math.sin(aimA) * 215 * speedMult,
-              radius: 20.0 * bulletSizeMult,
-              color: cCol, glow: "#ffffff",
-              shape: "proboscisNeedle",
-              rot: aimA + Math.PI / 2, rotSpeed: 0,
-              spawnGrace: 0.14, life: 3.8
+              vx: Math.cos(aimA) * 175 * speedMult, vy: Math.sin(aimA) * 175 * speedMult,
+              radius: 15.5 * bulletSizeMult, color: cCol, glow: "#ffffff", shape: "parasiteWorm",
+              rot: aimA + Math.PI / 2, rotSpeed: 0, warnTimer: 0.16, warnMax: 0.16,
+              spawnGrace: 0.14, life: 4.0, isCrackSplit: true, crackTravel: 0.36, crackHold: 0.18
+            });
+          } else if (cardIdx === 4) { // #4 RABID DOG: Jagged Brain-Synapse Zigzag Dart
+            oneMinBullets.push({
+              x: boxX, y: boxY,
+              vx: Math.cos(aimA) * 190 * speedMult, vy: Math.sin(aimA) * 190 * speedMult,
+              radius: 15.5 * bulletSizeMult, color: cCol, glow: "#fef08a", shape: "parasiteWorm",
+              rot: aimA + Math.PI / 2, rotSpeed: 0, warnTimer: 0.16, warnMax: 0.16,
+              spawnGrace: 0.14, life: 4.0, isNerveHop: true, isSynapseZigzag: true,
+              hopTimer: 0.22, hopSign: 1
+            });
+          } else if (cardIdx === 5) { // #3 VENOMOUS SNAKES: Slithering Emerald SerpentChain
+            pushAnimalStrike({
+              kind: "serpentChain", x: boxX, y: boxY,
+              baseAngle: aimA, speed: 175 * speedMult,
+              waveAmp: 0.65, waveFreq: 6.0, segCount: 5, segSpacing: 4, segRadius: 10.0 * mapScale,
+              color: cCol, accent2: "#ffffff", warnDur: 0.34, activeDur: 2.25
+            });
+          } else if (cardIdx === 6) { // #2 HUMANS: Guided TrailWarhead Cruise Missile
+            const wSpd = 190 * speedMult;
+            pushAnimalStrike({
+              kind: "trailWarhead", x: boxX, y: boxY,
+              vx: Math.cos(aimA) * wSpd, vy: Math.sin(aimA) * wSpd,
+              speed: wSpd, turnRate: 1.85, homingDur: 0.85,
+              radius: 11.5 * mapScale, warShape: "missile",
+              color: cCol, accent2: "#38bdf8", warnDur: 0.32, activeDur: 2.20
+            });
+          } else { // #1 MOSQUITO: 6-Needle Capillary Stylets Pinching from Card Top!
+            const origins = [-0.14, -0.08, -0.03, 0.03, 0.08, 0.14].map(dx => ({
+              x: Math.max(12 * mapScale, Math.min(arenaW - 12 * mapScale, boxX + arenaW * dx)),
+              y: 12 * mapScale
+            }));
+            pushAnimalStrike({
+              kind: "needleConverge", x: hx, y: hy, x2: hx, y2: hy,
+              originPoints: origins, pathWidth: 6.0 * mapScale, radius: 15 * mapScale,
+              color: cCol, accent2: "#fda4af", warnDur: 0.36, activeDur: 0.62
             });
           }
         } else if (beatStep === 25 || beatStep === 28) {
@@ -72292,6 +72534,18 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           st.activeTimer -= dt;
           if (st.kind === "tailSweep") {
             st.sweepAngle += st.sweepOmega * dt;
+          } else if (st.kind === "ampullaeZone") {
+            st.radius = Math.min(st.maxRadius, st.radius + (st.maxRadius * 0.40) * dt);
+            st.sweepAngle = (st.sweepAngle || 0) + (st.sweepOmega || 3.8) * dt;
+          } else if (st.kind === "hydroWave") {
+            st.x += st.vx * dt;
+            st.y += st.vy * dt;
+          } else if (st.kind === "needleConverge") {
+            st.progress = Math.min(1, 1 - Math.max(0, st.activeTimer) / Math.max(0.05, st.activeMax));
+            if (st.progress >= 0.35 && !st.injected) {
+              st.injected = true;
+              spawnOneMinGrazeSpark(st.x2, st.y2, st.color, 6);
+            }
           } else if (st.kind === "mineNode") {
             st.x += st.vx * dt;
             st.y += st.vy * dt;
@@ -72337,6 +72591,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
                   break;
                 }
               }
+            } else if (st.kind === "needleConverge" && st.originPoints && st.originPoints.length) {
+              const ext = Math.min(1, (st.progress || 0) * 2.8);
+              const tol = st.pathWidth * 0.58 + 3.5 * mapScale;
+              for (let k = 0; k < st.originPoints.length; k++) {
+                const orig = st.originPoints[k];
+                const tip = { x: orig.x + (st.x2 - orig.x) * ext, y: orig.y + (st.y2 - orig.y) * ext };
+                if (distToSegment({ x: hx, y: hy }, orig, tip) <= tol) {
+                  hit = true;
+                  break;
+                }
+              }
+              if (!hit && ext >= 0.85 && Math.hypot(hx - st.x2, hy - st.y2) <= st.radius * 0.72 + 3 * mapScale) {
+                hit = true;
+              }
             } else if (st.kind === "xBeam") {
               const tol = st.pathWidth * 0.52 + 3.5 * mapScale;
               if (distToSegment({ x: hx, y: hy }, { x: st.x, y: st.y }, { x: st.x2, y: st.y2 }) <= tol) hit = true;
@@ -72375,7 +72643,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
                   }
                 }
               }
-            } else if (st.kind === "dropBomb" || st.kind === "mineNode") {
+            } else if (st.kind === "dropBomb" || st.kind === "mineNode" || st.kind === "ampullaeZone") {
               if (Math.hypot(hx - st.x, hy - st.y) <= st.radius + 3.5 * mapScale) hit = true;
             } else if (st.kind === "heartPulse") {
               const beatR = st.radius + (1 - Math.max(0, st.activeTimer / Math.max(0.05, st.activeMax))) * (st.maxRadius - st.radius);
@@ -72391,9 +72659,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           }
           if (st.activeTimer <= 0) {
-            if (st.kind === "mineNode" && st.burstCount > 0) {
+            if ((st.kind === "mineNode" || st.kind === "ampullaeZone") && st.burstCount > 0) {
               for (let k = 0; k < st.burstCount; k++) {
-                const a = (k * Math.PI * 2) / st.burstCount + st.phase;
+                const a = (st.kind === "ampullaeZone")
+                  ? (-Math.PI / 2 + ((k / Math.max(1, st.burstCount - 1)) - 0.5) * 1.45)
+                  : ((k * Math.PI * 2) / st.burstCount + st.phase);
                 oneMinBullets.push({
                   x: st.x, y: st.y,
                   vx: Math.cos(a) * st.burstSpd, vy: Math.sin(a) * st.burstSpd,
@@ -77570,6 +77840,144 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.strokeStyle = "#ffffff";
           targetCtx.lineWidth = Math.max(2, st.pathWidth * 0.28);
           targetCtx.stroke();
+        }
+      } else if (st.kind === "ampullaeZone") {
+        const curR = Math.max(8, isWarn ? st.radius * (0.55 + warnFrac * 0.45) : st.radius);
+        if (isWarn) {
+          targetCtx.strokeStyle = st.color;
+          targetCtx.globalAlpha = 0.48 + warnFrac * 0.42;
+          targetCtx.lineWidth = 2.2 * uiScale;
+          targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.arc(st.x, st.y, curR, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          const liveA = isActive ? 0.90 : 0.22;
+          targetCtx.fillStyle = st.color;
+          targetCtx.globalAlpha = isActive ? 0.22 : 0.08;
+          targetCtx.beginPath();
+          targetCtx.arc(st.x, st.y, curR, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          // Bio-electric concentric pulse rings + rotating sonar wedge
+          [0.55, 1.0].forEach((rf, idx) => {
+            targetCtx.strokeStyle = idx === 1 ? "#ffffff" : st.color;
+            targetCtx.globalAlpha = isActive ? (idx === 1 ? 0.88 : 0.65) : 0.20;
+            targetCtx.lineWidth = (idx === 1 ? 2.4 : 1.8) * uiScale;
+            targetCtx.beginPath();
+            targetCtx.arc(st.x, st.y, curR * rf, 0, Math.PI * 2);
+            targetCtx.stroke();
+          });
+          if (isActive) {
+            const sa = st.sweepAngle || st.phase;
+            targetCtx.fillStyle = st.accent2 || "#ffffff";
+            targetCtx.globalAlpha = 0.26;
+            targetCtx.beginPath();
+            targetCtx.moveTo(st.x, st.y);
+            targetCtx.arc(st.x, st.y, curR, sa, sa + 0.55);
+            targetCtx.closePath();
+            targetCtx.fill();
+            if (!isGfxUltraLow) {
+              targetCtx.strokeStyle = "#ffffff";
+              targetCtx.globalAlpha = liveA;
+              targetCtx.lineWidth = 2.2 * uiScale;
+              targetCtx.beginPath();
+              targetCtx.moveTo(st.x, st.y);
+              targetCtx.lineTo(st.x + Math.cos(sa) * curR, st.y + Math.sin(sa) * curR);
+              targetCtx.stroke();
+            }
+          }
+        }
+      } else if (st.kind === "hydroWave") {
+        if (isWarn) {
+          targetCtx.fillStyle = st.color;
+          targetCtx.globalAlpha = 0.10 + warnFrac * 0.16;
+          targetCtx.fillRect(st.x, st.y, st.w, st.h);
+          targetCtx.strokeStyle = st.color;
+          targetCtx.globalAlpha = 0.88;
+          targetCtx.lineWidth = 2.2 * uiScale;
+          targetCtx.setLineDash([8 * uiScale, 5 * uiScale]);
+          targetCtx.strokeRect(st.x, st.y, st.w, st.h);
+        } else {
+          const liveA = isActive ? 0.94 : 0.22;
+          targetCtx.fillStyle = st.color;
+          targetCtx.globalAlpha = isActive ? 0.34 : 0.10;
+          targetCtx.fillRect(st.x, st.y, st.w, st.h);
+          targetCtx.strokeStyle = st.accent2 || "#e0f2fe";
+          targetCtx.globalAlpha = liveA;
+          targetCtx.lineWidth = 2.6 * uiScale;
+          targetCtx.strokeRect(st.x, st.y, st.w, st.h);
+
+          // Rolling layered foamy wave crests vertically through water column
+          const segs = 12;
+          const stepY = st.h / segs;
+          [0.35, 0.72].forEach((xf, wIdx) => {
+            targetCtx.strokeStyle = wIdx === 1 ? "#ffffff" : (st.accent2 || "#e0f2fe");
+            targetCtx.globalAlpha = isActive ? (wIdx === 1 ? 0.92 : 0.65) : 0.18;
+            targetCtx.lineWidth = (wIdx === 1 ? 2.4 : 1.8) * uiScale;
+            targetCtx.beginPath();
+            for (let sIdx = 0; sIdx <= segs; sIdx++) {
+              const py = st.y + sIdx * stepY;
+              const px = st.x + st.w * xf + Math.sin(st.phase * (wIdx === 0 ? 1.5 : -1.8) + sIdx * 0.9) * (st.waveAmp || 7 * uiScale);
+              if (sIdx === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            }
+            targetCtx.stroke();
+          });
+        }
+      } else if (st.kind === "needleConverge" && st.originPoints && st.originPoints.length) {
+        if (isWarn) {
+          targetCtx.strokeStyle = st.color;
+          targetCtx.globalAlpha = 0.42 + warnFrac * 0.44;
+          targetCtx.lineWidth = 1.8 * uiScale;
+          targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
+          for (let k = 0; k < st.originPoints.length; k++) {
+            const orig = st.originPoints[k];
+            targetCtx.beginPath();
+            targetCtx.moveTo(orig.x, orig.y);
+            targetCtx.lineTo(st.x2, st.y2);
+            targetCtx.stroke();
+          }
+          targetCtx.setLineDash([]);
+          targetCtx.beginPath();
+          targetCtx.arc(st.x2, st.y2, Math.max(6, st.radius * (1.5 - warnFrac * 0.45)), 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          const ext = isActive ? Math.min(1, (st.progress || 0) * 2.8) : 1.0;
+          const liveA = isActive ? 0.96 : 0.22;
+          targetCtx.lineCap = "round";
+          for (let k = 0; k < st.originPoints.length; k++) {
+            const orig = st.originPoints[k];
+            const tx = orig.x + (st.x2 - orig.x) * ext;
+            const ty = orig.y + (st.y2 - orig.y) * ext;
+            targetCtx.strokeStyle = "#06040a";
+            targetCtx.globalAlpha = isActive ? 0.72 : 0.16;
+            targetCtx.lineWidth = st.pathWidth * 1.55;
+            targetCtx.beginPath();
+            targetCtx.moveTo(orig.x, orig.y);
+            targetCtx.lineTo(tx, ty);
+            targetCtx.stroke();
+
+            targetCtx.strokeStyle = st.color;
+            targetCtx.globalAlpha = liveA;
+            targetCtx.lineWidth = st.pathWidth * 0.90;
+            targetCtx.stroke();
+
+            targetCtx.strokeStyle = "#ffffff";
+            targetCtx.lineWidth = Math.max(1.4, st.pathWidth * 0.34);
+            targetCtx.stroke();
+          }
+          if (ext >= 0.72) {
+            targetCtx.fillStyle = st.color;
+            targetCtx.globalAlpha = isActive ? 0.55 : 0.14;
+            targetCtx.beginPath();
+            targetCtx.arc(st.x2, st.y2, st.radius * 0.85, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.strokeStyle = "#ffffff";
+            targetCtx.globalAlpha = liveA;
+            targetCtx.lineWidth = 2.0 * uiScale;
+            targetCtx.stroke();
+          }
         }
       } else if (st.kind === "heartPulse") {
         const beatR = isWarn
