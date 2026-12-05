@@ -71201,7 +71201,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   function spawnAnimalsStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
-    const { mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const { cfg, mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const baseSpdMult = (cfg && cfg.spdMult) ? cfg.spdMult : 0.95;
     const bCnt = (n) => Math.max(1, Math.round(n * countMult * countScale));
     const hx = (worm && worm.body && worm.body[0]) ? (worm.body[0].x + 0.5) * gridSize : cx;
     const hy = (worm && worm.body && worm.body[0]) ? (worm.body[0].y + 0.5) * gridSize : cy;
@@ -71293,7 +71294,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
                 warnTimer: 0.22, warnMax: 0.22, spawnGrace: 0.14, life: 4.5,
                 isSharkAmbush: true,
                 isParabolicArc: true,
-                gravAccel: 285 * speedMult * speedMult
+                gravAccel: 285 * baseSpdMult * speedMult
               });
             }
           } else if (beatStep === 13 || beatStep === 21) {
@@ -71337,7 +71338,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               color: (i % 2 === 0) ? "#38bdf8" : "#ffffff", glow: "#0ea5e9",
               shape: "sharkFin", rot: 0, rotSpeed: 0,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.2,
-              isSharkAmbush: true, isParabolicArc: true, gravAccel: 275 * speedMult * speedMult
+              isSharkAmbush: true, isParabolicArc: true, gravAccel: 275 * baseSpdMult * speedMult
             });
           }
         }
@@ -72387,7 +72388,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       }
       if (latestIdx !== -1 && latestIdx > oneMinAnimalBeatSiteIdx) {
         oneMinAnimalBeatSiteIdx = latestIdx;
-        const countScale = Math.pow(Math.max(1.0, mapScale), 0.90);
+        const countScale = Math.pow(Math.max(1.0, mapScale), 0.52);
         pushAnimalBeatSite(latestIdx, arenaW, arenaH, {
           mapScale,
           bulletSizeMult,
@@ -72693,13 +72694,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const mapRadiusMult = Math.pow(Math.max(1.0, mapScale), 0.85);
     const bulletSizeMult = diffSizeMult * mapRadiusMult;
 
-    // Số lượng đạn cân bằng theo độ khó & diện tích bản đồ (giảm bớt đạn cho độ khó thấp)
+    // Số lượng đạn cân bằng công bằng theo độ khó & diện tích bản đồ (~1.0x -> 1.33x -> 1.60x -> 1.82x)
     const diffCountMult = cfg.densityMult || 0.85;
-    const countScale = Math.pow(Math.max(1.0, mapScale), (oneMinLevel === "alien" || oneMinLevel === "zombie" || oneMinLevel === "plague" || oneMinLevel === "flight" || oneMinLevel === "animals") ? 0.90 : 1.05);
+    const countScale = Math.pow(Math.max(1.0, mapScale), 0.52);
     const countMult = diffCountMult;
 
-    // Độ dày và số làn tia laser tăng theo cấp số nhân cho bản đồ lớn
-    const laserWidthScale = Math.pow(Math.max(1.0, mapScale), 1.05);
+    // Độ dày tia laser tỷ lệ hài hòa với kích thước đạn và chiều rộng bản đồ
+    const laserWidthScale = Math.pow(Math.max(1.0, mapScale), 0.88);
     const laserWidthBase = cfg.laserWidth * laserWidthScale;
 
     const speedMult = cfg.spdMult * mapScale;
@@ -73490,7 +73491,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const mapRadiusMult = Math.pow(Math.max(1.0, mapScale), 0.85);
     const diffSizeMult = (oneMinDifficulty === "insane") ? 1.54 : (oneMinDifficulty === "hard" ? 1.24 : (oneMinDifficulty === "easy" ? 0.82 : 1.00));
     const bulletSizeMult = diffSizeMult * mapRadiusMult;
-    const countScale = Math.pow(Math.max(1.0, mapScale), 1.15);
+    const countScale = Math.pow(Math.max(1.0, mapScale), 0.52);
     oneMinIdlePhase += dt * 3.0;
 
     // QUY TRÌNH TỬ TRẬN HOÀNH TRÁNG (DYING SEQUENCE):
