@@ -2700,8 +2700,8 @@
       position: relative;
       touch-action: manipulation;
       width: 100%;
-      min-height: 106px;
-      padding: 12px 12px;
+      min-height: 88px;
+      padding: 10px 12px;
       border-radius: 14px;
       box-sizing: border-box;
       display: flex;
@@ -2747,6 +2747,11 @@
       border: 2px solid #ef4444 !important;
       box-shadow: 0 0 24px rgba(239, 68, 68, 0.50) !important;
     }
+    #panel-fastbeat #btn-fastbeat-level-magnet {
+      background: linear-gradient(145deg, rgba(6, 18, 22, 0.98) 0%, rgba(16, 108, 72, 0.90) 52%, rgba(163, 230, 53, 0.78) 100%) !important;
+      border: 2px solid #a3e635 !important;
+      box-shadow: 0 0 24px rgba(163, 230, 53, 0.52) !important;
+    }
     #panel-fastbeat .fastbeat-lvl-badge {
       font-size: 9px;
       font-weight: 900;
@@ -2775,6 +2780,10 @@
     #panel-fastbeat #btn-fastbeat-level-animals .fastbeat-lvl-badge {
       background: linear-gradient(90deg, #38bdf8 0%, #a855f7 34%, #4ade80 66%, #ef4444 100%);
       color: #06070c;
+    }
+    #panel-fastbeat #btn-fastbeat-level-magnet .fastbeat-lvl-badge {
+      background: linear-gradient(90deg, #38bdf8 0%, #fb923c 35%, #a3e635 70%, #ef4444 100%);
+      color: #060d08;
     }
     #panel-fastbeat .fastbeat-lvl-title {
       font-size: 12px;
@@ -2827,6 +2836,10 @@
       border-color: #ef4444 !important;
       box-shadow: 0 0 45px rgba(239, 68, 68, 0.46), inset 0 0 28px rgba(10, 6, 16, 0.94) !important;
     }
+    #panel-onemin .onemin-modal-card.level-magnet {
+      border-color: #a3e635 !important;
+      box-shadow: 0 0 45px rgba(163, 230, 53, 0.48), inset 0 0 28px rgba(6, 16, 12, 0.94) !important;
+    }
     #panel-onemin .onemin-selected-badge {
       font-size: 9.5px;
       font-weight: 900;
@@ -2861,6 +2874,11 @@
       background: rgba(239, 68, 68, 0.20);
       border-color: #ef4444;
       color: #fecaca;
+    }
+    #panel-onemin .onemin-modal-card.level-magnet .onemin-selected-badge {
+      background: rgba(163, 230, 53, 0.20);
+      border-color: #a3e635;
+      color: #d9f99d;
     }
     #panel-onemin #btn-start-onemin {
       background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%) !important;
@@ -18203,8 +18221,12 @@
               <span class="fastbeat-lvl-title">✈️ HOW A PLANE CRASHES</span>
             </button>
             <button id="btn-fastbeat-level-animals" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 06 · 73.5S · MỚI</span>
+              <span class="fastbeat-lvl-badge">LEVEL 06 · 73.5S · APEX</span>
               <span class="fastbeat-lvl-title">🦈 DEADLIEST ANIMALS ON EARTH 🦟</span>
+            </button>
+            <button id="btn-fastbeat-level-magnet" class="menu-btn fastbeat-level-card" type="button">
+              <span class="fastbeat-lvl-badge">LEVEL 07 · 63.8S · MỚI</span>
+              <span class="fastbeat-lvl-title">🦟 WHY MOSQUITOES PICK YOU 🧪</span>
             </button>
           </div>
           <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI SẢNH CHÍNH</button>
@@ -65303,6 +65325,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   let oneMinAnimalStrikes = [];
   let oneMinAnimalSites = [];
   let oneMinAnimalBeatSiteIdx = -1;
+  let oneMinMagnetZones = [];
+  let oneMinMagnetBlades = [];
+  let oneMinMagnetDroplets = [];
+  let oneMinMagnetBeatIdx = -1;
+  let oneMinMagnetScoreA = 6;
+  let oneMinMagnetScoreB = 0;
   let oneMinZombieNodeIdSeq = 1;
 
   // Difficulty Presets (Balanced speed, HP & density scaling across all 4 tiers)
@@ -66292,7 +66320,149 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
-  // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak, Deadliest Plagues, Plane Crash & Deadliest Animals)
+  // =========================================================================
+  // LEVEL 7 CONFIG & WAVEFORMS ("WHY MOSQUITOES PICK YOU" - 63.8s · 128 BPM)
+  // Exact Sensory Timeline Locked to Audio Spikes & Chamber Counter Escalation
+  // =========================================================================
+  const MAGNET_STAGE_BOUNDS = [0.0, 3.80, 13.20, 16.95, 20.70, 26.30, 33.80, 43.15, 48.80, 58.65, 63.80];
+  const MAGNET_BEAT_TIMES = [
+    0.94, 1.88, 3.80, 5.68, 7.55, 8.49, 9.43, 11.30, 12.24,
+    13.20, 15.08, 16.95, 18.83, 20.70, 22.58, 24.45,
+    26.30, 28.18, 30.05, 31.93, 33.80, 35.68, 37.55, 39.43, 41.30,
+    43.15, 45.03, 46.90, 48.80, 50.68, 52.55, 54.43, 56.30, 58.65, 60.53, 62.78
+  ];
+  const MAGNET_PICK_STAGES = [
+    {
+      id: "CHAMBER TEST · 06 → 20",
+      tag: "DON'T SWAT",
+      sensorTag: "WHO GETS PICKED?",
+      color: "#f43f5e",
+      accent2: "#fde047",
+      subtitle: "Hai cánh tay đặt trong buồng thử nghiệm — 20 vết đốt bên trái vs 02 bên phải!",
+      statText: "20 ON THIS ARM · 02 ON THAT ONE",
+      midiRoot: 50,
+      chordOffsets: [0, 3, 7, 10]
+    },
+    {
+      id: "1 BREATH · CO₂ 15 M",
+      tag: "15M PLUME",
+      sensorTag: "CHECK 1: BREATH (=)",
+      color: "#38bdf8",
+      accent2: "#67e8f9",
+      subtitle: "Muỗi dò luồng khí CO₂ từ khoảng cách 15 mét — Cả hai cánh tay đều hòa [=]!",
+      statText: "1 BREATH · FROM ~15 M AWAY · TIE",
+      midiRoot: 52,
+      chordOffsets: [0, 5, 7, 10]
+    },
+    {
+      id: "2 SIGHT · ORANGE-RED",
+      tag: "HEX VISION",
+      sensorTag: "CHECK 2: SIGHT (=)",
+      color: "#fb923c",
+      accent2: "#ff5722",
+      subtitle: "Trong mắt kép lục giác của muỗi, làn da rực lên màu cam-đỏ tương phản — Hòa [=]!",
+      statText: "2 SIGHT · SKIN ORANGE-RED · TIE",
+      midiRoot: 53,
+      chordOffsets: [0, 4, 7, 11]
+    },
+    {
+      id: "3 HEAT · 70 CM FLIR",
+      tag: "IR THERMAL",
+      sensorTag: "CHECK 3: HEAT (=)",
+      color: "#facc15",
+      accent2: "#fb7185",
+      subtitle: "Ở cự ly 70 cm, cảm biến hồng ngoại khóa mạch nhiệt tỏa sáng — Vẫn hòa [=]!",
+      statText: "3 HEAT · FROM ~70 CM · TIE",
+      midiRoot: 55,
+      chordOffsets: [0, 3, 7, 12]
+    },
+    {
+      id: "4 SMELL · SUBJECT A!",
+      tag: "SCENT LOCK",
+      sensorTag: "CHECK 4: SMELL ≠ A!",
+      color: "#a3e635",
+      accent2: "#22c55e",
+      subtitle: "Mùi hương cơ thể là thứ quyết định tất cả! Đám mây axit hút muỗi chỉ lao về phía A!",
+      statText: "4 SMELL · A! DIFFERS · TARGET LOCKED",
+      midiRoot: 57,
+      chordOffsets: [0, 3, 6, 10]
+    },
+    {
+      id: "PROBOSCIS · 6 BLADES",
+      tag: "CUT & PROBE",
+      sensorTag: "SAW → VESSEL → SPIT",
+      color: "#ef4444",
+      accent2: "#fda4af",
+      subtitle: "Lưỡi cưa răng cưa cắt da → Kim dò bẻ cong tìm mạch máu → Tiêm nước bọt chống đông!",
+      statText: "SAW-TOOTHED BLADES · SPIT ANTI-COAG",
+      midiRoot: 49,
+      chordOffsets: [0, 1, 6, 10]
+    },
+    {
+      id: "GHOST PORTS · NO ARM",
+      tag: "LINGER SCENT",
+      sensorTag: "NO ARM INSIDE · STILL A!",
+      color: "#2dd4bf",
+      accent2: "#a3e635",
+      subtitle: "Rút cả 2 tay khỏi hộp nhưng mùi hương còn lưu lại — Muỗi vẫn bủa vây ô bên trái!",
+      statText: "NO ARM INSIDE · STILL PICK SAME PERSON",
+      midiRoot: 54,
+      chordOffsets: [0, 3, 7, 10]
+    },
+    {
+      id: "8-PERSON DUEL · 158",
+      tag: "COUNTER RUSH",
+      sensorTag: "HEAD TO HEAD: 89 → 158",
+      color: "#f97316",
+      accent2: "#ffffff",
+      subtitle: "Đấu loại trực tiếp 8 người: Bộ đếm nhảy vọt 089 → 119 → 145 → 158 vs 002!",
+      statText: "8 PEOPLE HEAD-TO-HEAD · 158 VS 002",
+      midiRoot: 52,
+      chordOffsets: [0, 2, 7, 10]
+    },
+    {
+      id: "100X · FATTY ACIDS",
+      tag: "CARBOXYLIC",
+      sensorTag: "100X MORE ATTRACTIVE!",
+      color: "#84cc16",
+      accent2: "#fef08a",
+      subtitle: "Bí mật nằm ở axit béo Carboxylic trên tuyến da — Tỏa hương hút bầy muỗi gấp 100 lần!",
+      statText: "100X ATTRACTIVE · CARBOXYLIC ACIDS",
+      midiRoot: 55,
+      chordOffsets: [0, 4, 7, 14]
+    },
+    {
+      id: "SUBJECT 079-I · 214!",
+      tag: "APEX MAGNET",
+      sensorTag: "SUBJECT 079-I · 214 LANDED",
+      color: "#e11d48",
+      accent2: "#a3e635",
+      subtitle: "Nhiều năm sau vẫn đứng đầu — Vòng tay 079-I phát từ trường hút 214 lượt hạ cánh!",
+      statText: "SUBJECT 079-I · 214 LANDED · LOOP!",
+      midiRoot: 48,
+      chordOffsets: [0, 3, 7, 10, 14]
+    }
+  ];
+
+  function evalMagnetStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const p = u / 4;
+    switch (stageIdx) {
+      case 0: return 0.5 + 0.32 * Math.sign(Math.sin(u * Math.PI * 2)) * (1 - (u % 0.5));
+      case 1: return 0.5 + 0.36 * Math.sin(p * Math.PI * 2) * Math.sin(u * Math.PI * 3);
+      case 2: return 0.5 + 0.38 * Math.round(Math.sin(p * Math.PI * 4) * 3) / 3;
+      case 3: return 0.25 + 0.58 * Math.exp(-Math.pow((p * 2) % 1 - 0.5, 2) * 14);
+      case 4: return 0.5 + 0.42 * Math.sin(u * Math.PI * 2.5) * (u < 2 ? 1.0 : 0.35);
+      case 5: return 0.5 + 0.40 * ((u % 0.4) < 0.2 ? 0.9 : -0.9);
+      case 6: return 0.5 + 0.34 * Math.cos(u * Math.PI * 3) * (1 - 0.35 * p);
+      case 7: return 0.20 + 0.72 * ((u * 4) % 1);
+      case 8: return 0.5 + 0.44 * Math.sin(u * Math.PI * 4) * Math.abs(Math.sin(p * Math.PI * 2));
+      case 9: return Math.max(0.06, Math.min(0.94, 0.5 + 0.44 * Math.sin(u * Math.PI * 5) * Math.cos(u * 2.1)));
+      default: return 0.5;
+    }
+  }
+
+  // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak, Deadliest Plagues, Plane Crash, Deadliest Animals & Why Mosquitoes Pick You)
   const ONE_MIN_LEVEL_CONFIGS = {
     star: {
       id: "star",
@@ -66383,6 +66553,21 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       pullText: "⚠ SPECIMEN BEAT-SITE LOCK!",
       winBanner: "🦈 SỐNG SÓT BẢNG XẾP HẠNG TỬ THẦN! 🦟",
       winSubtitle: "🏆 CHINH PHỤC 73.5S · VƯỢT QUA TOÀN BỘ 8 LOÀI NGUY HIỂM NHẤT & NHỊP BEAT-SITE ĐỘC BẢN! 🦈"
+    },
+    magnet: {
+      id: "magnet",
+      totalDuration: 63.8,
+      badge: "FAST BEAT · LEVEL 07 · 63.8S (128 BPM)",
+      shortName: "WHY MOSQUITOES PICK YOU",
+      title: "🦟 WHY MOSQUITOES PICK YOU 🧪",
+      desc: "Thử thách 4 giác quan săn mồi của loài muỗi (CO₂ 15m → Thị giác Cam → Hồng ngoại FLIR 70cm → Mùi axit Carboxylic), lưỡi cưa rạch da, vòi dò mạch máu & cơn lốc Subject 079-I!",
+      audioSrc: "audio/why_mosquitoes_pick_you.m4a",
+      accentColor: "#a3e635",
+      stages: MAGNET_PICK_STAGES,
+      stageTags: ["20:02", "BREATH", "SIGHT", "HEAT", "SMELL!", "6 BLADE", "NO ARM", "158", "100X", "079-I"],
+      pullText: "🧲 MÙI HƯƠNG ĐANG HÚT ĐÀN MUỖI!",
+      winBanner: "🧲 KHÁNG HƯƠNG SUBJECT 079-I! 🦟",
+      winSubtitle: "🧪 CHINH PHỤC 63.8S · VƯỢT QUA 4 CẢM BIẾN SĂN MỒI & LƯỠI CƯA VÒI MUỖI! 🦟"
     }
   };
 
@@ -66417,6 +66602,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const stageProg = Math.max(0, Math.min(1, (t - stageStart) / stageDur));
       return { stageIdx, stageStart, stageDur, stageProg };
     }
+    if (levelId === "magnet" && typeof MAGNET_STAGE_BOUNDS !== "undefined") {
+      let stageIdx = 9;
+      for (let i = 0; i < 10; i++) {
+        if (t < MAGNET_STAGE_BOUNDS[i + 1]) {
+          stageIdx = i;
+          break;
+        }
+      }
+      const stageStart = MAGNET_STAGE_BOUNDS[stageIdx];
+      const stageEnd = MAGNET_STAGE_BOUNDS[stageIdx + 1];
+      const stageDur = Math.max(0.1, stageEnd - stageStart);
+      const stageProg = Math.max(0, Math.min(1, (t - stageStart) / stageDur));
+      return { stageIdx, stageStart, stageDur, stageProg };
+    }
     const stageDur = dur / 10;
     const stageIdx = Math.min(9, Math.floor(t / stageDur));
     const stageStart = stageIdx * stageDur;
@@ -66430,6 +66629,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinLevel === "plague") return evalPlagueStageWave(stageIdx, x);
     if (oneMinLevel === "flight") return evalFlightStageWave(stageIdx, x);
     if (oneMinLevel === "animals") return evalAnimalsStageWave(stageIdx, x);
+    if (oneMinLevel === "magnet") return evalMagnetStageWave(stageIdx, x);
     return evalOneMinStageWave(stageIdx, x);
   }
 
@@ -66733,6 +66933,32 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         return;
       }
 
+      // In Why Mosquitoes Pick You ("magnet"), 128 BPM sensory synth + mechanical counter click + saw-blade rasp
+      if (oneMinLevel === "magnet") {
+        const beatInBar = stepIndex % 8;
+        const isKick = (beatInBar === 0 || beatInBar === 4);
+        const isCounter = (stepIndex % 2 === 1);
+        const isDropAcid = (stageIdx === 4 || stageIdx >= 8);
+        if (isKick || isCounter) {
+          try {
+            const osc = this.audioCtx.createOscillator();
+            const g = this.audioCtx.createGain();
+            osc.type = isKick ? "sine" : (stageIdx === 5 ? "sawtooth" : (isDropAcid ? "square" : "triangle"));
+            const fStart = isKick ? (stageIdx >= 8 ? 170 : 142) : (stageIdx === 7 ? 880 : (isDropAcid ? 520 : 380));
+            const fEnd = isKick ? 36 : (stageIdx === 5 ? 190 : 120);
+            osc.frequency.setValueAtTime(fStart, now);
+            osc.frequency.exponentialRampToValueAtTime(fEnd, now + (isKick ? 0.11 : 0.08));
+            g.gain.setValueAtTime(isKick ? 0.42 : (stageIdx === 7 ? 0.22 : 0.16), now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(g);
+            g.connect(this.masterGain || this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } catch (_) {}
+        }
+        return;
+      }
+
       // 1. Kick on beat 1 and 3 (stepIndex % 4 === 0)
       if (stepIndex % 4 === 0 || stageIdx === 8) {
         try {
@@ -66974,6 +67200,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinAnimalStrikes = [];
           oneMinAnimalSites = [];
           oneMinAnimalBeatSiteIdx = -1;
+          oneMinMagnetZones = [];
+          oneMinMagnetBlades = [];
+          oneMinMagnetDroplets = [];
+          oneMinMagnetBeatIdx = -1;
           oneMinWallContractFrac = 0;
           oneMinVictoryCore = {
             x: (cols * gridSize) / 2,
@@ -67028,6 +67258,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       card.classList.toggle("level-plague", levelId === "plague");
       card.classList.toggle("level-flight", levelId === "flight");
       card.classList.toggle("level-animals", levelId === "animals");
+      card.classList.toggle("level-magnet", levelId === "magnet");
     }
     const titleEl = document.getElementById("onemin-panel-title");
     if (titleEl) {
@@ -67038,7 +67269,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const descEl = document.getElementById("onemin-panel-desc");
     if (descEl) {
       descEl.textContent = cfg.desc;
-      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : ((levelId === "flight") ? "#bae6fd" : ((levelId === "animals") ? "#fecaca" : "#fce4ec"))));
+      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : ((levelId === "flight") ? "#bae6fd" : ((levelId === "animals") ? "#fecaca" : ((levelId === "magnet") ? "#d9f99d" : "#fce4ec")))));
     }
   }
 
@@ -67080,7 +67311,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
   let oneMinNavGuardUntil = 0;
 
-  ["star", "alien", "zombie", "plague", "flight", "animals"].forEach(lvl => {
+  ["star", "alien", "zombie", "plague", "flight", "animals", "magnet"].forEach(lvl => {
     const b = document.getElementById("btn-fastbeat-level-" + lvl);
     if (b) {
       b.addEventListener("click", () => {
@@ -67451,6 +67682,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinAnimalStrikes = [];
     oneMinAnimalSites = [];
     oneMinAnimalBeatSiteIdx = -1;
+    oneMinMagnetZones = [];
+    oneMinMagnetBlades = [];
+    oneMinMagnetDroplets = [];
+    oneMinMagnetBeatIdx = -1;
     oneMinWallContractFrac = 0;
 
     const gw = cols * gridSize, gh = rows * gridSize;
@@ -67583,6 +67818,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinAnimalStrikes = [];
     oneMinAnimalSites = [];
     oneMinAnimalBeatSiteIdx = -1;
+    oneMinMagnetZones = [];
+    oneMinMagnetBlades = [];
+    oneMinMagnetDroplets = [];
+    oneMinMagnetBeatIdx = -1;
+    oneMinMagnetScoreA = 6;
+    oneMinMagnetScoreB = 0;
     oneMinZombieNodeIdSeq = 1;
     oneMinZombiePatient = (oneMinLevel === "zombie") ? {
       x: (cols * gridSize) / 2,
@@ -67730,6 +67971,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinAnimalStrikes = [];
     oneMinAnimalSites = [];
     oneMinAnimalBeatSiteIdx = -1;
+    oneMinMagnetZones = [];
+    oneMinMagnetBlades = [];
+    oneMinMagnetDroplets = [];
+    oneMinMagnetBeatIdx = -1;
+    oneMinMagnetScoreA = 6;
+    oneMinMagnetScoreB = 0;
     oneMinZombieNodeIdSeq = 1;
   }
 
@@ -72679,6 +72926,818 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // =========================================================================
+  // LEVEL 7 ENGINE ("WHY MOSQUITOES PICK YOU" - SENSORY BIO-LAB 63.8S)
+  //   1. oneMinMagnetZones    (CO2 Plumes, Hex Sight Reticles, FLIR Heat Domes, Scent Clouds, Quad Matrix, Ghost Ports)
+  //   2. oneMinMagnetBlades   (Reciprocating Saw-Toothed Maxilla Blades & 90-Deg Bending Capillary Probes)
+  //   3. oneMinMagnetDroplets (Swelling Carboxylic Fatty-Acid Gland Domes Acting as Reflective Swarm Attractors)
+  // =========================================================================
+  function pushMagnetZone(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.44);
+    const activeDur = Math.max(0.26, typeof opts.activeDur === "number" ? opts.activeDur : 1.10);
+    oneMinMagnetZones.push({
+      kind: opts.kind || "co2Plume", // "co2Plume" | "hexLock" | "heatCore" | "scentCloud" | "quadSplit" | "ghostPort"
+      x: opts.x,
+      y: opts.y,
+      x2: typeof opts.x2 === "number" ? opts.x2 : opts.x,
+      y2: typeof opts.y2 === "number" ? opts.y2 : opts.y,
+      w: opts.w || 160,
+      h: opts.h || 160,
+      radius: typeof opts.radius === "number" ? opts.radius : 44,
+      maxRadius: typeof opts.maxRadius === "number" ? opts.maxRadius : 110,
+      bandWidth: typeof opts.bandWidth === "number" ? opts.bandWidth : 20,
+      waveAmp: typeof opts.waveAmp === "number" ? opts.waveAmp : 36,
+      waveFreq: typeof opts.waveFreq === "number" ? opts.waveFreq : 4.2,
+      burstCount: typeof opts.burstCount === "number" ? opts.burstCount : 0,
+      burstSpd: typeof opts.burstSpd === "number" ? opts.burstSpd : 155,
+      burstRadius: typeof opts.burstRadius === "number" ? opts.burstRadius : 12,
+      burstShape: opts.burstShape || "mosquitoDrone",
+      focusQuadrant: typeof opts.focusQuadrant === "number" ? opts.focusQuadrant : 3,
+      color: opts.color || "#38bdf8",
+      accent2: opts.accent2 || "#ffffff",
+      label: opts.label || "",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.25,
+      phase: opts.phase || 0,
+      hitPlayer: false,
+      burstFired: false
+    });
+  }
+
+  function pushMagnetBlade(opts) {
+    const warnDur = Math.max(0.26, typeof opts.warnDur === "number" ? opts.warnDur : 0.46);
+    const activeDur = Math.max(0.45, typeof opts.activeDur === "number" ? opts.activeDur : 1.35);
+    oneMinMagnetBlades.push({
+      kind: opts.kind || "sawBladePair", // "sawBladePair" | "flexibleProbe"
+      x: opts.x,
+      y: typeof opts.y === "number" ? opts.y : 0,
+      targetY: typeof opts.targetY === "number" ? opts.targetY : 200,
+      bendDir: typeof opts.bendDir === "number" ? opts.bendDir : 1,
+      bendLen: typeof opts.bendLen === "number" ? opts.bendLen : 120,
+      pathWidth: typeof opts.pathWidth === "number" ? opts.pathWidth : 14,
+      sawAmp: typeof opts.sawAmp === "number" ? opts.sawAmp : 16,
+      sawFreq: typeof opts.sawFreq === "number" ? opts.sawFreq : 16,
+      spread: typeof opts.spread === "number" ? opts.spread : 22,
+      burstSpd: typeof opts.burstSpd === "number" ? opts.burstSpd : 165,
+      burstRadius: typeof opts.burstRadius === "number" ? opts.burstRadius : 13,
+      burstCount: typeof opts.burstCount === "number" ? opts.burstCount : 3,
+      progress: 0,
+      spitActive: false,
+      color: opts.color || "#e2e8f0",
+      accent2: opts.accent2 || "#ef4444",
+      label: opts.label || "",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.24,
+      phase: 0,
+      hitPlayer: false
+    });
+  }
+
+  function pushMagnetDroplet(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.40);
+    const activeDur = Math.max(0.60, typeof opts.activeDur === "number" ? opts.activeDur : 1.95);
+    oneMinMagnetDroplets.push({
+      x: opts.x,
+      y: opts.y,
+      radius: typeof opts.radius === "number" ? opts.radius : 14,
+      maxRadius: typeof opts.maxRadius === "number" ? opts.maxRadius : 34,
+      burstCount: typeof opts.burstCount === "number" ? opts.burstCount : 4,
+      burstSpd: typeof opts.burstSpd === "number" ? opts.burstSpd : 165,
+      burstRadius: typeof opts.burstRadius === "number" ? opts.burstRadius : 12.5,
+      color: opts.color || "#a3e635",
+      accent2: opts.accent2 || "#fef08a",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.24,
+      phase: Math.random() * Math.PI * 2,
+      burstDone: false,
+      hitPlayer: false
+    });
+  }
+
+  function spawnMagnetStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
+    const { cfg, mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const baseSpdMult = (cfg && cfg.spdMult) ? cfg.spdMult : 0.95;
+    const bCnt = (n) => Math.max(1, Math.round(n * countMult * countScale));
+    const hx = (worm && worm.body && worm.body[0]) ? (worm.body[0].x + 0.5) * gridSize : cx;
+    const hy = (worm && worm.body && worm.body[0]) ? (worm.body[0].y + 0.5) * gridSize : cy;
+
+    // Synchronize the Live Chamber Scoreboard counters with timeline beats
+    if (stageIdx === 0) {
+      oneMinMagnetScoreA = (beatStep < 10) ? 6 : (beatStep < 20 ? 15 : 20);
+      oneMinMagnetScoreB = (beatStep < 14) ? 0 : (beatStep < 24 ? 1 : 2);
+    } else if (stageIdx >= 1 && stageIdx <= 5) {
+      oneMinMagnetScoreA = 20 + stageIdx;
+      oneMinMagnetScoreB = 2;
+    } else if (stageIdx === 6) {
+      oneMinMagnetScoreA = 26;
+      oneMinMagnetScoreB = 2;
+    } else if (stageIdx === 7) {
+      const steps = [89, 119, 145, 158];
+      oneMinMagnetScoreA = steps[Math.min(3, Math.floor(beatStep / 8))];
+      oneMinMagnetScoreB = 2;
+    } else if (stageIdx === 8) {
+      oneMinMagnetScoreA = 158 + Math.min(40, beatStep);
+      oneMinMagnetScoreB = 2;
+    } else {
+      oneMinMagnetScoreA = (beatStep < 24) ? 214 : (beatStep < 28 ? 180 : 12);
+      oneMinMagnetScoreB = (beatStep < 28) ? 2 : 0;
+    }
+
+    switch (stageIdx) {
+      case 0: { // 0.00-3.80s: DUAL ARM CHAMBER COUNTER (06 -> 20 left vs 02 right · "DON'T SWAT!")
+        if (beatStep === 4 || beatStep === 14 || beatStep === 24) {
+          const leftN = Math.max(2, Math.min(5, bCnt(3)));
+          for (let i = 0; i < leftN; i++) {
+            const lx = arenaW * (0.14 + (i / Math.max(1, leftN - 1)) * 0.28);
+            const aimA = Math.atan2(arenaH * 0.72 - 14 * mapScale, (arenaW * 0.28) - lx);
+            oneMinBullets.push({
+              x: lx, y: 14 * mapScale,
+              vx: Math.cos(aimA) * 165 * speedMult, vy: Math.sin(aimA) * 165 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: "#f43f5e", glow: "#fde047",
+              shape: "mosquitoDrone", rot: aimA + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 3.8,
+              isMagnetCustom: true, isScentCurved: true,
+              targetX: arenaW * 0.26, targetY: arenaH * 0.65, curveRate: 1.2 * baseSpdMult
+            });
+          }
+          // Right side gets only 1 slow token decoy matching 20-vs-02 asymmetry
+          oneMinBullets.push({
+            x: arenaW * 0.74, y: 16 * mapScale,
+            vx: 0, vy: 120 * speedMult,
+            radius: 13.5 * bulletSizeMult,
+            color: "#e2e8f0", glow: "#ffffff",
+            shape: "mosquitoDrone", rot: Math.PI, rotSpeed: 0,
+            warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 3.6
+          });
+        }
+        break;
+      }
+      case 1: { // 3.80-13.20s: CHECK 1: CO₂ BREATH (15 M · Symmetrical Swirl Plumes)
+        if (beatStep === 4 || beatStep === 16) {
+          [-1, 1].forEach(side => {
+            pushMagnetZone({
+              kind: "co2Plume",
+              x: cx + side * arenaW * 0.25, y: 18 * mapScale,
+              x2: cx + side * arenaW * 0.25, y2: arenaH - 18 * mapScale,
+              bandWidth: 22 * mapScale, waveAmp: 34 * mapScale, waveFreq: 4.5,
+              phase: side < 0 ? 0 : Math.PI,
+              color: "#38bdf8", accent2: "#67e8f9",
+              label: beatStep === 4 ? "1 BREATH · CO₂ 15 M" : "CO₂ PLUME (=)",
+              warnDur: 0.44, activeDur: 1.40
+            });
+          });
+        }
+        if (beatStep === 6 || beatStep === 12 || beatStep === 20 || beatStep === 26) {
+          const dartN = Math.max(2, Math.min(6, bCnt(3.5)));
+          const fromTop = (beatStep % 12 !== 0);
+          for (let i = 0; i < dartN; i++) {
+            const xFrac = 0.14 + (i / Math.max(1, dartN - 1)) * 0.72;
+            const sy = fromTop ? 16 * mapScale : arenaH - 16 * mapScale;
+            const vy = (fromTop ? 1 : -1) * 168 * speedMult;
+            oneMinBullets.push({
+              x: arenaW * xFrac, y: sy,
+              vx: (cx - arenaW * xFrac) * 0.18 * baseSpdMult, vy,
+              radius: 13.8 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#38bdf8" : "#a5f3fc", glow: "#ffffff",
+              shape: "co2Plume", rot: fromTop ? Math.PI : 0, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0,
+              isMagnetCustom: true, isBreathSwirl: true,
+              swirlAmp: 46 * speedMult, swirlFreq: 5.2, swirlPhase: i * 0.8
+            });
+          }
+        }
+        break;
+      }
+      case 2: { // 13.20-16.95s: CHECK 2: SIGHT (Orange-Red Compound Eye Hex Matrix)
+        if (beatStep === 3 || beatStep === 17) {
+          const leftSide = (beatStep === 3);
+          [-1, 1].forEach(side => {
+            pushMagnetZone({
+              kind: "hexLock",
+              x: cx + side * arenaW * 0.24, y: cy + (leftSide ? -36 : 36) * mapScale,
+              radius: 56 * mapScale, maxRadius: 78 * mapScale,
+              burstCount: Math.max(2, Math.min(4, bCnt(2.5))),
+              burstSpd: 162 * speedMult, burstRadius: 13.5 * bulletSizeMult,
+              burstShape: "mosquitoDrone",
+              color: "#ff5722", accent2: "#fdba74",
+              label: "2 SIGHT · ORANGE-RED (=)",
+              warnDur: 0.42, activeDur: 0.90
+            });
+          });
+        }
+        if (beatStep === 9 || beatStep === 24) {
+          const hexN = Math.max(2, Math.min(5, bCnt(3)));
+          for (let i = 0; i < hexN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sx = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
+            const sy = arenaH * (0.22 + (i / Math.max(1, hexN - 1)) * 0.56);
+            const a = Math.atan2(cy - sy, cx - sx);
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(a) * 185 * speedMult, vy: Math.sin(a) * 185 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: "#fb923c", glow: "#fff7ed",
+              shape: "mosquitoDrone", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 3.8
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // 16.95-20.70s: CHECK 3: HEAT (70 cm FLIR Thermal Infrared Radiance)
+        if (beatStep === 3 || beatStep === 16) {
+          const targetX = cx + ((beatStep === 3) ? -arenaW * 0.20 : arenaW * 0.20);
+          pushMagnetZone({
+            kind: "heatCore",
+            x: targetX, y: cy,
+            radius: 76 * mapScale, maxRadius: 112 * mapScale,
+            color: "#facc15", accent2: "#fb7185",
+            label: "3 HEAT · 70 CM FLIR (=)",
+            warnDur: 0.42, activeDur: 1.50
+          });
+        }
+        if (beatStep === 6 || beatStep === 14 || beatStep === 22) {
+          const irN = Math.max(2, Math.min(5, bCnt(3)));
+          for (let i = 0; i < irN; i++) {
+            const a = (i * Math.PI * 2) / irN + beatStep * 0.35;
+            const spawnR = Math.min(arenaW, arenaH) * 0.38;
+            const sx = cx + Math.cos(a) * spawnR;
+            const sy = cy + Math.sin(a) * spawnR;
+            const inA = a + Math.PI;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(inA) * 155 * speedMult, vy: Math.sin(inA) * 155 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#facc15" : "#fb7185", glow: "#ffffff",
+              shape: (i % 2 === 0) ? "heatOrb" : "mosquitoDrone",
+              rot: inA + Math.PI / 2, rotSpeed: (i % 2 === 0) ? 3.5 : 0,
+              warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 4.2,
+              isMagnetCustom: true, isHeatSeek: true,
+              heatTurnRate: 1.55 * baseSpdMult, seekTimer: 1.15
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // 20.70-26.30s: CHECK 4: SMELL (A! DIFFERS — Scent Beacons Pull Swarms!)
+        if (beatStep === 2 || beatStep === 15) {
+          const scentY = arenaH * (beatStep === 2 ? 0.36 : 0.64);
+          pushMagnetZone({
+            kind: "scentCloud",
+            x: arenaW * 0.24, y: scentY,
+            radius: 68 * mapScale, maxRadius: 96 * mapScale,
+            color: "#a3e635", accent2: "#22c55e",
+            label: "4 SMELL · A! TARGET LOCKED",
+            warnDur: 0.42, activeDur: 2.05
+          });
+        }
+        if (beatStep === 5 || beatStep === 11 || beatStep === 18 || beatStep === 25) {
+          // Swarms launch from Right/Top/Bottom but dynamically bend toward the Green Scent Beacon on Left!
+          const swarmN = Math.max(2, Math.min(6, bCnt(3.5)));
+          for (let i = 0; i < swarmN; i++) {
+            const fromRight = (i % 2 === 0);
+            const sx = fromRight ? arenaW - 16 * mapScale : arenaW * (0.45 + (i / swarmN) * 0.40);
+            const sy = fromRight ? arenaH * (0.18 + (i / swarmN) * 0.64) : 16 * mapScale;
+            const aimBeaconA = Math.atan2(cy - sy, arenaW * 0.24 - sx) + (i - (swarmN - 1) / 2) * 0.25;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(aimBeaconA) * 172 * speedMult, vy: Math.sin(aimBeaconA) * 172 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#a3e635" : "#4ade80", glow: "#ecfccb",
+              shape: "mosquitoDrone", rot: aimBeaconA + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.5,
+              isMagnetCustom: true, isScentCurved: true,
+              targetX: arenaW * 0.24, targetY: cy, curveRate: 1.45 * baseSpdMult
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // 26.30-33.80s: SKIN INVASION (Twin Reciprocating Saw Blades + 90-Deg Bending Capillary Probe + Spit Pump)
+        if (beatStep === 2 || beatStep === 9) {
+          const sx = cx + ((beatStep === 2) ? -arenaW * 0.20 : arenaW * 0.20);
+          pushMagnetBlade({
+            kind: "sawBladePair",
+            x: sx, y: 0, targetY: arenaH * 0.68,
+            pathWidth: 11 * mapScale, sawAmp: 15 * mapScale, sawFreq: 18,
+            spread: 22 * mapScale,
+            color: "#e2e8f0", accent2: "#fb7185",
+            label: "🔪 SAW-TOOTHED BLADES CUT IN",
+            warnDur: 0.44, activeDur: 1.40
+          });
+          const chipN = Math.max(2, Math.min(4, bCnt(2.5)));
+          for (let i = 0; i < chipN; i++) {
+            const side = (i % 2 === 0) ? 1 : -1;
+            const a = (side > 0 ? 0 : Math.PI) + (Math.floor(i / 2) - 0.5) * 0.45;
+            oneMinBullets.push({
+              x: sx, y: arenaH * (0.28 + Math.floor(i / 2) * 0.24),
+              vx: Math.cos(a) * 165 * speedMult, vy: Math.sin(a) * 165 * speedMult,
+              radius: 13.5 * bulletSizeMult,
+              color: "#fda4af", glow: "#ffffff",
+              shape: "sawTooth", rot: a, rotSpeed: side * 7.5,
+              warnTimer: 0.22, warnMax: 0.22, spawnGrace: 0.14, life: 3.8
+            });
+          }
+        }
+        if (beatStep === 16 || beatStep === 23) {
+          const px = cx + ((beatStep === 16) ? -arenaW * 0.14 : arenaW * 0.14);
+          pushMagnetBlade({
+            kind: "flexibleProbe",
+            x: px, y: 0, targetY: arenaH * 0.72,
+            bendDir: (beatStep === 16) ? 1 : -1,
+            bendLen: arenaW * 0.30,
+            pathWidth: 10 * mapScale,
+            burstCount: Math.max(2, Math.min(4, bCnt(3))),
+            burstSpd: 175 * speedMult, burstRadius: 14.0 * bulletSizeMult,
+            color: "#fde047", accent2: "#ef4444",
+            label: beatStep === 16 ? "💉 PROBES FOR VESSEL" : "🩸 SPIT KEEPS IT FLOWING!",
+            warnDur: 0.42, activeDur: 1.55
+          });
+        }
+        break;
+      }
+      case 6: { // 33.80-43.15s: 4-QUADRANT MATRIX -> EMPTY GHOST PORTS (No Arm Inside · Still Pick Same Person)
+        if (beatStep === 2) {
+          pushMagnetZone({
+            kind: "quadSplit",
+            x: cx, y: cy, w: arenaW, h: arenaH, focusQuadrant: 3,
+            color: "#f43f5e", accent2: "#a3e635",
+            label: "4 SMELL: THIS ONE!",
+            warnDur: 0.44, activeDur: 1.35
+          });
+          const qN = Math.max(3, Math.min(6, bCnt(4)));
+          for (let i = 0; i < qN; i++) {
+            const a = (i * Math.PI * 2) / qN + 0.3;
+            oneMinBullets.push({
+              x: cx, y: cy,
+              vx: Math.cos(a) * 165 * speedMult, vy: Math.sin(a) * 165 * speedMult,
+              radius: 13.8 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#a3e635" : "#f43f5e", glow: "#ffffff",
+              shape: "mosquitoDrone", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.24, warnMax: 0.24, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        } else if (beatStep === 13 || beatStep === 22) {
+          // Empty Ghost-Arm Port Tornado: mosquitoes spiral rapidly around Left hollow scent ring!
+          const gX = arenaW * 0.28, gY = cy;
+          pushMagnetZone({
+            kind: "ghostPort",
+            x: gX, y: gY,
+            radius: 54 * mapScale, maxRadius: 88 * mapScale,
+            color: "#2dd4bf", accent2: "#a3e635",
+            label: "👻 NO ARM INSIDE · STILL PICK A!",
+            warnDur: 0.40, activeDur: 1.75
+          });
+          const orbN = Math.max(3, Math.min(6, bCnt(4)));
+          const rStart = 128 * mapScale;
+          for (let i = 0; i < orbN; i++) {
+            const oa = (i * Math.PI * 2) / orbN + beatStep * 0.3;
+            oneMinBullets.push({
+              x: gX + Math.cos(oa) * rStart, y: gY + Math.sin(oa) * rStart,
+              vx: 0, vy: 0,
+              radius: 14.2 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#2dd4bf" : "#a3e635", glow: "#ffffff",
+              shape: "mosquitoDrone", rot: oa + Math.PI, rotSpeed: 0,
+              spawnGrace: 0.16, life: 3.4,
+              isMagnetCustom: true, isGhostOrbit: true,
+              orbCx: gX, orbCy: gY, orbAngle: oa, orbR: rStart,
+              orbMinR: 54 * mapScale, orbOmega: 2.75 * baseSpdMult,
+              orbShrink: 48 * mapScale * baseSpdMult, slingTimer: 1.25
+            });
+          }
+        }
+        break;
+      }
+      case 7: { // 43.15-48.80s: 8-PEOPLE HEAD-TO-HEAD DUEL BLITZ (89 -> 119 -> 145 -> 158)
+        if (beatStep === 4 || beatStep === 10 || beatStep === 16 || beatStep === 22 || beatStep === 27) {
+          const duelN = Math.max(2, Math.min(5, bCnt(3)));
+          const pairRow = (beatStep % 12 === 4) ? 0.34 : 0.66;
+          for (let i = 0; i < duelN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (pairRow + (Math.floor(i / 2) - 0.3) * 0.14);
+            const vx = (fromLeft ? 1 : -1) * 195 * speedMult;
+            const vy = (sy < cy ? 1 : -1) * 42 * speedMult;
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx, vy,
+              radius: 14.5 * bulletSizeMult,
+              color: fromLeft ? "#f97316" : "#fde047", glow: "#ffffff",
+              shape: "mosquitoDrone", rot: Math.atan2(vy, vx) + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isRicochet: (i === 0), bouncesLeft: 1
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // 48.80-58.65s: 100X CARBOXYLIC FATTY ACID DROPLETS (Swelling Domes + Diving Swarm Ricochets)
+        if (beatStep === 2 || beatStep === 11 || beatStep === 20) {
+          const dropN = (oneMinDifficulty === "easy") ? 2 : 3;
+          for (let d = 0; d < dropN; d++) {
+            const dx = cx + (d - (dropN - 1) / 2) * (arenaW * 0.28);
+            const dy = cy + ((d % 2 === 0 ? -1 : 1) * arenaH * 0.16);
+            pushMagnetDroplet({
+              x: dx, y: dy,
+              radius: 16 * mapScale, maxRadius: 36 * mapScale,
+              burstCount: Math.max(3, Math.min(6, bCnt(4))),
+              burstSpd: 170 * speedMult, burstRadius: 13.5 * bulletSizeMult,
+              color: "#a3e635", accent2: "#fef08a",
+              warnDur: 0.36, activeDur: 2.15
+            });
+          }
+        }
+        if (beatStep === 6 || beatStep === 15 || beatStep === 25) {
+          const diveN = Math.max(3, Math.min(6, bCnt(4)));
+          for (let i = 0; i < diveN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sx = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
+            const sy = arenaH * (0.16 + (i / Math.max(1, diveN - 1)) * 0.68);
+            const a = Math.atan2(hy - sy, hx - sx);
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(a) * 182 * speedMult, vy: Math.sin(a) * 182 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#84cc16" : "#fde047", glow: "#ffffff",
+              shape: (i % 2 === 0) ? "acidDrop" : "mosquitoDrone",
+              rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0,
+              isMagnetCustom: true, isAcidDive: true
+            });
+          }
+        }
+        break;
+      }
+      case 9: { // 58.65-63.80s: SUBJECT 079-I PERMANENT MAGNET OVERDRIVE (214 -> 180 -> 012 -> 000 LOOP)
+        if (beatStep === 2 || beatStep === 12 || beatStep === 22) {
+          const spinN = Math.max(4, Math.min(8, bCnt(5.5)));
+          const baseA = beatStep * 0.42;
+          for (let i = 0; i < spinN; i++) {
+            const a = baseA + (i * Math.PI * 2) / spinN;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 26 * mapScale, y: cy + Math.sin(a) * 26 * mapScale,
+              vx: Math.cos(a) * 185 * speedMult, vy: Math.sin(a) * 185 * speedMult,
+              radius: 15.0 * bulletSizeMult,
+              color: (i % 3 === 0) ? "#f43f5e" : ((i % 3 === 1) ? "#a3e635" : "#38bdf8"),
+              glow: "#ffffff",
+              shape: (i % 2 === 0) ? "mosquitoDrone" : "acidDrop",
+              rot: a + Math.PI / 2, rotSpeed: (i % 2 === 0) ? 0 : 4.2,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8,
+              isMagnetCustom: true, isMagnetSpin: true,
+              spinOmega: (beatStep === 12 ? -1.45 : 1.45) * baseSpdMult
+            });
+          }
+        }
+        if (beatStep === 8 || beatStep === 18) {
+          pushMagnetDroplet({
+            x: cx, y: cy,
+            radius: 22 * mapScale, maxRadius: 44 * mapScale,
+            burstCount: Math.max(4, Math.min(8, bCnt(6))),
+            burstSpd: 185 * speedMult, burstRadius: 14.0 * bulletSizeMult,
+            color: "#e11d48", accent2: "#a3e635",
+            warnDur: 0.34, activeDur: 1.15
+          });
+        }
+        break;
+      }
+    }
+  }
+
+  function updateMagnetCustomBullet(b, dt, arenaW, arenaH, cx, cy) {
+    if (b.isBreathSwirl) {
+      b.swirlPhase = (b.swirlPhase || 0) + (b.swirlFreq || 5.2) * dt;
+      const sway = Math.cos(b.swirlPhase) * (b.swirlAmp || 45);
+      b.x += (b.vx + sway) * dt;
+      b.y += b.vy * dt;
+      b.rot = Math.atan2(b.vy, b.vx + sway) + Math.PI / 2;
+      return;
+    }
+    if (b.isHeatSeek) {
+      b.seekTimer = (b.seekTimer || 0) - dt;
+      if (b.seekTimer > 0 && worm && worm.body && worm.body[0]) {
+        const hx = (worm.body[0].x + 0.5) * gridSize;
+        const hy = (worm.body[0].y + 0.5) * gridSize;
+        let inHeat = false;
+        for (let z = 0; z < oneMinMagnetZones.length; z++) {
+          const zn = oneMinMagnetZones[z];
+          if (zn.kind === "heatCore" && zn.state === "active" && Math.hypot(hx - zn.x, hy - zn.y) <= zn.radius) {
+            inHeat = true;
+            break;
+          }
+        }
+        if (inHeat) {
+          const spd = Math.hypot(b.vx, b.vy);
+          const curA = Math.atan2(b.vy, b.vx);
+          const aimA = Math.atan2(hy - b.y, hx - b.x);
+          const dA = Math.max(-(b.heatTurnRate || 1.5) * dt, Math.min((b.heatTurnRate || 1.5) * dt, Math.atan2(Math.sin(aimA - curA), Math.cos(aimA - curA))));
+          b.vx = Math.cos(curA + dA) * spd;
+          b.vy = Math.sin(curA + dA) * spd;
+        }
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      return;
+    }
+    if (b.isScentCurved) {
+      let tx = b.targetX || (arenaW * 0.25);
+      let ty = b.targetY || cy;
+      for (let z = 0; z < oneMinMagnetZones.length; z++) {
+        const zn = oneMinMagnetZones[z];
+        if (zn.kind === "scentCloud" && zn.state === "active") { tx = zn.x; ty = zn.y; break; }
+      }
+      const dist = Math.hypot(tx - b.x, ty - b.y);
+      if (dist > 36) {
+        const spd = Math.hypot(b.vx, b.vy);
+        const curA = Math.atan2(b.vy, b.vx);
+        const aimA = Math.atan2(ty - b.y, tx - b.x);
+        const maxTurn = (b.curveRate || 1.4) * dt;
+        const dA = Math.max(-maxTurn, Math.min(maxTurn, Math.atan2(Math.sin(aimA - curA), Math.cos(aimA - curA))));
+        b.vx = Math.cos(curA + dA) * spd;
+        b.vy = Math.sin(curA + dA) * spd;
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      return;
+    }
+    if (b.isGhostOrbit) {
+      if ((b.slingTimer || 0) > 0) {
+        b.slingTimer -= dt;
+        b.orbAngle += (b.orbOmega || 2.6) * dt;
+        b.orbR = Math.max(b.orbMinR || 50, (b.orbR || 120) - (b.orbShrink || 44) * dt);
+        b.x = (b.orbCx || cx) + Math.cos(b.orbAngle) * b.orbR;
+        b.y = (b.orbCy || cy) + Math.sin(b.orbAngle) * b.orbR;
+        b.rot = b.orbAngle + Math.PI;
+        if (b.slingTimer <= 0) {
+          const tangA = b.orbAngle + 0.42;
+          const spd = Math.max(150, (b.orbMinR || 55) * 3.1);
+          b.vx = Math.cos(tangA) * spd;
+          b.vy = Math.sin(tangA) * spd;
+          b.isGhostOrbit = false;
+        }
+      } else {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+      }
+      return;
+    }
+    if (b.isAcidDive) {
+      for (let d = 0; d < oneMinMagnetDroplets.length; d++) {
+        const dr = oneMinMagnetDroplets[d];
+        if (dr.state === "active" && !dr.burstDone && Math.hypot(dr.x - b.x, dr.y - b.y) <= dr.radius + b.radius) {
+          dr.burstDone = true;
+          b.isAcidDive = false;
+          for (let k = 0; k < Math.min(4, dr.burstCount || 3); k++) {
+            const fa = Math.atan2(b.vy, b.vx) + (k - 1.5) * 0.45;
+            oneMinBullets.push({
+              x: dr.x, y: dr.y,
+              vx: Math.cos(fa) * dr.burstSpd, vy: Math.sin(fa) * dr.burstSpd,
+              radius: dr.burstRadius, color: "#a3e635", glow: "#fef08a",
+              shape: "acidDrop", rot: fa + Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.12, life: 3.4
+            });
+          }
+          spawnOneMinGrazeSpark(dr.x, dr.y, "#a3e635", 8);
+          break;
+        }
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      return;
+    }
+    if (b.isMagnetSpin) {
+      const spin = (b.spinOmega || 1.45) * dt;
+      const nvx = b.vx * Math.cos(spin) - b.vy * Math.sin(spin);
+      const nvy = b.vx * Math.sin(spin) + b.vy * Math.cos(spin);
+      b.vx = nvx;
+      b.vy = nvy;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      return;
+    }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+  }
+
+  function updateMagnetEntities(dt, arenaW, arenaH, mapScale, speedMult, bulletSizeMult) {
+    const hasHead = Boolean(worm && worm.body && worm.body[0]);
+    const hx = hasHead ? (worm.body[0].x + 0.5) * gridSize : arenaW / 2;
+    const hy = hasHead ? (worm.body[0].y + 0.5) * gridSize : arenaH / 2;
+    const isDashingOrInv = (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0);
+    const cfg = ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal;
+    const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < 3.0);
+
+    // 0. Beat-locked sensory micro-accents on 128 BPM grid
+    if (!isInitialGrace && typeof MAGNET_BEAT_TIMES !== "undefined") {
+      let latestIdx = -1;
+      for (let k = 0; k < MAGNET_BEAT_TIMES.length; k++) {
+        if (oneMinPlayTime >= MAGNET_BEAT_TIMES[k]) latestIdx = k;
+      }
+      if (latestIdx !== -1 && latestIdx > oneMinMagnetBeatIdx) {
+        oneMinMagnetBeatIdx = latestIdx;
+        oneMinScreenFlash = Math.max(oneMinScreenFlash, 0.14);
+        // Quick rim sensory spark along Left counter side matching 128 BPM groove
+        if (latestIdx % 2 === 0) {
+          const pad = 16 * mapScale;
+          const cnt = Math.max(1, Math.min(3, Math.round(1.6 * (cfg.densityMult || 0.85) * Math.pow(Math.max(1.0, mapScale), 0.52))));
+          const stage = MAGNET_PICK_STAGES[oneMinStageIdx] || MAGNET_PICK_STAGES[0];
+          for (let j = 0; j < cnt; j++) {
+            const sy = arenaH * (0.24 + (j / Math.max(1, cnt)) * 0.52);
+            const fromLeft = ((latestIdx + j) % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? pad : arenaW - pad, y: sy,
+              vx: (fromLeft ? 1 : -1) * 165 * speedMult, vy: 0,
+              radius: 12.2 * bulletSizeMult,
+              color: stage.color, glow: "#ffffff",
+              shape: (oneMinStageIdx === 1) ? "co2Plume" : ((oneMinStageIdx === 3) ? "heatOrb" : ((oneMinStageIdx >= 8) ? "acidDrop" : "mosquitoDrone")),
+              rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.12, life: 3.6
+            });
+          }
+        }
+      }
+    }
+
+    // 1. Update Sensory Zones
+    for (let i = oneMinMagnetZones.length - 1; i >= 0; i--) {
+      const zn = oneMinMagnetZones[i];
+      zn.phase += dt * 6.0;
+      if (zn.state === "warning") {
+        zn.warnTimer -= dt;
+        if (zn.warnTimer <= 0) {
+          zn.state = "active";
+          spawnOneMinGrazeSpark(zn.x, zn.y, zn.color, 5);
+        }
+      } else if (zn.state === "active") {
+        zn.activeTimer -= dt;
+        if (zn.kind === "hexLock" && zn.burstCount > 0 && !zn.burstFired) {
+          zn.burstFired = true;
+          for (let k = 0; k < zn.burstCount; k++) {
+            const a = (k * Math.PI * 2) / zn.burstCount + 0.4;
+            oneMinBullets.push({
+              x: zn.x, y: zn.y,
+              vx: Math.cos(a) * zn.burstSpd, vy: Math.sin(a) * zn.burstSpd,
+              radius: zn.burstRadius, color: zn.color, glow: "#ffffff",
+              shape: zn.burstShape, rot: a + Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 3.6
+            });
+          }
+        }
+        if (hasHead && !zn.hitPlayer) {
+          let hit = false;
+          if (zn.kind === "co2Plume") {
+            const steps = 6;
+            const tol = zn.bandWidth * 0.55 + 3.5 * mapScale;
+            let prev = null;
+            for (let sIdx = 0; sIdx <= steps; sIdx++) {
+              const t = sIdx / steps;
+              const px = zn.x + Math.sin(zn.phase * 0.5 + t * zn.waveFreq) * zn.waveAmp;
+              const py = zn.y + (zn.y2 - zn.y) * t;
+              const pt = { x: px, y: py };
+              if (prev && distToSegment({ x: hx, y: hy }, prev, pt) <= tol) {
+                hit = true;
+                break;
+              }
+              prev = pt;
+            }
+          } else if (zn.kind === "hexLock" || zn.kind === "scentCloud" || zn.kind === "ghostPort") {
+            if (Math.hypot(hx - zn.x, hy - zn.y) <= zn.radius * 0.85 + 3.5 * mapScale) hit = true;
+          } else if (zn.kind === "quadSplit") {
+            // Only Q4 Smell quadrant bottom-right pulses active damage
+            if (hx >= arenaW * 0.5 && hy >= arenaH * 0.5 && zn.activeTimer < zn.activeMax * 0.55) hit = true;
+          }
+          if (hit) {
+            zn.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, zn.color, 4);
+            else oneMinTakeDamage();
+          }
+        }
+        if (zn.activeTimer <= 0) zn.state = "fading";
+      } else {
+        zn.fadeTimer -= dt;
+        if (zn.fadeTimer <= 0) oneMinMagnetZones.splice(i, 1);
+      }
+    }
+
+    // 2. Update Saw-Toothed Maxilla Blades & 90-Deg Bending Capillary Probes
+    for (let i = oneMinMagnetBlades.length - 1; i >= 0; i--) {
+      const bl = oneMinMagnetBlades[i];
+      bl.phase += dt * bl.sawFreq;
+      if (bl.state === "warning") {
+        bl.warnTimer -= dt;
+        if (bl.warnTimer <= 0) {
+          bl.state = "active";
+          spawnOneMinGrazeSpark(bl.x, bl.targetY, bl.accent2, 5);
+        }
+      } else if (bl.state === "active") {
+        bl.activeTimer -= dt;
+        bl.progress = Math.min(1, 1 - Math.max(0, bl.activeTimer) / Math.max(0.05, bl.activeMax));
+        if (bl.kind === "flexibleProbe" && bl.progress >= 0.45 && !bl.spitActive) {
+          bl.spitActive = true;
+          for (let k = 0; k < bl.burstCount; k++) {
+            const fa = (bl.bendDir > 0 ? 0 : Math.PI) + (k - (bl.burstCount - 1) / 2) * 0.35;
+            oneMinBullets.push({
+              x: bl.x + bl.bendDir * bl.bendLen * 0.65, y: bl.targetY,
+              vx: Math.cos(fa) * bl.burstSpd, vy: Math.sin(fa) * bl.burstSpd,
+              radius: bl.burstRadius, color: (k % 2 === 0) ? "#ef4444" : "#ffffff",
+              glow: "#fda4af", shape: "acidDrop", rot: fa + Math.PI / 2, rotSpeed: 0,
+              spawnGrace: 0.14, life: 3.6
+            });
+          }
+          spawnOneMinGrazeSpark(bl.x + bl.bendDir * bl.bendLen * 0.5, bl.targetY, "#ef4444", 7);
+        }
+        if (hasHead && !bl.hitPlayer) {
+          let hit = false;
+          if (bl.kind === "sawBladePair") {
+            const depth = bl.y + (bl.targetY - bl.y) * Math.min(1, bl.progress * 1.45);
+            const osc = Math.sin(bl.phase) * bl.sawAmp;
+            const tol = bl.pathWidth * 0.58 + 4 * mapScale;
+            [-1, 1].forEach(side => {
+              const bx = bl.x + side * bl.spread + (side * osc * 0.5);
+              if (distToSegment({ x: hx, y: hy }, { x: bx, y: bl.y }, { x: bx, y: depth }) <= tol) hit = true;
+            });
+          } else if (bl.kind === "flexibleProbe") {
+            const vFrac = Math.min(1, bl.progress / 0.45);
+            const hFrac = bl.progress > 0.45 ? Math.min(1, (bl.progress - 0.45) / 0.55) : 0;
+            const curY = bl.y + (bl.targetY - bl.y) * vFrac;
+            const tol = bl.pathWidth * 0.60 + 4 * mapScale;
+            if (distToSegment({ x: hx, y: hy }, { x: bl.x, y: bl.y }, { x: bl.x, y: curY }) <= tol) hit = true;
+            if (!hit && hFrac > 0) {
+              const tipX = bl.x + bl.bendDir * bl.bendLen * hFrac;
+              if (distToSegment({ x: hx, y: hy }, { x: bl.x, y: bl.targetY }, { x: tipX, y: bl.targetY }) <= tol) hit = true;
+            }
+          }
+          if (hit) {
+            bl.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, bl.accent2, 4);
+            else oneMinTakeDamage();
+          }
+        }
+        if (bl.activeTimer <= 0) bl.state = "fading";
+      } else {
+        bl.fadeTimer -= dt;
+        if (bl.fadeTimer <= 0) oneMinMagnetBlades.splice(i, 1);
+      }
+    }
+
+    // 3. Update Swelling Carboxylic Fatty-Acid Gland Droplets
+    for (let i = oneMinMagnetDroplets.length - 1; i >= 0; i--) {
+      const dr = oneMinMagnetDroplets[i];
+      dr.phase += dt * 5.0;
+      if (dr.state === "warning") {
+        dr.warnTimer -= dt;
+        if (dr.warnTimer <= 0) {
+          dr.state = "active";
+          spawnOneMinGrazeSpark(dr.x, dr.y, dr.color, 4);
+        }
+      } else if (dr.state === "active") {
+        dr.activeTimer -= dt;
+        const frac = 1 - Math.max(0, dr.activeTimer) / Math.max(0.05, dr.activeMax);
+        const curR = dr.radius + (dr.maxRadius - dr.radius) * Math.min(1, frac * 1.25);
+        dr.curRadius = curR;
+        if (hasHead && !dr.hitPlayer && Math.hypot(hx - dr.x, hy - dr.y) <= curR + 3.5 * mapScale) {
+          dr.hitPlayer = true;
+          if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, dr.color, 4);
+          else oneMinTakeDamage();
+        }
+        if (dr.activeTimer <= 0) {
+          if (!dr.burstDone && dr.burstCount > 0) {
+            dr.burstDone = true;
+            for (let k = 0; k < dr.burstCount; k++) {
+              const a = (k * Math.PI * 2) / dr.burstCount + dr.phase * 0.25;
+              oneMinBullets.push({
+                x: dr.x, y: dr.y,
+                vx: Math.cos(a) * dr.burstSpd, vy: Math.sin(a) * dr.burstSpd,
+                radius: dr.burstRadius, color: (k % 2 === 0) ? dr.color : dr.accent2,
+                glow: "#ffffff", shape: "acidDrop", rot: a + Math.PI / 2, rotSpeed: 0,
+                spawnGrace: 0.14, life: 3.6
+              });
+            }
+          }
+          dr.state = "fading";
+        }
+      } else {
+        dr.fadeTimer -= dt;
+        if (dr.fadeTimer <= 0) oneMinMagnetDroplets.splice(i, 1);
+      }
+    }
+  }
+
+  // =========================================================================
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
@@ -72729,6 +73788,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
     if (oneMinLevel === "animals") {
       return spawnAnimalsStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
+    if (oneMinLevel === "magnet") {
+      return spawnMagnetStageAttack(stageIdx, beatStep, arenaW, arenaH, {
         cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
       });
     }
@@ -73789,6 +74853,25 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             color: "#dc2626",
             x: cx, y: cy - 42 * mapScale, life: 2.3, maxLife: 2.3
           });
+        } else if (oneMinLevel === "magnet") {
+          oneMinFloatingBanners.push({
+            text: "🧲 SUBJECT 079-I · 214 LANDED! OVERDRIVE!",
+            color: "#a3e635",
+            x: cx, y: cy - 42 * mapScale, life: 2.3, maxLife: 2.3
+          });
+        }
+      }
+      if (oneMinLevel === "magnet" && oneMinStageIdx !== oneMinZombieStageTracker) {
+        oneMinZombieStageTracker = oneMinStageIdx;
+        const mStage = MAGNET_PICK_STAGES[oneMinStageIdx];
+        if (mStage && oneMinStageIdx >= 1 && oneMinStageIdx <= 8) {
+          oneMinScreenFlash = Math.max(oneMinScreenFlash, (oneMinStageIdx === 4 || oneMinStageIdx === 8) ? 0.50 : 0.30);
+          screenShake = Math.max(screenShake, (oneMinStageIdx === 4 || oneMinStageIdx === 8) ? 22 : 12);
+          oneMinFloatingBanners.push({
+            text: `${mStage.id} · ${mStage.sensorTag}`,
+            color: mStage.color,
+            x: cx, y: cy - 40 * mapScale, life: 1.85, maxLife: 1.85
+          });
         }
       }
 
@@ -73820,6 +74903,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       } else if (oneMinLevel === "animals") {
         const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
         updateAnimalsEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
+      } else if (oneMinLevel === "magnet") {
+        const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
+        updateMagnetEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
       }
 
       // Đảm bảo giun không bị kẹt ngoài ranh giới khi tường đấu trường thu hẹp ở Màn 8-9
@@ -73922,6 +75008,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinAnimalStrikes = [];
         oneMinAnimalSites = [];
         oneMinAnimalBeatSiteIdx = -1;
+        oneMinMagnetZones = [];
+        oneMinMagnetBlades = [];
+        oneMinMagnetDroplets = [];
+        oneMinMagnetBeatIdx = -1;
         oneMinWallContractFrac = 0;
         oneMinVictoryCore = {
           x: cx,
@@ -73933,8 +75023,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         screenShake = 24;
         playSound("powerup");
         oneMinFloatingBanners.push({
-          text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : ((oneMinLevel === "flight") ? "✈️ CHẠM HỘP ĐEN 37.5 KHZ (D₅)! 📡" : ((oneMinLevel === "animals") ? "🦈 CHẠM CÚP XẾP HẠNG TỬ THẦN #0! 🏆" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟")))),
-          color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : "#00e5ff")))),
+          text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : ((oneMinLevel === "flight") ? "✈️ CHẠM HỘP ĐEN 37.5 KHZ (D₅)! 📡" : ((oneMinLevel === "animals") ? "🦈 CHẠM CÚP XẾP HẠNG TỬ THẦN #0! 🏆" : ((oneMinLevel === "magnet") ? "🧲 CHẠM LÕI MÙI HƯƠNG 079-I! 🧪" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟"))))),
+          color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : ((oneMinLevel === "magnet") ? "#a3e635" : "#00e5ff"))))),
           x: cx,
           y: cy - 38 * mapScale,
           life: 3.5,
@@ -74576,8 +75666,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         b.life -= dt;
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
-      } else if (b.isBeatSiteWeave || b.isSharkAmbush || b.isHippoCharge || b.isDeathRoll || b.isNerveHop || b.isToxinSplit || b.isCreepWave || b.isCrackSplit || b.isNukeUpdraft || b.isBloodstreamFlow || b.isOrbitConverge) {
+      } else if (b.isBeatSiteWeave || b.isBoomerang || b.isRicochet || b.isSharkAmbush || b.isHippoCharge || b.isDeathRoll || b.isNerveHop || b.isToxinSplit || b.isCreepWave || b.isCrackSplit || b.isNukeUpdraft || b.isBloodstreamFlow || b.isOrbitConverge) {
         updateAnimalCustomBullet(b, dt, arenaW, arenaH, cx, cy);
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isMagnetCustom) {
+        updateMagnetCustomBullet(b, dt, arenaW, arenaH, cx, cy);
         b.life -= dt;
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else {
@@ -78104,6 +79198,442 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.restore();
   }
 
+  // =========================================================================
+  // LEVEL 7 RENDERERS ("WHY MOSQUITOES PICK YOU" - SENSORY BIO-LAB CHAMBER)
+  // =========================================================================
+  function drawMagnetArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+    const stCol = stage.color || "#a3e635";
+    const sp = Math.max(0, Math.min(1, oneMinStageProgress || 0));
+
+    // 1. Sensory Stage Spectrum Lens Framing
+    if (!isGfxUltraLow) {
+      if (oneMinStageIdx === 2) {
+        // Compound-Eye Hexagonal Sight Mosaic Grid
+        targetCtx.save();
+        targetCtx.strokeStyle = "rgba(255, 87, 34, 0.14)";
+        targetCtx.lineWidth = 1.2 * uiScale;
+        const hexR = 34 * uiScale;
+        const dx = hexR * 1.732;
+        const dy = hexR * 1.5;
+        for (let row = -1; row * dy < gh + hexR; row++) {
+          for (let col = -1; col * dx < gw + dx; col++) {
+            const hx = col * dx + ((row % 2) ? dx * 0.5 : 0);
+            const hy = row * dy;
+            targetCtx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (k * Math.PI) / 3 + Math.PI / 6;
+              const px = hx + Math.cos(a) * hexR * 0.92;
+              const py = hy + Math.sin(a) * hexR * 0.92;
+              if (k === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            }
+            targetCtx.closePath();
+            targetCtx.stroke();
+          }
+        }
+        targetCtx.restore();
+      } else if (oneMinStageIdx === 5) {
+        // Epidermis Skin Cross-Section + Follicles + Subsurface Red Capillary Vessel
+        const skinY = gh * 0.36;
+        const vesselY = gh * 0.72;
+        targetCtx.save();
+        targetCtx.fillStyle = "rgba(253, 186, 116, 0.10)";
+        targetCtx.fillRect(0, skinY, gw, gh - skinY);
+        targetCtx.strokeStyle = "#fda4af";
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.globalAlpha = 0.45;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, skinY); targetCtx.lineTo(gw, skinY);
+        targetCtx.stroke();
+        // Diagonal skin hair stalks rising cleanly above epidermis
+        targetCtx.strokeStyle = "rgba(255, 237, 213, 0.25)";
+        targetCtx.lineWidth = 1.6 * uiScale;
+        for (let h = 1; h <= 7; h++) {
+          const bx = gw * (h / 8);
+          targetCtx.beginPath();
+          targetCtx.moveTo(bx, skinY + 14 * uiScale);
+          targetCtx.lineTo(bx + (h % 2 === 0 ? 18 : -16) * uiScale, skinY - 56 * uiScale);
+          targetCtx.stroke();
+        }
+        // Horizontal glowing blood capillary bar
+        targetCtx.fillStyle = "rgba(239, 68, 68, 0.22)";
+        targetCtx.fillRect(0, vesselY - 14 * uiScale, gw, 28 * uiScale);
+        targetCtx.strokeStyle = "#ef4444";
+        targetCtx.globalAlpha = 0.65;
+        targetCtx.lineWidth = 2.2 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, vesselY - 14 * uiScale); targetCtx.lineTo(gw, vesselY - 14 * uiScale);
+        targetCtx.moveTo(0, vesselY + 14 * uiScale); targetCtx.lineTo(gw, vesselY + 14 * uiScale);
+        targetCtx.stroke();
+        targetCtx.restore();
+      } else if (oneMinStageIdx === 9) {
+        // SUBJECT 079-I Biometric Wristband Orbit Frame
+        targetCtx.save();
+        targetCtx.strokeStyle = "#e2e8f0";
+        targetCtx.globalAlpha = 0.22;
+        targetCtx.lineWidth = 14 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, Math.min(gw, gh) * 0.34, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.strokeStyle = "#e11d48";
+        targetCtx.globalAlpha = 0.55;
+        targetCtx.lineWidth = 2.6 * uiScale;
+        targetCtx.setLineDash([12 * uiScale, 8 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, Math.min(gw, gh) * 0.34, oneMinPlayTime * 1.4, oneMinPlayTime * 1.4 + Math.PI * 1.5);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.globalAlpha = 0.50;
+        targetCtx.font = `900 ${Math.round(11 * uiScale)}px monospace`;
+        targetCtx.textAlign = "center";
+        targetCtx.fillText("SUBJECT 079-I · MAGNET LOCK", cx, cy - Math.min(gw, gh) * 0.37);
+        targetCtx.restore();
+      }
+    }
+
+    // 2. Dual Chamber Flip Counters (Left [A: 06..214] vs Right [B: 00..02]) + "DON'T SWAT!" Note
+    const topY = gh * 0.145;
+    const boxW = 68 * uiScale;
+    const boxH = 34 * uiScale;
+    const leftX = cx - gw * 0.20;
+    const rightX = cx + gw * 0.20;
+
+    // Left Counter Card (Picked!)
+    targetCtx.fillStyle = "rgba(225, 29, 72, 0.26)";
+    targetCtx.strokeStyle = "#f43f5e";
+    targetCtx.lineWidth = 2.0 * uiScale;
+    targetCtx.fillRect(leftX - boxW / 2, topY - boxH / 2, boxW, boxH);
+    targetCtx.strokeRect(leftX - boxW / 2, topY - boxH / 2, boxW, boxH);
+    targetCtx.fillStyle = "#ffffff";
+    targetCtx.font = `900 ${Math.round(17 * uiScale)}px monospace`;
+    targetCtx.textAlign = "center";
+    targetCtx.textBaseline = "middle";
+    targetCtx.fillText(String(oneMinMagnetScoreA).padStart(3, "0"), leftX, topY);
+
+    // Right Counter Card (Skipped!)
+    targetCtx.fillStyle = "rgba(148, 163, 184, 0.16)";
+    targetCtx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+    targetCtx.fillRect(rightX - boxW / 2, topY - boxH / 2, boxW, boxH);
+    targetCtx.strokeRect(rightX - boxW / 2, topY - boxH / 2, boxW, boxH);
+    targetCtx.fillStyle = "#cbd5e1";
+    targetCtx.fillText(String(oneMinMagnetScoreB).padStart(3, "0"), rightX, topY);
+
+    // Yellow Sticky Note in between ("DON'T SWAT!" in Stage 0 or EQUAL "=" in Checks 1-3!)
+    const midLabel = (oneMinStageIdx === 0) ? "DON'T SWAT!" : ((oneMinStageIdx >= 1 && oneMinStageIdx <= 3) ? "[ = ]" : ((oneMinStageIdx === 4) ? "SMELL A!" : stage.tag));
+    targetCtx.fillStyle = (oneMinStageIdx === 4) ? "rgba(163, 230, 53, 0.22)" : "rgba(253, 224, 71, 0.20)";
+    targetCtx.strokeStyle = stCol;
+    targetCtx.lineWidth = 1.4 * uiScale;
+    targetCtx.fillRect(cx - 46 * uiScale, topY - 12 * uiScale, 92 * uiScale, 24 * uiScale);
+    targetCtx.strokeRect(cx - 46 * uiScale, topY - 12 * uiScale, 92 * uiScale, 24 * uiScale);
+    targetCtx.fillStyle = "#ffffff";
+    targetCtx.font = `900 ${Math.round(9.5 * uiScale)}px monospace`;
+    targetCtx.fillText(midLabel, cx, topY);
+
+    // 3. 4-Check Sensor Step Indicators just below counters
+    const checks = ["1 BREATH", "2 SIGHT", "3 HEAT", "4 SMELL"];
+    const chkW = 62 * uiScale;
+    const chkY = gh * 0.22;
+    checks.forEach((lbl, idx) => {
+      const cX = cx + (idx - 1.5) * (chkW + 8 * uiScale);
+      const isActiveChk = (oneMinStageIdx === idx + 1) || (idx === 3 && oneMinStageIdx >= 4);
+      const isDone = (oneMinStageIdx > idx + 1);
+      targetCtx.fillStyle = isActiveChk ? (idx === 3 ? "rgba(163, 230, 53, 0.30)" : "rgba(56, 189, 248, 0.24)") : "rgba(15, 23, 42, 0.45)";
+      targetCtx.strokeStyle = isActiveChk ? (idx === 3 ? "#a3e635" : "#ffffff") : (isDone ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.14)");
+      targetCtx.lineWidth = (isActiveChk ? 1.8 : 1.0) * uiScale;
+      targetCtx.fillRect(cX - chkW / 2, chkY - 9 * uiScale, chkW, 18 * uiScale);
+      targetCtx.strokeRect(cX - chkW / 2, chkY - 9 * uiScale, chkW, 18 * uiScale);
+      targetCtx.fillStyle = isActiveChk ? "#ffffff" : "rgba(255,255,255,0.55)";
+      targetCtx.font = `900 ${Math.round(8.2 * uiScale)}px monospace`;
+      targetCtx.fillText(lbl, cX, chkY);
+    });
+
+    // Chamber Ghost Port Halos on sides
+    if (!isGfxLow) {
+      targetCtx.globalAlpha = (oneMinStageIdx === 6) ? 0.34 : 0.14;
+      [leftX, rightX].forEach((px, pIdx) => {
+        targetCtx.strokeStyle = (pIdx === 0) ? stCol : "#94a3b8";
+        targetCtx.lineWidth = 3.2 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.arc(px, cy, 42 * uiScale, 0, Math.PI * 2);
+        targetCtx.stroke();
+      });
+    }
+    targetCtx.restore();
+  }
+
+  function drawMagnetHazards(targetCtx, gw, gh, uiScale, _unused, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+
+    // 1. Sensory Zones (CO2 Breath Ribbons, Hex Reticles, FLIR Heat Domes, Scent Clouds, Quad Split, Ghost Ports)
+    oneMinMagnetZones.forEach(zn => {
+      targetCtx.save();
+      const isWarn = (zn.state === "warning");
+      const isActive = (zn.state === "active");
+      const warnFrac = 1 - Math.max(0, zn.warnTimer / Math.max(0.1, zn.warnMax));
+
+      if (zn.kind === "co2Plume") {
+        const steps = 12;
+        if (isWarn) {
+          targetCtx.strokeStyle = zn.color;
+          targetCtx.globalAlpha = 0.45 + warnFrac * 0.40;
+          targetCtx.lineWidth = 2.2 * uiScale;
+          targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(zn.x, zn.y);
+          targetCtx.lineTo(zn.x2, zn.y2);
+          targetCtx.stroke();
+        } else {
+          targetCtx.lineCap = "round";
+          targetCtx.lineJoin = "round";
+          targetCtx.strokeStyle = zn.color;
+          targetCtx.globalAlpha = isActive ? 0.72 : 0.18;
+          targetCtx.lineWidth = zn.bandWidth;
+          targetCtx.beginPath();
+          for (let sIdx = 0; sIdx <= steps; sIdx++) {
+            const t = sIdx / steps;
+            const px = zn.x + Math.sin(zn.phase * 0.5 + t * zn.waveFreq) * zn.waveAmp;
+            const py = zn.y + (zn.y2 - zn.y) * t;
+            if (sIdx === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.globalAlpha = isActive ? 0.85 : 0.16;
+          targetCtx.lineWidth = Math.max(2.0, zn.bandWidth * 0.28);
+          targetCtx.stroke();
+        }
+      } else if (zn.kind === "hexLock") {
+        const curR = Math.max(10, isWarn ? zn.maxRadius * (1.2 - warnFrac * 0.4) : zn.radius);
+        targetCtx.strokeStyle = isActive ? "#ffffff" : zn.color;
+        targetCtx.fillStyle = zn.color;
+        targetCtx.globalAlpha = isWarn ? 0.22 : (isActive ? 0.28 : 0.10);
+        targetCtx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3 + zn.phase * 0.12;
+          const px = zn.x + Math.cos(a) * curR;
+          const py = zn.y + Math.sin(a) * curR;
+          if (k === 0) targetCtx.moveTo(px, py);
+          else targetCtx.lineTo(px, py);
+        }
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.globalAlpha = isWarn ? 0.85 : (isActive ? 0.94 : 0.24);
+        targetCtx.lineWidth = (isActive ? 2.8 : 2.0) * uiScale;
+        if (isWarn) targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
+        targetCtx.stroke();
+      } else if (zn.kind === "heatCore") {
+        const curR = Math.max(12, isWarn ? zn.radius * (0.5 + warnFrac * 0.5) : zn.radius);
+        if (!isGfxUltraLow) {
+          const irGrad = targetCtx.createRadialGradient(zn.x, zn.y, 4, zn.x, zn.y, curR);
+          irGrad.addColorStop(0, isActive ? "rgba(250, 204, 21, 0.45)" : "rgba(250, 204, 21, 0.15)");
+          irGrad.addColorStop(0.55, isActive ? "rgba(251, 113, 133, 0.28)" : "rgba(251, 113, 133, 0.10)");
+          irGrad.addColorStop(1, "rgba(88, 28, 135, 0)");
+          targetCtx.fillStyle = irGrad;
+          targetCtx.beginPath();
+          targetCtx.arc(zn.x, zn.y, curR, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+        targetCtx.strokeStyle = isActive ? zn.color : zn.accent2;
+        targetCtx.globalAlpha = isWarn ? 0.72 : (isActive ? 0.78 : 0.18);
+        targetCtx.lineWidth = 2.0 * uiScale;
+        if (isWarn) targetCtx.setLineDash([6 * uiScale, 5 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.arc(zn.x, zn.y, curR, 0, Math.PI * 2);
+        targetCtx.stroke();
+      } else if (zn.kind === "scentCloud") {
+        const curR = Math.max(10, isWarn ? zn.radius * 0.75 : zn.radius * (0.94 + Math.sin(zn.phase) * 0.08));
+        targetCtx.fillStyle = zn.color;
+        targetCtx.globalAlpha = isWarn ? 0.18 : (isActive ? 0.30 : 0.10);
+        targetCtx.beginPath();
+        targetCtx.arc(zn.x, zn.y, curR, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = isActive ? "#ffffff" : zn.color;
+        targetCtx.globalAlpha = isWarn ? 0.80 : (isActive ? 0.90 : 0.22);
+        targetCtx.lineWidth = 2.4 * uiScale;
+        if (isWarn) targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
+        targetCtx.stroke();
+        if (!isGfxUltraLow && isActive) {
+          targetCtx.setLineDash([]);
+          for (let w = -1; w <= 1; w++) {
+            targetCtx.strokeStyle = zn.accent2;
+            targetCtx.globalAlpha = 0.65;
+            targetCtx.lineWidth = 2.0 * uiScale;
+            targetCtx.beginPath();
+            targetCtx.moveTo(zn.x + w * curR * 0.42, zn.y + curR * 0.3);
+            targetCtx.quadraticCurveTo(zn.x + w * curR * 0.65 + Math.sin(zn.phase + w) * 10 * uiScale, zn.y - curR * 0.4, zn.x + w * curR * 0.35, zn.y - curR * 1.15);
+            targetCtx.stroke();
+          }
+        }
+      } else if (zn.kind === "ghostPort") {
+        const curR = Math.max(10, zn.radius);
+        targetCtx.strokeStyle = isActive ? "#ffffff" : zn.color;
+        targetCtx.globalAlpha = isWarn ? 0.65 : (isActive ? 0.88 : 0.20);
+        targetCtx.lineWidth = 3.2 * uiScale;
+        targetCtx.setLineDash([10 * uiScale, 6 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.arc(zn.x, zn.y, curR, zn.phase * 0.25, zn.phase * 0.25 + Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.fillStyle = zn.color;
+        targetCtx.globalAlpha = isActive ? 0.20 : 0.08;
+        targetCtx.fill();
+      } else if (zn.kind === "quadSplit") {
+        const activeHot = (isActive && zn.activeTimer < zn.activeMax * 0.55);
+        targetCtx.fillStyle = activeHot ? "rgba(244, 63, 94, 0.34)" : "rgba(163, 230, 53, 0.16)";
+        targetCtx.fillRect(gw * 0.5, gh * 0.5, gw * 0.5, gh * 0.5);
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.globalAlpha = isActive ? 0.82 : 0.35;
+        targetCtx.lineWidth = 2.2 * uiScale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(gw * 0.5, 0); targetCtx.lineTo(gw * 0.5, gh);
+        targetCtx.moveTo(0, gh * 0.5); targetCtx.lineTo(gw, gh * 0.5);
+        targetCtx.stroke();
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.font = `900 ${Math.round(12 * uiScale)}px monospace`;
+        targetCtx.textAlign = "center";
+        targetCtx.fillText("1 BREATH = TIE", gw * 0.25, gh * 0.28);
+        targetCtx.fillText("2 SIGHT = TIE", gw * 0.75, gh * 0.28);
+        targetCtx.fillText("3 HEAT = TIE", gw * 0.25, gh * 0.74);
+        targetCtx.fillStyle = activeHot ? "#ffffff" : "#a3e635";
+        targetCtx.fillText("4 SMELL: THIS ONE!", gw * 0.75, gh * 0.74);
+      }
+      targetCtx.restore();
+    });
+
+    // 2. Micro Skin Blades (Reciprocating Twin Saw-Toothed Blades & 90-Deg Bending Capillary Probe)
+    oneMinMagnetBlades.forEach(bl => {
+      targetCtx.save();
+      const isWarn = (bl.state === "warning");
+      const isActive = (bl.state === "active");
+      const warnFrac = 1 - Math.max(0, bl.warnTimer / Math.max(0.1, bl.warnMax));
+
+      if (bl.kind === "sawBladePair") {
+        const depth = isWarn ? Math.max(24, bl.targetY * 0.25 * warnFrac) : (bl.y + (bl.targetY - bl.y) * Math.min(1, (bl.progress || 1) * 1.45));
+        const osc = isWarn ? 0 : Math.sin(bl.phase) * bl.sawAmp;
+        [-1, 1].forEach(side => {
+          const bx = bl.x + side * bl.spread + (side * osc * 0.5);
+          if (isWarn) {
+            targetCtx.strokeStyle = bl.accent2;
+            targetCtx.globalAlpha = 0.55 + warnFrac * 0.35;
+            targetCtx.lineWidth = 2.0 * uiScale;
+            targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
+            targetCtx.beginPath();
+            targetCtx.moveTo(bx, bl.y);
+            targetCtx.lineTo(bx, bl.targetY);
+            targetCtx.stroke();
+          } else {
+            targetCtx.lineCap = "round";
+            targetCtx.strokeStyle = "#080408";
+            targetCtx.globalAlpha = isActive ? 0.85 : 0.22;
+            targetCtx.lineWidth = bl.pathWidth * 1.45;
+            targetCtx.beginPath();
+            targetCtx.moveTo(bx, bl.y);
+            targetCtx.lineTo(bx, depth);
+            targetCtx.stroke();
+
+            targetCtx.strokeStyle = bl.color;
+            targetCtx.globalAlpha = isActive ? 0.96 : 0.24;
+            targetCtx.lineWidth = bl.pathWidth * 0.82;
+            targetCtx.stroke();
+
+            if (!isGfxUltraLow) {
+              // Serrated outward saw teeth along blade shaft
+              targetCtx.fillStyle = bl.accent2 || "#ffffff";
+              const toothStep = 14 * uiScale;
+              for (let ty = bl.y + 16 * uiScale; ty < depth - 6 * uiScale; ty += toothStep) {
+                targetCtx.beginPath();
+                targetCtx.moveTo(bx, ty);
+                targetCtx.lineTo(bx + side * bl.pathWidth * 1.05, ty + 4 * uiScale);
+                targetCtx.lineTo(bx, ty + 8 * uiScale);
+                targetCtx.closePath();
+                targetCtx.fill();
+              }
+            }
+          }
+        });
+      } else if (bl.kind === "flexibleProbe") {
+        if (isWarn) {
+          targetCtx.strokeStyle = bl.color;
+          targetCtx.globalAlpha = 0.55 + warnFrac * 0.40;
+          targetCtx.lineWidth = 2.2 * uiScale;
+          targetCtx.setLineDash([8 * uiScale, 5 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(bl.x, bl.y);
+          targetCtx.lineTo(bl.x, bl.targetY);
+          targetCtx.lineTo(bl.x + bl.bendDir * bl.bendLen, bl.targetY);
+          targetCtx.stroke();
+        } else {
+          const vFrac = Math.min(1, (bl.progress || 1) / 0.45);
+          const hFrac = (bl.progress || 1) > 0.45 ? Math.min(1, ((bl.progress || 1) - 0.45) / 0.55) : 0;
+          const curY = bl.y + (bl.targetY - bl.y) * vFrac;
+          const tipX = bl.x + bl.bendDir * bl.bendLen * hFrac;
+          const strokeCol = bl.spitActive ? bl.accent2 : bl.color;
+
+          targetCtx.lineCap = "round";
+          targetCtx.lineJoin = "round";
+          targetCtx.strokeStyle = "#080204";
+          targetCtx.globalAlpha = isActive ? 0.80 : 0.20;
+          targetCtx.lineWidth = bl.pathWidth * 1.45;
+          targetCtx.beginPath();
+          targetCtx.moveTo(bl.x, bl.y);
+          targetCtx.lineTo(bl.x, curY);
+          if (hFrac > 0) targetCtx.lineTo(tipX, bl.targetY);
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = strokeCol;
+          targetCtx.globalAlpha = isActive ? 0.96 : 0.24;
+          targetCtx.lineWidth = bl.pathWidth * 0.82;
+          targetCtx.stroke();
+
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = Math.max(1.8, bl.pathWidth * 0.30);
+          targetCtx.stroke();
+        }
+      }
+      targetCtx.restore();
+    });
+
+    // 3. Swelling Carboxylic Fatty-Acid Gland Droplets
+    oneMinMagnetDroplets.forEach(dr => {
+      targetCtx.save();
+      const isWarn = (dr.state === "warning");
+      const isActive = (dr.state === "active");
+      const r = Math.max(5, isWarn ? dr.radius * 0.72 : (dr.curRadius || dr.radius));
+      if (isWarn) {
+        targetCtx.strokeStyle = dr.color;
+        targetCtx.globalAlpha = 0.75;
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.setLineDash([5 * uiScale, 4 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.arc(dr.x, dr.y, r, 0, Math.PI * 2);
+        targetCtx.stroke();
+      } else {
+        targetCtx.fillStyle = dr.color;
+        targetCtx.globalAlpha = isActive ? 0.42 : 0.14;
+        targetCtx.beginPath();
+        targetCtx.arc(dr.x, dr.y, r, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.globalAlpha = isActive ? 0.92 : 0.24;
+        targetCtx.lineWidth = 2.4 * uiScale;
+        targetCtx.stroke();
+        if (!isGfxUltraLow && isActive) {
+          // Glossy spherical specular highlight arc on droplet dome
+          targetCtx.strokeStyle = dr.accent2 || "#fef08a";
+          targetCtx.lineWidth = 2.2 * uiScale;
+          targetCtx.beginPath();
+          targetCtx.arc(dr.x, dr.y, r * 0.65, -Math.PI * 0.85, -Math.PI * 0.35);
+          targetCtx.stroke();
+        }
+      }
+      targetCtx.restore();
+    });
+
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
@@ -78122,10 +79652,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const isGfxHigh = (graphicsQuality === "high" || (!isGfxLow && !isGfxMedium));
 
     // 1. Deep Space Observatory / Hospital Quarantine ICU / Specimen Studio Background + Beat Ambient Pulse
-    const beatHz = (oneMinLevel === "alien" || oneMinLevel === "zombie") ? 2.388 : ((oneMinLevel === "animals") ? 1.3333 : 2.1667);
+    const beatHz = (oneMinLevel === "alien" || oneMinLevel === "zombie") ? 2.388 : ((oneMinLevel === "animals") ? 1.3333 : ((oneMinLevel === "magnet") ? 2.1333 : 2.1667));
     const beatPulse = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * beatHz) % 1)), 2.5) : 0;
     if (isGfxUltraLow) {
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : "#05020a"))));
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : ((oneMinLevel === "magnet") ? "#040d0a" : "#05020a")))));
       targetCtx.fillRect(0, 0, gw, gh);
     } else {
       const bgGrad = targetCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(gw, gh) * 0.75);
@@ -78143,6 +79673,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         bgGrad.addColorStop(0, beatPulse > 0.45 ? "#1b142c" : aniInner);
         bgGrad.addColorStop(0.58, "#06070c");
         bgGrad.addColorStop(1.0, "#010205");
+      } else if (oneMinLevel === "magnet") {
+        const magInner = ["#1a1418", "#062638", "#2d1409", "#1e0530", "#0c2808", "#2b0d12", "#072522", "#291408", "#162a06", "#2b0614"][oneMinStageIdx] || "#0d1a14";
+        bgGrad.addColorStop(0, beatPulse > 0.45 ? "#143018" : magInner);
+        bgGrad.addColorStop(0.58, "#050a08");
+        bgGrad.addColorStop(1.0, "#010203");
       } else if (oneMinLevel === "plague") {
         const eraInner = ["#1a0826", "#1c1f06", "#280307", "#1e0a15", "#041c2c", "#05221e", "#241105", "#240709", "#1f1804", "#08080c"][oneMinStageIdx] || "#1a0408";
         bgGrad.addColorStop(0, eraInner);
@@ -78195,7 +79730,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.fillRect(0, 0, gw, gh);
 
         // Hạt tro tàn u tối (Stage 6: băng lạnh 0:43; Stages 7-9: tàn lửa máu bi kịch)
-        if (!isGfxLow && oneMinStageIdx >= 4 && oneMinLevel !== "flight" && oneMinLevel !== "animals") {
+        if (!isGfxLow && oneMinStageIdx >= 4 && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet") {
           const ashCount = isGfxHigh ? 14 : 7;
           const isCold = (oneMinStageIdx === 6);
           const ashCol = isCold ? "rgba(178, 223, 219, 0.34)" : ((oneMinStageIdx >= 7) ? "rgba(255, 42, 85, 0.38)" : "rgba(255, 170, 60, 0.24)");
@@ -78232,6 +79767,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawFlightArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "animals") {
       drawAnimalsArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "magnet") {
+      drawMagnetArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (!isGfxUltraLow) {
       targetCtx.save();
       targetCtx.strokeStyle = "rgba(0, 229, 255, 0.04)";
@@ -78261,7 +79798,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "zombie") {
       drawZombiePatientCenter(targetCtx, cx, cy, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
-    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals") {
+    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet") {
       drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
@@ -78273,6 +79810,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawFlightHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "animals") {
       drawAnimalsHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "magnet") {
+      drawMagnetHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
     // 4. Oscilloscope / ECG Monitor Wave in background (razor-crisp behind bullets)
@@ -79348,6 +80887,143 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.stroke();
           break;
         }
+        case "mosquitoDrone": {
+          // 🦟 Hovering Mosquito Scout with Fluttering Wings, Proboscis & Striped Abdomen
+          const flap = 0.72 + 0.35 * Math.sin(oneMinIdlePhase * 38 + (b.x + b.y) * 0.08);
+          targetCtx.fillStyle = "rgba(226, 232, 240, 0.58)";
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.0;
+          [-1, 1].forEach(side => {
+            targetCtx.save();
+            targetCtx.translate(side * r * 0.28, -r * 0.15);
+            targetCtx.rotate(side * (0.65 * flap));
+            targetCtx.beginPath();
+            targetCtx.ellipse(side * r * 0.62, r * 0.06, Math.max(1.5, r * 0.68), Math.max(1.0, r * 0.24), 0, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+          });
+          // Proboscis needle
+          targetCtx.strokeStyle = "#facc15";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 0.55);
+          targetCtx.lineTo(0, -r * 1.38);
+          targetCtx.stroke();
+          // Thorax + banded abdomen
+          targetCtx.fillStyle = "#090d16";
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, r * 0.32, Math.max(1.8, r * 0.36), Math.max(2.2, r * 0.72), 0, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          targetCtx.fillRect(-r * 0.28, r * 0.12, r * 0.56, r * 0.18);
+          targetCtx.fillRect(-r * 0.22, r * 0.48, r * 0.44, r * 0.16);
+          // Glowing red compound eye visor
+          targetCtx.fillStyle = "#ff2e63";
+          targetCtx.beginPath();
+          targetCtx.arc(0, -r * 0.46, Math.max(1.5, r * 0.24), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "co2Plume": {
+          // 💨 CO2 Molecular Gas Plume (O=C=O Triple-Lobe Chem Cloud)
+          const spin = oneMinIdlePhase * 4.5 + (b.x + b.y) * 0.03;
+          targetCtx.fillStyle = "rgba(16, 185, 129, 0.28)";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.5, r * 1.24), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.4;
+          [-1, 1].forEach(side => {
+            const ox = Math.cos(spin) * side * r * 0.58;
+            const oy = Math.sin(spin) * side * r * 0.58;
+            targetCtx.fillStyle = "#064e3b";
+            targetCtx.beginPath();
+            targetCtx.arc(ox, oy, Math.max(1.5, r * 0.42), 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+          });
+          targetCtx.fillStyle = b.color;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.8, r * 0.52), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = "#ecfdf5";
+          targetCtx.beginPath();
+          targetCtx.arc(-r * 0.14, -r * 0.14, Math.max(1.0, r * 0.18), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "heatOrb": {
+          // 🌡 FLIR Thermal Infrared Orb with Crosshair Reticle
+          targetCtx.fillStyle = "rgba(249, 115, 22, 0.25)";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.5, r * 1.25), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#fef08a";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.0, r * 0.84), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 1.05, 0); targetCtx.lineTo(-r * 0.42, 0);
+          targetCtx.moveTo(r * 0.42, 0); targetCtx.lineTo(r * 1.05, 0);
+          targetCtx.moveTo(0, -r * 1.05); targetCtx.lineTo(0, -r * 0.42);
+          targetCtx.moveTo(0, r * 0.42); targetCtx.lineTo(0, r * 1.05);
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.2, r * 0.30), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "acidDrop": {
+          // 🧪 Carboxylic Fatty-Acid / Anticoagulant Glossy Teardrop
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ecfccb";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.18);
+          targetCtx.bezierCurveTo(r * 0.92, -r * 0.15, r * 0.86, r * 0.95, 0, r * 0.95);
+          targetCtx.bezierCurveTo(-r * 0.86, r * 0.95, -r * 0.92, -r * 0.15, 0, -r * 1.18);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.ellipse(-r * 0.22, r * 0.26, Math.max(1.0, r * 0.18), Math.max(1.2, r * 0.32), -0.3, 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "sawTooth": {
+          // 🪚 Serrated Maxilla Saw-Tooth Blade Shard
+          targetCtx.fillStyle = "#e2e8f0";
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.7;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.28);
+          targetCtx.lineTo(r * 0.72, -r * 0.10);
+          targetCtx.lineTo(r * 0.42, 0.05 * r);
+          targetCtx.lineTo(r * 0.68, r * 0.72);
+          targetCtx.lineTo(0, r * 1.04);
+          targetCtx.lineTo(-r * 0.68, r * 0.72);
+          targetCtx.lineTo(-r * 0.42, 0.05 * r);
+          targetCtx.lineTo(-r * 0.72, -r * 0.10);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ff2e63";
+          targetCtx.beginPath();
+          targetCtx.arc(0, -r * 0.45, Math.max(1.2, r * 0.22), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
         case "nukeCore": {
           // Atomic Hazard & Apex Verdict Core Orb (dark frame + glowing hazard sectors)
           targetCtx.fillStyle = "#0f0704";
@@ -79745,9 +81421,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.font = `900 ${Math.round(15 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.textAlign = "center";
-      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : "🌟 LÕI CHIẾN THẮNG 🌟")))), vc.x, vc.y - pulseR - 12 * uiScale);
+      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : ((oneMinLevel === "magnet") ? "🦟 LÕI MÙI HƯƠNG 079-I 🧪" : "🌟 LÕI CHIẾN THẮNG 🌟"))))), vc.x, vc.y - pulseR - 12 * uiScale);
       targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : "#00e5ff"))));
+      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : ((oneMinLevel === "magnet") ? "#a3e635" : "#00e5ff")))));
       targetCtx.fillText("CHẠM ĐỂ HOÀN THÀNH MÀN CHƠI!", vc.x, vc.y + pulseR + 22 * uiScale);
       targetCtx.restore();
     }
@@ -79882,6 +81558,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         nextSiteSec = (nxt !== undefined) ? Math.max(0, nxt - oneMinPlayTime) : 0;
       }
       targetCtx.fillText(`🦈 ${stage.rank || "#8→#1"} · ${stage.kills || ""} · X-SITE ${nextSiteSec.toFixed(1)}s`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
+    } else if (oneMinLevel === "magnet") {
+      targetCtx.fillStyle = stage.color || "#a3e635";
+      targetCtx.fillText(`🧲 ${stage.sensorTag || "CHEM-SCAN"} · [A:${String(oneMinMagnetScoreA).padStart(3, "0")} | B:${String(oneMinMagnetScoreB).padStart(3, "0")}]`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
     }
 
     targetCtx.restore();
