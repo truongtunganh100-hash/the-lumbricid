@@ -73052,12 +73052,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           for (let i = 0; i < leftN; i++) {
             const lx = arenaW * (0.10 + (i / Math.max(1, leftN - 1)) * 0.34);
             const aimA = Math.atan2(arenaH * 0.72 - 14 * mapScale, (arenaW * 0.28) - lx);
+            const isScout = (i === 0 && beatStep === 2);
             oneMinBullets.push({
               x: lx, y: 14 * mapScale,
               vx: Math.cos(aimA) * 182 * speedMult, vy: Math.sin(aimA) * 182 * speedMult,
               radius: 14.5 * bulletSizeMult,
-              color: "#f43f5e", glow: "#fde047",
-              shape: "mosquitoDrone", rot: aimA + Math.PI / 2, rotSpeed: 0,
+              color: isScout ? "#fde047" : (i % 2 === 0 ? "#f43f5e" : "#fb7185"), glow: "#fde047",
+              shape: isScout ? "mosquitoDrone" : (i % 2 === 0 ? "soundRipple" : "scentCompass"),
+              rot: aimA + Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8,
               isMagnetCustom: true, isScentCurved: true,
               targetX: arenaW * 0.26, targetY: arenaH * 0.65, curveRate: 1.35 * baseSpdMult
@@ -73069,7 +73071,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             vx: -25 * speedMult, vy: 132 * speedMult,
             radius: 13.5 * bulletSizeMult,
             color: "#e2e8f0", glow: "#ffffff",
-            shape: "mosquitoDrone", rot: Math.PI, rotSpeed: 0,
+            shape: "soundRipple", rot: Math.PI, rotSpeed: 0,
             warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 3.6
           });
         }
@@ -73080,7 +73082,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             radius: 44 * mapScale, maxRadius: 64 * mapScale,
             burstCount: Math.max(2, Math.min(7, bCnt(4.2))),
             burstSpd: 165 * speedMult, burstRadius: 13.0 * bulletSizeMult,
-            burstShape: "mosquitoDrone",
+            burstShape: "soundRipple",
             color: "#f43f5e", accent2: "#fde047",
             warnDur: 0.42, activeDur: 0.75
           });
@@ -73114,7 +73116,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               vx: (cx - arenaW * xFrac) * 0.22 * baseSpdMult, vy,
               radius: 13.8 * bulletSizeMult,
               color: (i % 2 === 0) ? "#38bdf8" : "#a5f3fc", glow: "#ffffff",
-              shape: "co2Plume", rot: fromTop ? Math.PI : 0, rotSpeed: 0,
+              shape: (i % 3 === 2) ? "soundRipple" : "co2Plume",
+              rot: fromTop ? Math.PI : 0, rotSpeed: 0,
               warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2,
               isMagnetCustom: true, isBreathSwirl: true,
               swirlAmp: 54 * speedMult, swirlFreq: 5.8, swirlPhase: i * 0.75 + (beatStep * 0.3)
@@ -73123,7 +73126,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 2: { // 13.20-16.95s: CHECK 2: SIGHT (Compound-Eye Hex Matrix & Beat-Locked 60-Deg Zig Darts)
+      case 2: { // 13.20-16.95s: CHECK 2: SIGHT (Compound-Eye Hex Matrix & Beat-Locked 60-Deg Zig Lenses)
         if (beatStep === 2 || beatStep === 11 || beatStep === 21) {
           const leftSide = (beatStep !== 11);
           [-1, 1].forEach(side => {
@@ -73133,7 +73136,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               radius: 56 * mapScale, maxRadius: 78 * mapScale,
               burstCount: Math.max(2, Math.min(7, bCnt(4.0))),
               burstSpd: 175 * speedMult, burstRadius: 13.5 * bulletSizeMult,
-              burstShape: "mosquitoDrone",
+              burstShape: "hexLens",
               color: "#ff5722", accent2: "#fdba74",
               warnDur: 0.38, activeDur: 0.90
             });
@@ -73151,7 +73154,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               vx: Math.cos(a) * 195 * speedMult, vy: Math.sin(a) * 195 * speedMult,
               radius: 14.5 * bulletSizeMult,
               color: (i % 2 === 0) ? "#fb923c" : "#ff5722", glow: "#fff7ed",
-              shape: "mosquitoDrone", rot: a + Math.PI / 2, rotSpeed: 0,
+              shape: (i % 2 === 0) ? "hexLens" : "irPrism", rot: a + Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
               isMagnetCustom: true, isBeatZig: true,
               zigAngle: (i % 2 === 0 ? 1 : -1) * (Math.PI / 3), zigDir: 1,
@@ -73161,7 +73164,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 3: { // 16.95-20.70s: CHECK 3: HEAT (FLIR Thermal Core & Beat-Stutter Ambush Orbs)
+      case 3: { // 16.95-20.70s: CHECK 3: HEAT (FLIR Thermal Core & Beat-Stutter Ambush Crystals)
         if (beatStep === 2 || beatStep === 14 || beatStep === 24) {
           const targetX = cx + ((beatStep === 2) ? -arenaW * 0.22 : (beatStep === 14 ? 0 : arenaW * 0.22));
           pushMagnetZone({
@@ -73185,8 +73188,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               vx: Math.cos(inA) * 165 * speedMult, vy: Math.sin(inA) * 165 * speedMult,
               radius: 14.5 * bulletSizeMult,
               color: (i % 2 === 0) ? "#facc15" : "#fb7185", glow: "#ffffff",
-              shape: (i % 2 === 0) ? "heatOrb" : "mosquitoDrone",
-              rot: inA + Math.PI / 2, rotSpeed: (i % 2 === 0) ? 3.5 : 0,
+              shape: (i % 2 === 0) ? "heatOrb" : "irPrism",
+              rot: inA + Math.PI / 2, rotSpeed: 3.5,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.4,
               isMagnetCustom: true, isHeatSeek: true,
               isBeatStutter: (i % 2 === 1), stutterBurstTimer: 0,
@@ -73197,7 +73200,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 4: { // 20.70-26.30s: CHECK 4: SMELL! DROP (Twin Scent Beacons Pull Asymmetric Cyclone Swarms)
+      case 4: { // 20.70-26.30s: CHECK 4: SMELL! DROP (Pheromone Vortex Spirals & Scent Cyclone)
         if (beatStep === 2 || beatStep === 14) {
           const scentY = arenaH * (beatStep === 2 ? 0.34 : 0.66);
           pushMagnetZone({
@@ -73215,22 +73218,25 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const sx = fromRight ? arenaW - 16 * mapScale : arenaW * (0.38 + (i / swarmN) * 0.48);
             const sy = fromRight ? arenaH * (0.14 + (i / swarmN) * 0.72) : ((beatStep % 2 === 0) ? 16 * mapScale : arenaH - 16 * mapScale);
             const aimBeaconA = Math.atan2(cy - sy, arenaW * 0.24 - sx) + (i - (swarmN - 1) / 2) * 0.22;
+            const shps = ["pheromoneVortex", "acidDrop", "scentCompass", "pheromoneVortex"];
+            const shp = (i === 0 && beatStep === 4) ? "mosquitoDrone" : shps[i % shps.length];
             oneMinBullets.push({
               x: sx, y: sy,
               vx: Math.cos(aimBeaconA) * 188 * speedMult, vy: Math.sin(aimBeaconA) * 188 * speedMult,
               radius: 14.5 * bulletSizeMult,
               color: (i % 3 === 0) ? "#a3e635" : ((i % 3 === 1) ? "#4ade80" : "#fde047"), glow: "#ecfccb",
-              shape: (i % 3 === 2) ? "acidDrop" : "mosquitoDrone",
+              shape: shp,
               rot: aimBeaconA + Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.6,
               isMagnetCustom: true, isScentCurved: true,
+              isHelixSpin: (shp === "pheromoneVortex"), helixFreq: 6.2, helixAmp: 36 * speedMult, helixPhase: i * 0.9,
               targetX: arenaW * 0.24, targetY: cy, curveRate: 1.65 * baseSpdMult
             });
           }
         }
         break;
       }
-      case 5: { // 26.30-33.80s: SKIN INVASION (Twin Saw Blades + Dual 90-Deg Bending Capillary Probes + Spit Spray)
+      case 5: { // 26.30-33.80s: SKIN INVASION (Twin Saw Blades + Capillary Probes + RBC Blood Surge)
         if (beatStep === 2 || beatStep === 10) {
           const sx = cx + ((beatStep === 2) ? -arenaW * 0.22 : arenaW * 0.22);
           pushMagnetBlade({
@@ -73272,7 +73278,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           });
         }
         if (beatStep === 6 || beatStep === 20 || beatStep === 28) {
-          // Vessel red-acid surge racing along capillary corridor
+          // Vessel red-blood-cell & anticoagulant surge along capillary corridor
           const dir = (beatStep === 20) ? -1 : 1;
           const vN = Math.max(2, Math.min(5, bCnt(3)));
           for (let i = 0; i < vN; i++) {
@@ -73280,16 +73286,17 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               x: (dir > 0) ? 16 * mapScale : arenaW - 16 * mapScale,
               y: arenaH * (0.64 + (i / Math.max(1, vN - 1)) * 0.18),
               vx: dir * 210 * speedMult, vy: (i % 2 === 0 ? -1 : 1) * 28 * speedMult,
-              radius: 13.8 * bulletSizeMult,
+              radius: 14.2 * bulletSizeMult,
               color: (i % 2 === 0) ? "#ef4444" : "#fda4af", glow: "#ffffff",
-              shape: "acidDrop", rot: dir > 0 ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              shape: (i % 2 === 0) ? "rbcCell" : "acidDrop",
+              rot: dir > 0 ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 3.8
             });
           }
         }
         break;
       }
-      case 6: { // 33.80-43.15s: 4-QUADRANT MATRIX -> DUAL GHOST PORTS (Orbiting Mosquito Sling Rings)
+      case 6: { // 33.80-43.15s: 4-QUADRANT MATRIX -> DUAL GHOST PORTS (Pheromone & Prism Sling Rings)
         if (beatStep === 2) {
           pushMagnetZone({
             kind: "quadSplit",
@@ -73305,8 +73312,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               vx: Math.cos(a) * 175 * speedMult, vy: Math.sin(a) * 175 * speedMult,
               radius: 13.8 * bulletSizeMult,
               color: (i % 2 === 0) ? "#a3e635" : "#f43f5e", glow: "#ffffff",
-              shape: "mosquitoDrone", rot: a + Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.20, warnMax: 0.20, spawnGrace: 0.14, life: 4.0
+              shape: (i % 2 === 0) ? "soundRipple" : "pheromoneVortex",
+              rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.20, warnMax: 0.20, spawnGrace: 0.14, life: 4.0,
+              isMagnetCustom: true, isHelixSpin: (i % 2 === 1),
+              helixFreq: 5.5, helixAmp: 34 * speedMult, helixPhase: i
             });
           }
         } else if (beatStep === 11 || beatStep === 21) {
@@ -73323,12 +73333,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const rStart = 132 * mapScale;
           for (let i = 0; i < orbN; i++) {
             const oa = (i * Math.PI * 2) / orbN + beatStep * 0.3;
+            const ghostShp = (i === 0) ? "mosquitoDrone" : ((i % 2 === 0) ? "pheromoneVortex" : "hexLens");
             oneMinBullets.push({
               x: gX + Math.cos(oa) * rStart, y: gY + Math.sin(oa) * rStart,
               vx: 0, vy: 0,
               radius: 14.2 * bulletSizeMult,
               color: (i % 2 === 0) ? "#2dd4bf" : "#a3e635", glow: "#ffffff",
-              shape: "mosquitoDrone", rot: oa + Math.PI, rotSpeed: 0,
+              shape: ghostShp, rot: oa + Math.PI, rotSpeed: 0,
               spawnGrace: 0.14, life: 3.6,
               isMagnetCustom: true, isGhostOrbit: true,
               orbCx: gX, orbCy: gY, orbAngle: oa, orbR: rStart,
@@ -73339,7 +73350,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 7: { // 43.15-48.80s: 8-PEOPLE HEAD-TO-HEAD DUEL BLITZ (89 -> 119 -> 145 -> 158)
+      case 7: { // 43.15-48.80s: 8-PEOPLE HEAD-TO-HEAD DUEL BLITZ (Compass Spears, Ripples & Boomerang Pulls)
         if (beatStep === 3 || beatStep === 8 || beatStep === 13 || beatStep === 18 || beatStep === 23 || beatStep === 28) {
           const duelN = Math.max(3, Math.min(7, bCnt(4)));
           const pairRow = (beatStep % 10 === 3) ? 0.32 : 0.68;
@@ -73348,16 +73359,18 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const sy = arenaH * Math.max(0.14, Math.min(0.86, pairRow + (Math.floor(i / 2) - 0.5) * 0.16));
             const vx = (fromLeft ? 1 : -1) * 208 * speedMult;
             const vy = (sy < cy ? 1 : -1) * 52 * speedMult;
+            const dShp = (i === 1) ? "sawTooth" : ((i % 2 === 0) ? "scentCompass" : "soundRipple");
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
               vx, vy,
               radius: 14.5 * bulletSizeMult,
               color: fromLeft ? "#f97316" : "#fde047", glow: "#ffffff",
-              shape: (i === 1) ? "sawTooth" : "mosquitoDrone",
-              rot: Math.atan2(vy, vx) + Math.PI / 2, rotSpeed: (i === 1) ? 5.5 : 0,
+              shape: dShp,
+              rot: Math.atan2(vy, vx) + Math.PI / 2, rotSpeed: (dShp === "sawTooth") ? 5.5 : 0,
               warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2,
-              isRicochet: (i <= 1), bouncesLeft: 1,
-              isMagnetCustom: (i === 2), isBeatZig: (i === 2), zigAngle: 0.48, zigDir: 1, lastBeatIdx: oneMinMagnetBeatIdx
+              isRicochet: (i === 0), bouncesLeft: 1,
+              isMagnetCustom: (i >= 1), isBeatZig: (i === 1), isMagnetBoomerang: (i >= 2),
+              boomTimer: 0.72, zigAngle: 0.48, zigDir: 1, lastBeatIdx: oneMinMagnetBeatIdx
             });
           }
         }
@@ -73368,7 +73381,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             radius: 48 * mapScale, maxRadius: 70 * mapScale,
             burstCount: Math.max(4, Math.min(6, bCnt(4))),
             burstSpd: 175 * speedMult, burstRadius: 13.5 * bulletSizeMult,
-            burstShape: "mosquitoDrone",
+            burstShape: "scentCompass",
             color: "#f97316", accent2: "#ffffff",
             warnDur: 0.38, activeDur: 0.80
           });
@@ -73399,12 +73412,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const sx = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
             const sy = arenaH * (0.14 + (i / Math.max(1, diveN - 1)) * 0.72);
             const a = Math.atan2(hy - sy, hx - sx) + (i - (diveN - 1) / 2) * 0.14;
+            const aShps = ["acidDrop", "pheromoneVortex", "rbcCell"];
             oneMinBullets.push({
               x: sx, y: sy,
               vx: Math.cos(a) * 192 * speedMult, vy: Math.sin(a) * 192 * speedMult,
               radius: 14.5 * bulletSizeMult,
-              color: (i % 2 === 0) ? "#84cc16" : "#fde047", glow: "#ffffff",
-              shape: (i % 2 === 0) ? "acidDrop" : "mosquitoDrone",
+              color: (i % 3 === 0) ? "#84cc16" : ((i % 3 === 1) ? "#fde047" : "#ef4444"), glow: "#ffffff",
+              shape: aShps[i % aShps.length],
               rot: a + Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2,
               isMagnetCustom: true, isAcidDive: true
@@ -73413,11 +73427,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 9: { // 58.65-63.80s: SUBJECT 079-I PERMANENT MAGNET OVERDRIVE (Counter-Rotating Helix + Stutter Finals)
+      case 9: { // 58.65-63.80s: SUBJECT 079-I PERMANENT MAGNET OVERDRIVE (Counter-Rotating Mixed Helix!)
         if (beatStep === 2 || beatStep === 9 || beatStep === 16 || beatStep === 23) {
           const spinN = Math.max(5, Math.min(10, bCnt(6.5)));
           const baseA = beatStep * 0.42;
           const spinDir = (beatStep % 2 === 1) ? -1.55 : 1.55;
+          const finShps = ["scentCompass", "irPrism", "pheromoneVortex", "acidDrop", "soundRipple"];
           for (let i = 0; i < spinN; i++) {
             const a = baseA + (i * Math.PI * 2) / spinN;
             oneMinBullets.push({
@@ -73426,7 +73441,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               radius: 15.0 * bulletSizeMult,
               color: (i % 3 === 0) ? "#f43f5e" : ((i % 3 === 1) ? "#a3e635" : "#38bdf8"),
               glow: "#ffffff",
-              shape: (i % 2 === 0) ? "mosquitoDrone" : "acidDrop",
+              shape: (i === 0 && beatStep === 2) ? "mosquitoDrone" : finShps[i % finShps.length],
               rot: a + Math.PI / 2, rotSpeed: (i % 2 === 0) ? 0 : 4.2,
               warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
               isMagnetCustom: true, isMagnetSpin: true,
@@ -73538,10 +73553,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         b.vx = Math.cos(curA + dA) * spd;
         b.vy = Math.sin(curA + dA) * spd;
       }
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
-      return;
+      if (!b.isHelixSpin) {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+        return;
+      }
     }
     if (b.isGhostOrbit) {
       if ((b.slingTimer || 0) > 0) {
@@ -73589,6 +73606,32 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
       return;
     }
+    if (b.isHelixSpin) {
+      b.helixPhase = (b.helixPhase || 0) + (b.helixFreq || 6.0) * dt;
+      const spd = Math.max(1, Math.hypot(b.vx, b.vy));
+      const perpX = -b.vy / spd;
+      const perpY = b.vx / spd;
+      const sway = Math.cos(b.helixPhase) * (b.helixAmp || 36);
+      b.x += (b.vx + perpX * sway) * dt;
+      b.y += (b.vy + perpY * sway) * dt;
+      b.rot = Math.atan2(b.vy + perpY * sway, b.vx + perpX * sway) + Math.PI / 2;
+      return;
+    }
+    if (b.isMagnetBoomerang) {
+      b.boomTimer = (b.boomTimer || 0) - dt;
+      if (b.boomTimer <= 0 && !b.boomFlipped) {
+        b.boomFlipped = true;
+        const revA = Math.atan2(b.vy, b.vx) + Math.PI * 0.72;
+        const spd = Math.hypot(b.vx, b.vy) * 0.95;
+        b.vx = Math.cos(revA) * spd;
+        b.vy = Math.sin(revA) * spd;
+        spawnOneMinGrazeSpark(b.x, b.y, b.color, 4);
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      return;
+    }
     if (b.isMagnetSpin) {
       const spin = (b.spinOmega || 1.45) * dt;
       const nvx = b.vx * Math.cos(spin) - b.vy * Math.sin(spin);
@@ -73628,7 +73671,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (!isInitialGrace) {
           const pad = 16 * mapScale;
           const stage = MAGNET_PICK_STAGES[oneMinStageIdx] || MAGNET_PICK_STAGES[0];
-          const bShp = (oneMinStageIdx === 1) ? "co2Plume" : ((oneMinStageIdx === 3) ? "heatOrb" : ((oneMinStageIdx >= 8) ? "acidDrop" : ((oneMinStageIdx === 5) ? "sawTooth" : "mosquitoDrone")));
+          const stageBeatShps = [
+            "soundRipple", "co2Plume", "hexLens", "irPrism", "pheromoneVortex",
+            "rbcCell", "pheromoneVortex", "scentCompass", "acidDrop", "scentCompass"
+          ];
+          const bShp = stageBeatShps[oneMinStageIdx] || "soundRipple";
           const densityScale = (cfg.densityMult || 0.85) * Math.pow(Math.max(1.0, mapScale), 0.52);
 
           // Strong rhythmic side/diagonal waves every 2nd beat (or every beat in high-energy stages 4,5,7,8,9)
@@ -73647,7 +73694,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
                 color: stage.color, glow: "#ffffff",
                 shape: bShp, rot: (fromLeft ? Math.PI / 2 : -Math.PI / 2), rotSpeed: (bShp === "sawTooth") ? 5.5 : 0,
                 warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 3.8,
-                isMagnetCustom: (oneMinStageIdx === 2), isBeatZig: (oneMinStageIdx === 2),
+                isMagnetCustom: (oneMinStageIdx === 2 || oneMinStageIdx === 4 || oneMinStageIdx === 6),
+                isBeatZig: (oneMinStageIdx === 2),
+                isHelixSpin: (oneMinStageIdx === 4 || oneMinStageIdx === 6),
+                helixFreq: 5.8, helixAmp: 32 * speedMult, helixPhase: j * 0.8,
                 zigAngle: 0.55, zigDir: (j % 2 === 0 ? 1 : -1), lastBeatIdx: oneMinMagnetBeatIdx
               });
             }
@@ -73658,7 +73708,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const ringN = Math.max(2, Math.min(10, Math.round(4.6 * densityScale)));
             const angOff = (latestIdx * 0.35);
             const sx = (latestIdx % 8 === 0) ? arenaW * 0.5 : (hx < arenaW * 0.5 ? arenaW - pad : pad);
-            const sy = (latestIdx % 8 === 0) ? arenaH * 0.5 : arenaH * 0.5;
+            const sy = arenaH * 0.5;
+            const ringShp = (oneMinStageIdx === 2) ? "hexLens" : ((oneMinStageIdx === 3) ? "irPrism" : ((oneMinStageIdx === 7 || oneMinStageIdx === 9) ? "scentCompass" : "soundRipple"));
             for (let r = 0; r < ringN; r++) {
               const ra = angOff + (r * Math.PI * 2) / ringN;
               oneMinBullets.push({
@@ -73666,7 +73717,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
                 vx: Math.cos(ra) * 168 * speedMult, vy: Math.sin(ra) * 168 * speedMult,
                 radius: 13.0 * bulletSizeMult,
                 color: (r % 2 === 0) ? stage.accent2 : stage.color, glow: "#ffffff",
-                shape: bShp, rot: ra + Math.PI / 2, rotSpeed: 0,
+                shape: (r % 2 === 1 && oneMinStageIdx >= 5) ? bShp : ringShp, rot: ra + Math.PI / 2, rotSpeed: 0,
                 warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 3.8,
                 isMagnetCustom: (oneMinStageIdx === 3), isBeatStutter: (oneMinStageIdx === 3),
                 lastBeatIdx: oneMinMagnetBeatIdx
@@ -81106,6 +81157,162 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.fillStyle = "#ff2e63";
           targetCtx.beginPath();
           targetCtx.arc(0, -r * 0.45, Math.max(1.2, r * 0.22), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "hexLens": {
+          // 🔶 Compound-Eye Hexagonal Prism Lens (6-sided honeycomb optic + hot core)
+          const pulse = 0.85 + 0.18 * Math.sin(oneMinIdlePhase * 22 + b.x * 0.04);
+          targetCtx.fillStyle = "rgba(30, 10, 4, 0.72)";
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.7;
+          targetCtx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (k * Math.PI) / 3 + oneMinIdlePhase * 2.5;
+            const px = Math.cos(a) * r * 1.05;
+            const py = Math.sin(a) * r * 1.05;
+            if (k === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#fde047";
+          for (let f = 0; f < 3; f++) {
+            const fa = (f * Math.PI * 2) / 3 + Math.PI / 6;
+            targetCtx.beginPath();
+            targetCtx.arc(Math.cos(fa) * r * 0.36, Math.sin(fa) * r * 0.36, Math.max(1.2, r * 0.20 * pulse), 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.0, r * 0.18), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "irPrism": {
+          // 🔺 FLIR Thermal Infrared Crystal (counter-rotating dual diamonds + halo rays)
+          const spin = oneMinIdlePhase * 5.0;
+          targetCtx.save();
+          targetCtx.rotate(spin);
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.22);
+          targetCtx.lineTo(r * 0.68, 0);
+          targetCtx.lineTo(0, r * 1.22);
+          targetCtx.lineTo(-r * 0.68, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.rotate(Math.PI / 2);
+          targetCtx.fillStyle = "rgba(251, 113, 133, 0.52)";
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 0.92);
+          targetCtx.lineTo(r * 0.45, 0);
+          targetCtx.lineTo(0, r * 0.92);
+          targetCtx.lineTo(-r * 0.45, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.restore();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.3, r * 0.26), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "pheromoneVortex": {
+          // 🌀 Swirling Carboxylic Scent Spiral (twin counter arcs + glowing aroma nodes)
+          const swirl = oneMinIdlePhase * 9.0;
+          targetCtx.save();
+          targetCtx.rotate(swirl);
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = Math.max(2.0, r * 0.28);
+          targetCtx.lineCap = "round";
+          for (let arm = 0; arm < 2; arm++) {
+            targetCtx.save();
+            targetCtx.rotate(arm * Math.PI);
+            targetCtx.beginPath();
+            targetCtx.arc(r * 0.34, 0, Math.max(2.0, r * 0.68), -Math.PI * 0.85, Math.PI * 0.35);
+            targetCtx.stroke();
+            targetCtx.fillStyle = "#fef08a";
+            targetCtx.beginPath();
+            targetCtx.arc(r * 0.85, 0, Math.max(1.4, r * 0.24), 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.restore();
+          }
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.4, r * 0.26), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+          break;
+        }
+        case "scentCompass": {
+          // 🧭 Magnetic Subject 079-I Dual-Pole Needle Spear
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.4;
+          // North needle half
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.42);
+          targetCtx.lineTo(r * 0.56, 0);
+          targetCtx.lineTo(-r * 0.56, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          // South metallic tail half
+          targetCtx.fillStyle = "#38bdf8";
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.52, 0);
+          targetCtx.lineTo(r * 0.52, 0);
+          targetCtx.lineTo(0, r * 1.16);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.5, r * 0.26), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "rbcCell": {
+          // 🩸 Biconcave Red Blood Cell Disc
+          targetCtx.fillStyle = "#dc2626";
+          targetCtx.strokeStyle = "#fda4af";
+          targetCtx.lineWidth = 1.8;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.2, r * 0.96), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#7f1d1d";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.4, r * 0.48), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = "rgba(255,255,255,0.65)";
+          targetCtx.beginPath();
+          targetCtx.arc(-r * 0.34, -r * 0.34, Math.max(1.0, r * 0.16), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "soundRipple": {
+          // 🔊 128 BPM Shock Wavefront Crescent Arcs
+          const beatMod = 0.88 + 0.20 * Math.sin(oneMinIdlePhase * 28 + (b.x + b.y) * 0.04);
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineCap = "round";
+          targetCtx.lineWidth = 2.0;
+          targetCtx.beginPath();
+          targetCtx.arc(0, r * 0.20, Math.max(2.0, r * 0.95 * beatMod), -Math.PI * 0.85, -Math.PI * 0.15);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 2.4;
+          targetCtx.beginPath();
+          targetCtx.arc(0, r * 0.45, Math.max(1.6, r * 0.62 * beatMod), -Math.PI * 0.82, -Math.PI * 0.18);
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          targetCtx.beginPath();
+          targetCtx.arc(0, r * 0.10, Math.max(1.5, r * 0.28), 0, Math.PI * 2);
           targetCtx.fill();
           break;
         }
