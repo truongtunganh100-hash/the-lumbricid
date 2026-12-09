@@ -75477,23 +75477,142 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
-  const FASTBEAT_CORNER_TABLE = {
-    star: { shps: ["shard", "diamond"], cols: ["#ff66cc", "#ffe066"] },
-    alien: { shps: ["chevron", "pixel"], cols: ["#00ffcc", "#ff00aa"] },
-    zombie: { shps: ["ecgBolt", "shard"], cols: ["#22c55e", "#f43f5e"] },
-    plague: { shps: ["plagueRod", "malariaCrescent"], cols: ["#a3e635", "#facc15"] },
-    flight: { shps: ["windShear", "iceCrystal"], cols: ["#38bdf8", "#f97316"] },
-    animals: { shps: ["fangDrop", "sharkFin"], cols: ["#f59e0b", "#ef4444"] },
-    magnet: { shps: ["soundRipple", "scentCompass"], cols: ["#22d3ee", "#fde047"] },
-    volcano: { shps: ["pWaveDart", "slagShard"], cols: ["#fb923c", "#facc15"] },
-    hardmath: { shps: ["foldShard", "deltaNeedle"], cols: ["#c084fc", "#38bdf8"] }
+  const FASTBEAT_CORNER_PROFILES = {
+    star:     { shps: ["shard", "diamond"],           cols: ["#ff66cc", "#ffe066"], modes: ["starCore", "starEdge"],       baseSpd: 160 },
+    alien:    { shps: ["chevron", "pixel"],           cols: ["#00ffcc", "#ff00aa"], modes: ["alienFlank", "alienGrid"],    baseSpd: 170 },
+    zombie:   { shps: ["ecgBolt", "shard"],           cols: ["#22c55e", "#f43f5e"], modes: ["zombieHelix", "zombieCurve"], baseSpd: 156 },
+    plague:   { shps: ["plagueRod", "malariaCrescent"], cols: ["#a3e635", "#facc15"], modes: ["plagueGlitch", "plaguePlume"], baseSpd: 158 },
+    flight:   { shps: ["windShear", "iceCrystal"],    cols: ["#38bdf8", "#f97316"], modes: ["flightBuffet", "flightYoke"], baseSpd: 166 },
+    animals:  { shps: ["fangDrop", "sharkFin"],       cols: ["#f59e0b", "#ef4444"], modes: ["animalBoom", "animalRicochet"], baseSpd: 166 },
+    magnet:   { shps: ["soundRipple", "scentCompass"], cols: ["#22d3ee", "#fde047"], modes: ["magnetZig", "magnetSwirl"],   baseSpd: 160 },
+    volcano:  { shps: ["pWaveDart", "slagShard"],     cols: ["#fb923c", "#facc15"], modes: ["volcanoSlip", "volcanoFloat"], baseSpd: 164 },
+    hardmath: { shps: ["foldShard", "deltaNeedle"],   cols: ["#c084fc", "#38bdf8"], modes: ["mathFractal", "mathExp"],     baseSpd: 156 }
   };
 
+  function decorateCornerBulletByMode(b, mode, info) {
+    const { ang, baseSpd, ox, oy, c, k, stageIdx, mapScale, speedMult, horizHint } = info;
+    switch (mode) {
+      case "starCore":
+        b.rotSpeed = (c % 2 === 0) ? 4.4 : -4.4;
+        break;
+      case "starEdge":
+        b.isAccelCurve = true;
+        b.ax = Math.cos(ang) * 42 * speedMult;
+        b.ay = Math.sin(ang) * 42 * speedMult;
+        b.rotSpeed = 5.0;
+        break;
+      case "alienFlank":
+        b.rotSpeed = 0;
+        break;
+      case "alienGrid":
+        b.isSquareStick = true;
+        b.stickTimer = horizHint ? 1.65 : 1.05;
+        b.stickDirSign = (c % 2 === 0) ? 1 : -1;
+        break;
+      case "zombieHelix":
+        b.isHelixTwin = true;
+        b.spineX = ox;
+        b.spineY = oy;
+        b.spineVx = b.vx;
+        b.spineVy = b.vy;
+        b.perpX = -Math.sin(ang);
+        b.perpY = Math.cos(ang);
+        b.helixPhase = c * 1.1 + k * 0.9;
+        b.helixAmp = 18 * mapScale;
+        b.helixRate = 6.2;
+        break;
+      case "zombieCurve":
+        b.isHomingCurve = true;
+        b.curveTimer = 0.72;
+        b.turnRate = 1.05;
+        break;
+      case "plagueGlitch":
+        b.isDiseaseXGlitch = true;
+        b.glitchesLeft = 2;
+        b.glitchTimer = 0.58;
+        break;
+      case "plaguePlume":
+        b.isCoughPlume = true;
+        b.dragRate = 0.42;
+        b.vx *= 1.16;
+        b.vy *= 1.16;
+        break;
+      case "flightBuffet":
+        b.isBuffetVortex = true;
+        b.baseVx = b.vx;
+        b.baseVy = b.vy;
+        b.buffetFreq = 14.5;
+        b.buffetAmp = 48 * speedMult;
+        b.buffetPhase = c + k;
+        break;
+      case "flightYoke":
+        b.isSquareStick = true;
+        b.stickTimer = horizHint ? 1.55 : 0.98;
+        b.stickDirSign = ((c + stageIdx) % 2 === 0) ? 1 : -1;
+        break;
+      case "animalBoom":
+        b.isBoomerang = true;
+        b.boomPhase = "out";
+        b.boomTimer = 1.45;
+        b.boomOutSpd = baseSpd;
+        b.boomBend = (c % 2 === 0) ? 0.28 : -0.28;
+        b.boomOriginX = ox;
+        b.boomOriginY = oy;
+        b.rotSpeed = 7.5;
+        break;
+      case "animalRicochet":
+        b.isRicochet = true;
+        b.bouncesLeft = 1;
+        b.rotSpeed = 4.2;
+        break;
+      case "magnetZig":
+        b.isMagnetCustom = true;
+        b.isBeatZig = true;
+        b.zigAngle = 0.46;
+        b.zigDir = (c % 2 === 0) ? 1 : -1;
+        b.lastBeatIdx = oneMinMagnetBeatIdx;
+        break;
+      case "magnetSwirl":
+        b.isMagnetCustom = true;
+        b.isBreathSwirl = true;
+        b.swirlFreq = 5.4;
+        b.swirlAmp = 38 * speedMult;
+        b.swirlPhase = c + k;
+        break;
+      case "volcanoSlip":
+        b.isVolcanoCustom = true;
+        b.isStickSlipJerk = true;
+        b.lastBeatIdx = oneMinVolcanoBeatIdx;
+        break;
+      case "volcanoFloat":
+        b.isVolcanoCustom = true;
+        b.isVolcanoFloat = true;
+        b.floatFreq = 5.2;
+        b.floatAmp = 34 * speedMult;
+        b.floatPhase = c + k;
+        break;
+      case "mathFractal":
+        b.isHardmathCustom = true;
+        b.isWeierstrassJagged = true;
+        b.jagFreq = 13;
+        b.jagAmp = 36 * speedMult;
+        b.jagPhase = c + k;
+        break;
+      case "mathExp":
+        b.isHardmathCustom = true;
+        b.isExpAccelerate = true;
+        b.expAccelRate = 0.72;
+        b.vx *= 0.80;
+        b.vy *= 0.80;
+        break;
+    }
+  }
+
   function pushFastBeatCornerSweep(lvl, stageIdx, beatStep, arenaW, arenaH, s) {
-    // Dedicated telegraphed 4-corner attacks on fixed beat accents so corner camping is unsafe
+    // Telegraphed 4-corner pressure tailored to each level's signature bullet physics
     if (beatStep !== 6 && beatStep !== 14 && beatStep !== 22 && beatStep !== 30) return;
     const { mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
-    const style = FASTBEAT_CORNER_TABLE[lvl] || FASTBEAT_CORNER_TABLE.star;
+    const profile = FASTBEAT_CORNER_PROFILES[lvl] || FASTBEAT_CORNER_PROFILES.star;
     const diff = oneMinDifficulty || "normal";
     const cWarn = (diff === "easy") ? 0.56 : (diff === "insane" ? 0.34 : (diff === "hard" ? 0.40 : 0.46));
     const shotsPerCorner = Math.max(1, Math.min(4, Math.round(1.78 * countMult * countScale)));
@@ -75505,19 +75624,30 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       [arenaW - cornerPad, arenaH - cornerPad]
     ];
     const isRailPincer = (beatStep === 14 || beatStep === 30);
+    const mode = profile.modes[isRailPincer ? 1 : 0];
     const elegyMult = (lvl === "zombie" && stageIdx === 6) ? 0.45 : 1.0;
 
     for (let c = 0; c < 4; c++) {
       const tx = corners[c][0];
       const ty = corners[c][1];
       let ox, oy;
-      if (isRailPincer) {
-        // Sweep straight along top/bottom or left/right wall corridor into corner (tx, ty)
+      let horizHint = false;
+      if (mode === "starCore" || mode === "animalBoom") {
+        // Starburst core & boomerang claws originate near the center and sweep cleanly out into corners
+        ox = cx + (c % 2 === 0 ? -0.08 : 0.08) * arenaW;
+        oy = cy + (c < 2 ? -0.08 : 0.08) * arenaH;
+      } else if (mode === "alienGrid" || mode === "flightYoke") {
+        // Start mid-wall so the 90-degree orthogonal turn happens right inside each corner pocket
+        horizHint = ((c + (beatStep === 30 ? 1 : 0)) % 2 === 0);
+        ox = horizHint ? cx : tx;
+        oy = horizHint ? ty : cy;
+      } else if (isRailPincer) {
+        // Perimeter corner-rail sweep along adjacent wall lanes toward corner (tx, ty)
         const horizRail = ((c + (beatStep === 30 ? 1 : 0)) % 2 === 0);
         ox = horizRail ? (c % 2 === 0 ? arenaW - cornerPad : cornerPad) : tx;
         oy = horizRail ? ty : (c < 2 ? arenaH - cornerPad : cornerPad);
       } else {
-        // Diagonal spear from mid-arena quadrant toward corner (tx, ty)
+        // Quadrant diagonal approach into corner (tx, ty)
         ox = cx + (c % 2 === 0 ? -0.10 : 0.10) * arenaW;
         oy = cy + (c < 2 ? -0.10 : 0.10) * arenaH;
       }
@@ -75525,16 +75655,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       for (let k = 0; k < shotsPerCorner; k++) {
         const fan = (shotsPerCorner <= 1) ? 0 : (k - (shotsPerCorner - 1) / 2) * 0.11;
         const ang = baseA + fan;
-        const baseSpd = 162 * elegyMult * speedMult;
+        const baseSpd = profile.baseSpd * elegyMult * speedMult;
         const bOpts = {
           x: ox,
           y: oy,
           vx: Math.cos(ang) * baseSpd,
           vy: Math.sin(ang) * baseSpd,
           radius: 12.8 * bulletSizeMult,
-          color: style.cols[(c + k) % 2],
+          color: profile.cols[(c + k) % 2],
           glow: "#ffffff",
-          shape: style.shps[(c + k) % 2],
+          shape: profile.shps[(c + k) % 2],
           rot: ang + Math.PI / 2,
           rotSpeed: 0,
           warnTimer: cWarn,
@@ -75543,6 +75673,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           spawnGrace: 0.14,
           life: 4.2
         };
+        decorateCornerBulletByMode(bOpts, mode, { ang, baseSpd, ox, oy, c, k, stageIdx, mapScale, speedMult, horizHint });
         if (lvl === "volcano") pushVolcanoCrossBullet(bOpts);
         else oneMinBullets.push(bOpts);
       }
