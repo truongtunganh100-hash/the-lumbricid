@@ -2752,6 +2752,16 @@
       border: 2px solid #a3e635 !important;
       box-shadow: 0 0 24px rgba(163, 230, 53, 0.52) !important;
     }
+    #panel-fastbeat #btn-fastbeat-level-volcano {
+      background: linear-gradient(145deg, rgba(22, 10, 6, 0.98) 0%, rgba(154, 42, 12, 0.92) 56%, rgba(251, 146, 60, 0.84) 100%) !important;
+      border: 2px solid #f97316 !important;
+      box-shadow: 0 0 24px rgba(249, 115, 22, 0.52) !important;
+    }
+    #panel-fastbeat #btn-fastbeat-level-hardmath {
+      background: linear-gradient(145deg, rgba(14, 8, 28, 0.98) 0%, rgba(91, 33, 182, 0.92) 54%, rgba(56, 189, 248, 0.82) 100%) !important;
+      border: 2px solid #38bdf8 !important;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.52) !important;
+    }
     #panel-fastbeat .fastbeat-lvl-badge {
       font-size: 9px;
       font-weight: 900;
@@ -2784,6 +2794,14 @@
     #panel-fastbeat #btn-fastbeat-level-magnet .fastbeat-lvl-badge {
       background: linear-gradient(90deg, #38bdf8 0%, #fb923c 35%, #a3e635 70%, #ef4444 100%);
       color: #060d08;
+    }
+    #panel-fastbeat #btn-fastbeat-level-volcano .fastbeat-lvl-badge {
+      background: linear-gradient(90deg, #fde047 0%, #f97316 48%, #ef4444 100%);
+      color: #160602;
+    }
+    #panel-fastbeat #btn-fastbeat-level-hardmath .fastbeat-lvl-badge {
+      background: linear-gradient(90deg, #c084fc 0%, #38bdf8 48%, #22c55e 100%);
+      color: #070312;
     }
     #panel-fastbeat .fastbeat-lvl-title {
       font-size: 12px;
@@ -2840,6 +2858,14 @@
       border-color: #a3e635 !important;
       box-shadow: 0 0 45px rgba(163, 230, 53, 0.48), inset 0 0 28px rgba(6, 16, 12, 0.94) !important;
     }
+    #panel-onemin .onemin-modal-card.level-volcano {
+      border-color: #f97316 !important;
+      box-shadow: 0 0 45px rgba(249, 115, 22, 0.48), inset 0 0 28px rgba(20, 8, 4, 0.94) !important;
+    }
+    #panel-onemin .onemin-modal-card.level-hardmath {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 45px rgba(56, 189, 248, 0.48), inset 0 0 28px rgba(10, 6, 22, 0.94) !important;
+    }
     #panel-onemin .onemin-selected-badge {
       font-size: 9.5px;
       font-weight: 900;
@@ -2879,6 +2905,16 @@
       background: rgba(163, 230, 53, 0.20);
       border-color: #a3e635;
       color: #d9f99d;
+    }
+    #panel-onemin .onemin-modal-card.level-volcano .onemin-selected-badge {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: #f97316;
+      color: #fed7aa;
+    }
+    #panel-onemin .onemin-modal-card.level-hardmath .onemin-selected-badge {
+      background: rgba(56, 189, 248, 0.20);
+      border-color: #38bdf8;
+      color: #e0f2fe;
     }
     #panel-onemin #btn-start-onemin {
       background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%) !important;
@@ -18225,8 +18261,16 @@
               <span class="fastbeat-lvl-title">🦈 DEADLIEST ANIMALS ON EARTH 🦟</span>
             </button>
             <button id="btn-fastbeat-level-magnet" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 07 · 63.8S · MỚI</span>
+              <span class="fastbeat-lvl-badge">LEVEL 07 · 63.8S · 128 BPM</span>
               <span class="fastbeat-lvl-title">🦟 WHY MOSQUITOES PICK YOU 🧪</span>
+            </button>
+            <button id="btn-fastbeat-level-volcano" class="menu-btn fastbeat-level-card" type="button">
+              <span class="fastbeat-lvl-badge">LEVEL 08 · 67S · 143 BPM</span>
+              <span class="fastbeat-lvl-title">🌋 HOW A VOLCANO ERUPTS 🔥</span>
+            </button>
+            <button id="btn-fastbeat-level-hardmath" class="menu-btn fastbeat-level-card" type="button">
+              <span class="fastbeat-lvl-badge">LEVEL 09 · 64S · 150 BPM</span>
+              <span class="fastbeat-lvl-title">📐 MATH FUNCTIONS GO HARD ⚡</span>
             </button>
           </div>
           <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI SẢNH CHÍNH</button>
@@ -65332,6 +65376,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   let oneMinMagnetBeatPulse = 0;
   let oneMinMagnetScoreA = 6;
   let oneMinMagnetScoreB = 0;
+  let oneMinVolcanoWaves = [];
+  let oneMinVolcanoZones = [];
+  let oneMinVolcanoBeatIdx = -1;
+  let oneMinVolcanoBeatPulse = 0;
+  let oneMinVolcanoHeatF = 400;
+  let oneMinVolcanoQuakesHr = 12;
+  let oneMinVolcanoPeople = 31000;
+  let oneMinVolcanoShattered = false;
+  let oneMinMathBeams = [];
+  let oneMinMathZones = [];
+  let oneMinMathBeatIdx = -1;
+  let oneMinMathBeatPulse = 0;
+  let oneMinMathDoubleBoss = false;
   let oneMinZombieNodeIdSeq = 1;
 
   // Difficulty Presets (Balanced speed, HP & density scaling across all 4 tiers)
@@ -66449,7 +66506,91 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
-  // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak, Deadliest Plagues, Plane Crash, Deadliest Animals & Why Mosquitoes Pick You)
+  // =========================================================================
+  // LEVEL 8 TIMELINE: "HOW A VOLCANO ERUPTS" (67.0S · 143.0 BPM · STATION 67)
+  // =========================================================================
+  const VOLCANO_STAGE_BOUNDS = [0.0, 6.70, 13.40, 20.10, 26.80, 33.50, 40.20, 46.90, 53.60, 59.80, 67.00];
+  const VOLCANO_BEAT_TIMES = Array.from({ length: 159 }, (_, i) => Number(((i + 1) * (60 / 143)).toFixed(3)));
+  const VOLCANO_ERUPT_STAGES = [
+    { id: "SWARM", tag: "SWARM", color: "#4ade80", accent2: "#a7f3d0", midiRoot: 48, chordOffsets: [0, 3, 7, 10] },
+    { id: "2 WAVES", tag: "P & S", color: "#38bdf8", accent2: "#facc15", midiRoot: 50, chordOffsets: [0, 5, 7, 10] },
+    { id: "BULGE", tag: "+24 FT", color: "#60a5fa", accent2: "#fbbf24", midiRoot: 52, chordOffsets: [0, 4, 7, 11] },
+    { id: "GAS x16", tag: "GAS", color: "#eab308", accent2: "#fef08a", midiRoot: 53, chordOffsets: [0, 3, 7, 12] },
+    { id: "THE PLUG", tag: "1300°F", color: "#f97316", accent2: "#fb7185", midiRoot: 55, chordOffsets: [0, 4, 7, 10] },
+    { id: "THE GAPS", tag: "GAPS", color: "#a3e635", accent2: "#fde047", midiRoot: 57, chordOffsets: [0, 3, 6, 10] },
+    { id: "ZERO IN", tag: "ALARM", color: "#facc15", accent2: "#ef4444", midiRoot: 59, chordOffsets: [0, 3, 7, 10] },
+    { id: "DRUMBEAT", tag: "SLIP", color: "#ef4444", accent2: "#fca5a5", midiRoot: 50, chordOffsets: [0, 1, 6, 10] },
+    { id: "THE ROAR", tag: "ROAR", color: "#f43f5e", accent2: "#ffffff", midiRoot: 52, chordOffsets: [0, 2, 7, 10] },
+    { id: "ERUPTION", tag: "35 KM", color: "#fb923c", accent2: "#ffffff", midiRoot: 48, chordOffsets: [0, 4, 7, 14] }
+  ];
+
+  function evalVolcanoStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const p = u / 4;
+    switch (stageIdx) {
+      case 0: return 0.5 + 0.42 * Math.exp(-u * 1.1) * Math.sin(u * Math.PI * 6);
+      case 1: return 0.5 + 0.36 * (u < 1.8 ? Math.sin(u * Math.PI * 6) * 0.45 : Math.sin((u - 1.8) * Math.PI * 2.5));
+      case 2: return 0.72 - 0.54 * Math.exp(-Math.pow((p - 0.5) * 4.5, 2));
+      case 3: return 0.80 - 0.65 * Math.pow(2, (p - 1) * 4);
+      case 4: return 0.78 - 0.62 * Math.pow(Math.floor(p * 5) / 4, 2.2);
+      case 5: return 0.5 + 0.38 * Math.sign(Math.sin(p * Math.PI * (2 + p * 6)));
+      case 6: return p < 0.5 ? (0.76 - 0.56 * Math.abs(Math.sin(u * Math.PI * 2)) * (1 - p)) : (0.5 + 0.42 * Math.sin(u * Math.PI * 9));
+      case 7: return 0.80 - 0.66 * ((u * 2.2) % 1);
+      case 8: return 0.5 + 0.44 * Math.sin(u * Math.PI * (3 + u * 2.8));
+      case 9: return Math.max(0.06, Math.min(0.94, 0.5 + 0.44 * Math.sin(u * Math.PI * 10) * Math.exp(-Math.pow(p - 0.3, 2) * 4)));
+      default: return 0.5;
+    }
+  }
+
+  // =========================================================================
+  // LEVEL 9 TIMELINE: "MATH FUNCTIONS THAT GO HARD" (64.0S · 150 BPM HARDBASS)
+  // =========================================================================
+  const HARDMATH_STAGE_BOUNDS = [0.0, 5.95, 12.45, 18.85, 25.00, 31.85, 38.00, 44.50, 51.00, 56.90, 64.00];
+  const HARDMATH_BEAT_TIMES = [
+    ...Array.from({ length: 150 }, (_, i) => Number(((i + 1) * 0.400).toFixed(3))),
+    ...Array.from({ length: 18 }, (_, i) => Number((60.20 + i * 0.200).toFixed(3)))
+  ].sort((a, b) => a - b).filter((v, idx, arr) => idx === 0 || Math.abs(v - arr[idx - 1]) > 0.05);
+  const HARDMATH_FUN_STAGES = [
+    { id: "FM HARDBASS", tag: "1 · FM", color: "#c084fc", accent2: "#f0abfc", midiRoot: 50, chordOffsets: [0, 3, 7, 10] },
+    { id: "DIRAC δ(x)", tag: "2 · δ(x)", color: "#38bdf8", accent2: "#e0f2fe", midiRoot: 52, chordOffsets: [0, 5, 7, 10] },
+    { id: "OCTAVE", tag: "3 · 2^-t", color: "#fb7185", accent2: "#fb923c", midiRoot: 55, chordOffsets: [0, 4, 7, 11] },
+    { id: "GAUSSIAN", tag: "4 · LIGHT", color: "#2563eb", accent2: "#0f172a", midiRoot: 57, chordOffsets: [0, 4, 7, 12] },
+    { id: "WAVEFOLD", tag: "5 · FOLD", color: "#fbbf24", accent2: "#fb7185", midiRoot: 53, chordOffsets: [0, 3, 7, 10] },
+    { id: "ACID |H|", tag: "6 · |H|", color: "#fde047", accent2: "#ffffff", midiRoot: 50, chordOffsets: [0, 1, 6, 10] },
+    { id: "WEIERSTRASS", tag: "7 · W(x)", color: "#4ade80", accent2: "#bbf7d0", midiRoot: 52, chordOffsets: [0, 3, 7, 11] },
+    { id: "TRANCE GATE", tag: "8 · sgn", color: "#e879f9", accent2: "#ffffff", midiRoot: 55, chordOffsets: [0, 2, 7, 10] },
+    { id: "EXP e^3x", tag: "9 · e^3x", color: "#f43f5e", accent2: "#fda4af", midiRoot: 57, chordOffsets: [0, 4, 7, 14] },
+    { id: "BOSS 2+7", tag: "10 · 2+7", color: "#22c55e", accent2: "#38bdf8", midiRoot: 48, chordOffsets: [0, 3, 7, 10, 14] }
+  ];
+
+  function evalHardmathStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const p = u / 4;
+    switch (stageIdx) {
+      case 0: return 0.5 + 0.42 * Math.sin(u * Math.PI * 2 + 2.4 * Math.sin(u * Math.PI * 4));
+      case 1: return 0.78 - 0.68 * Math.exp(-Math.pow(((u * 2) % 1 - 0.5) * 14, 2));
+      case 2: return 0.75 - 0.55 * Math.pow(2, -((u * 1.5) % 1) * 4);
+      case 3: return 0.76 - 0.58 * Math.exp(-Math.pow(p - 0.5, 2) * 18) * Math.sin(u * Math.PI * 5);
+      case 4: return Math.abs(Math.sin(u * Math.PI * 2.2)) < 0.5 ? (0.2 + 0.6 * (Math.abs(Math.sin(u * Math.PI * 4.4)))) : (0.8 - 0.6 * Math.abs(Math.cos(u * Math.PI * 3.1)));
+      case 5: return 0.5 + 0.36 * (1 / Math.sqrt(Math.pow(1 - Math.pow(p * 1.4, 2), 2) + 0.08)) * 0.25;
+      case 6: {
+        let w = 0;
+        for (let n = 0; n <= 3; n++) w += Math.pow(0.55, n) * Math.cos(Math.pow(3, n) * Math.PI * p * 2);
+        return Math.max(0.08, Math.min(0.92, 0.5 - w * 0.22));
+      }
+      case 7: return Math.sin(u * Math.PI * 6) >= 0 ? 0.22 : 0.78;
+      case 8: return 0.84 - 0.70 * ((Math.exp(3 * p) - 1) / (Math.exp(3) - 1));
+      case 9: {
+        let w = 0;
+        for (let n = 0; n <= 3; n++) w += Math.pow(0.55, n) * Math.cos(Math.pow(3, n) * Math.PI * p * 2.5);
+        const dirac = Math.exp(-Math.pow(((u * 3) % 1 - 0.5) * 16, 2));
+        return Math.max(0.06, Math.min(0.94, 0.5 - w * 0.22 - dirac * 0.25));
+      }
+      default: return 0.5;
+    }
+  }
+
+  // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak, Deadliest Plagues, Plane Crash, Deadliest Animals, Why Mosquitoes Pick You, Volcano Erupts & Hard Math Functions)
   const ONE_MIN_LEVEL_CONFIGS = {
     star: {
       id: "star",
@@ -66555,6 +66696,36 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       pullText: "🧲 MÙI HƯƠNG ĐANG HÚT ĐÀN MUỖI!",
       winBanner: "🧲 KHÁNG HƯƠNG SUBJECT 079-I! 🦟",
       winSubtitle: "🧪 CHINH PHỤC 63.8S · VƯỢT QUA 4 CẢM BIẾN SĂN MỒI & LƯỠI CƯA VÒI MUỖI! 🦟"
+    },
+    volcano: {
+      id: "volcano",
+      totalDuration: 67.0,
+      badge: "FAST BEAT · LEVEL 08 · 67S (143 BPM · STATION 67)",
+      shortName: "HOW A VOLCANO ERUPTS",
+      title: "🌋 HOW A VOLCANO ERUPTS 🔥",
+      desc: "Sống sót qua 67 giây cuối cùng tại Trạm Quan Sát Địa Chấn Station 67: Sóng P & S đuổi bắt, Mặt đất phồng lên +24ft, Khí x16, Nút nham thạch 1300°F, Còi báo động Zero In, Trượt gãy Stick-Slip, Tiếng gầm chia đôi & Siêu phun trào 35 km!",
+      audioSrc: "audio/how_a_volcano_erupts.m4a",
+      accentColor: "#f97316",
+      stages: VOLCANO_ERUPT_STAGES,
+      stageTags: ["SWARM", "2WAVE", "BULGE", "GAS", "PLUG", "GAPS", "ZERO", "SLIP", "ROAR", "35KM"],
+      pullText: "🌋 CẢNH BÁO PHUN TRÀO PLINIAN!",
+      winBanner: "🌋 THOÁT HIỂM TRẠM ĐỊA CHẤN 67! 🔥",
+      winSubtitle: "🌋 CHINH PHỤC 67.0S · VƯỢT QUA SÓNG ĐỊA CHẤN & VỤ NỔ NÚI LỬA 35 KM! 🔥"
+    },
+    hardmath: {
+      id: "hardmath",
+      totalDuration: 64.0,
+      badge: "FAST BEAT · LEVEL 09 · 64S (150 BPM HARDBASS)",
+      shortName: "MATH FUNCTIONS GO HARD",
+      title: "📐 MATH FUNCTIONS GO HARD ⚡",
+      desc: "Đấu trường đồ thị Vector Oscilloscope 150 BPM: Sóng FM tím, Gai kim Dirac δ(x), Quãng tám Octave, Pha lật LIGHT MODE Gaussian, Gập sóng Wavefolder, Bậc Acid, Fractal Weierstrass, Trance Gate & Trùm 2+7 tăng tốc gấp đôi!",
+      audioSrc: "audio/math_functions_hard.m4a",
+      accentColor: "#38bdf8",
+      stages: HARDMATH_FUN_STAGES,
+      stageTags: ["FM", "δ(x)", "2^-t", "GAUSS", "FOLD", "|H|", "W(x)", "sgn", "e^3x", "2+7"],
+      pullText: "📐 ĐỒ THỊ HARDBASS BÙNG NỔ!",
+      winBanner: "📐 CHINH PHỤC HÀM TOÁN HỌC 2+7! ⚡",
+      winSubtitle: "⚡ SỐNG SÓT 64.0S · VƯỢT QUA DIRAC DELTA & WEIERSTRASS FRACTAL 2X SPEED! 📐"
     }
   };
 
@@ -66575,30 +66746,23 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   function getOneMinStageTiming(levelId, playTime, totalDur) {
     const dur = Math.max(0.1, totalDur || getActiveOneMinDuration(levelId));
     const t = Math.max(0, playTime || 0);
-    if (levelId === "animals" && typeof ANIMAL_STAGE_BOUNDS !== "undefined") {
+    const boundsMap = {
+      animals: (typeof ANIMAL_STAGE_BOUNDS !== "undefined") ? ANIMAL_STAGE_BOUNDS : null,
+      magnet: (typeof MAGNET_STAGE_BOUNDS !== "undefined") ? MAGNET_STAGE_BOUNDS : null,
+      volcano: (typeof VOLCANO_STAGE_BOUNDS !== "undefined") ? VOLCANO_STAGE_BOUNDS : null,
+      hardmath: (typeof HARDMATH_STAGE_BOUNDS !== "undefined") ? HARDMATH_STAGE_BOUNDS : null
+    };
+    const bounds = boundsMap[levelId];
+    if (bounds) {
       let stageIdx = 9;
       for (let i = 0; i < 10; i++) {
-        if (t < ANIMAL_STAGE_BOUNDS[i + 1]) {
+        if (t < bounds[i + 1]) {
           stageIdx = i;
           break;
         }
       }
-      const stageStart = ANIMAL_STAGE_BOUNDS[stageIdx];
-      const stageEnd = ANIMAL_STAGE_BOUNDS[stageIdx + 1];
-      const stageDur = Math.max(0.1, stageEnd - stageStart);
-      const stageProg = Math.max(0, Math.min(1, (t - stageStart) / stageDur));
-      return { stageIdx, stageStart, stageDur, stageProg };
-    }
-    if (levelId === "magnet" && typeof MAGNET_STAGE_BOUNDS !== "undefined") {
-      let stageIdx = 9;
-      for (let i = 0; i < 10; i++) {
-        if (t < MAGNET_STAGE_BOUNDS[i + 1]) {
-          stageIdx = i;
-          break;
-        }
-      }
-      const stageStart = MAGNET_STAGE_BOUNDS[stageIdx];
-      const stageEnd = MAGNET_STAGE_BOUNDS[stageIdx + 1];
+      const stageStart = bounds[stageIdx];
+      const stageEnd = bounds[stageIdx + 1];
       const stageDur = Math.max(0.1, stageEnd - stageStart);
       const stageProg = Math.max(0, Math.min(1, (t - stageStart) / stageDur));
       return { stageIdx, stageStart, stageDur, stageProg };
@@ -66617,6 +66781,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinLevel === "flight") return evalFlightStageWave(stageIdx, x);
     if (oneMinLevel === "animals") return evalAnimalsStageWave(stageIdx, x);
     if (oneMinLevel === "magnet") return evalMagnetStageWave(stageIdx, x);
+    if (oneMinLevel === "volcano") return evalVolcanoStageWave(stageIdx, x);
+    if (oneMinLevel === "hardmath") return evalHardmathStageWave(stageIdx, x);
     return evalOneMinStageWave(stageIdx, x);
   }
 
@@ -66946,6 +67112,56 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         return;
       }
 
+      // In How a Volcano Erupts ("volcano"), 143 BPM seismic thump + CRT zero-in alarm + Plinian rumble
+      if (oneMinLevel === "volcano") {
+        const beatInBar = stepIndex % 8;
+        const isSeismic = (beatInBar === 0 || (stageIdx >= 7 && beatInBar === 4) || stageIdx === 9);
+        const isAlarmPing = (stageIdx >= 6 && stepIndex % 2 === 1);
+        if (isSeismic || isAlarmPing) {
+          try {
+            const osc = this.audioCtx.createOscillator();
+            const g = this.audioCtx.createGain();
+            osc.type = isSeismic ? "sine" : (stageIdx >= 8 ? "sawtooth" : "triangle");
+            const f0 = isSeismic ? (stageIdx === 9 ? 165 : 118) : (stageIdx === 6 ? 980 : 620);
+            const f1 = isSeismic ? 28 : 220;
+            osc.frequency.setValueAtTime(f0, now);
+            osc.frequency.exponentialRampToValueAtTime(f1, now + (isSeismic ? 0.14 : 0.08));
+            g.gain.setValueAtTime(isSeismic ? 0.44 : 0.18, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(g);
+            g.connect(this.masterGain || this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } catch (_) {}
+        }
+        return;
+      }
+
+      // In Math Functions Go Hard ("hardmath"), 150 BPM hardbass donk + acid squelch + Dirac sharp impulse
+      if (oneMinLevel === "hardmath") {
+        const beatInBar = stepIndex % 8;
+        const isDonk = (beatInBar % 4 === 0 || (stageIdx === 9 && stepIndex % 2 === 0));
+        const isAcid = (stageIdx === 5 || stageIdx === 7 || stageIdx === 9);
+        if (isDonk || stepIndex % 2 === 1) {
+          try {
+            const osc = this.audioCtx.createOscillator();
+            const g = this.audioCtx.createGain();
+            osc.type = isDonk ? "square" : (isAcid ? "sawtooth" : "triangle");
+            const f0 = isDonk ? 185 : (stageIdx === 1 ? 1150 : (stageIdx === 5 ? 740 : 460));
+            const f1 = isDonk ? 34 : 110;
+            osc.frequency.setValueAtTime(f0, now);
+            osc.frequency.exponentialRampToValueAtTime(f1, now + (isDonk ? 0.11 : 0.07));
+            g.gain.setValueAtTime(isDonk ? 0.36 : 0.16, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(g);
+            g.connect(this.masterGain || this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } catch (_) {}
+        }
+        return;
+      }
+
       // 1. Kick on beat 1 and 3 (stepIndex % 4 === 0)
       if (stepIndex % 4 === 0 || stageIdx === 8) {
         try {
@@ -67192,6 +67408,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinMagnetDroplets = [];
           oneMinMagnetBeatIdx = -1;
           oneMinMagnetBeatPulse = 0;
+          oneMinVolcanoWaves = [];
+          oneMinVolcanoZones = [];
+          oneMinVolcanoBeatIdx = -1;
+          oneMinVolcanoBeatPulse = 0;
+          oneMinVolcanoShattered = false;
+          oneMinMathBeams = [];
+          oneMinMathZones = [];
+          oneMinMathBeatIdx = -1;
+          oneMinMathBeatPulse = 0;
+          oneMinMathDoubleBoss = false;
           oneMinWallContractFrac = 0;
           oneMinVictoryCore = {
             x: (cols * gridSize) / 2,
@@ -67247,6 +67473,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       card.classList.toggle("level-flight", levelId === "flight");
       card.classList.toggle("level-animals", levelId === "animals");
       card.classList.toggle("level-magnet", levelId === "magnet");
+      card.classList.toggle("level-volcano", levelId === "volcano");
+      card.classList.toggle("level-hardmath", levelId === "hardmath");
     }
     const titleEl = document.getElementById("onemin-panel-title");
     if (titleEl) {
@@ -67257,7 +67485,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const descEl = document.getElementById("onemin-panel-desc");
     if (descEl) {
       descEl.textContent = cfg.desc;
-      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : ((levelId === "flight") ? "#bae6fd" : ((levelId === "animals") ? "#fecaca" : ((levelId === "magnet") ? "#d9f99d" : "#fce4ec")))));
+      descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : ((levelId === "flight") ? "#bae6fd" : ((levelId === "animals") ? "#fecaca" : ((levelId === "magnet") ? "#d9f99d" : ((levelId === "volcano") ? "#fed7aa" : ((levelId === "hardmath") ? "#e0f2fe" : "#fce4ec")))))));
     }
   }
 
@@ -67299,7 +67527,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
   let oneMinNavGuardUntil = 0;
 
-  ["star", "alien", "zombie", "plague", "flight", "animals", "magnet"].forEach(lvl => {
+  ["star", "alien", "zombie", "plague", "flight", "animals", "magnet", "volcano", "hardmath"].forEach(lvl => {
     const b = document.getElementById("btn-fastbeat-level-" + lvl);
     if (b) {
       b.addEventListener("click", () => {
@@ -67675,6 +67903,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinMagnetDroplets = [];
     oneMinMagnetBeatIdx = -1;
     oneMinMagnetBeatPulse = 0;
+    oneMinVolcanoWaves = [];
+    oneMinVolcanoZones = [];
+    oneMinVolcanoBeatIdx = -1;
+    oneMinVolcanoBeatPulse = 0;
+    oneMinVolcanoHeatF = 400;
+    oneMinVolcanoQuakesHr = 12;
+    oneMinVolcanoPeople = 31000;
+    oneMinVolcanoShattered = false;
+    oneMinMathBeams = [];
+    oneMinMathZones = [];
+    oneMinMathBeatIdx = -1;
+    oneMinMathBeatPulse = 0;
+    oneMinMathDoubleBoss = false;
     oneMinWallContractFrac = 0;
 
     const gw = cols * gridSize, gh = rows * gridSize;
@@ -67814,6 +68055,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinMagnetBeatPulse = 0;
     oneMinMagnetScoreA = 6;
     oneMinMagnetScoreB = 0;
+    oneMinVolcanoWaves = [];
+    oneMinVolcanoZones = [];
+    oneMinVolcanoBeatIdx = -1;
+    oneMinVolcanoBeatPulse = 0;
+    oneMinVolcanoHeatF = 400;
+    oneMinVolcanoQuakesHr = 12;
+    oneMinVolcanoPeople = 31000;
+    oneMinVolcanoShattered = false;
+    oneMinMathBeams = [];
+    oneMinMathZones = [];
+    oneMinMathBeatIdx = -1;
+    oneMinMathBeatPulse = 0;
+    oneMinMathDoubleBoss = false;
     oneMinZombieNodeIdSeq = 1;
     oneMinZombiePatient = (oneMinLevel === "zombie") ? {
       x: (cols * gridSize) / 2,
@@ -67968,6 +68222,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinMagnetBeatPulse = 0;
     oneMinMagnetScoreA = 6;
     oneMinMagnetScoreB = 0;
+    oneMinVolcanoWaves = [];
+    oneMinVolcanoZones = [];
+    oneMinVolcanoBeatIdx = -1;
+    oneMinVolcanoBeatPulse = 0;
+    oneMinVolcanoHeatF = 400;
+    oneMinVolcanoQuakesHr = 12;
+    oneMinVolcanoPeople = 31000;
+    oneMinVolcanoShattered = false;
+    oneMinMathBeams = [];
+    oneMinMathZones = [];
+    oneMinMathBeatIdx = -1;
+    oneMinMathBeatPulse = 0;
+    oneMinMathDoubleBoss = false;
     oneMinZombieNodeIdSeq = 1;
   }
 
@@ -73894,6 +74161,1187 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // =========================================================================
+  // LEVEL 8 ENGINE: "HOW A VOLCANO ERUPTS" (67.0S · 143 BPM · STATION 67)
+  // P/S Seismic Waves, Bulge Lift, Doubling Gas, 1300F Plug, Shrink Gaps,
+  // Zero-In Alarm, Stick-Slip Drumbeat, Harmonic Roar & Plinian Eruption
+  // =========================================================================
+  function pushVolcanoWave(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.40);
+    const activeDur = Math.max(0.32, typeof opts.activeDur === "number" ? opts.activeDur : 0.95);
+    oneMinVolcanoWaves.push({
+      kind: opts.kind || "pWave", // "pWave" | "sWave" | "bulgeLift" | "slipFault" | "roarTremor" | "eruptionPillar"
+      x: typeof opts.x === "number" ? opts.x : 0,
+      y: typeof opts.y === "number" ? opts.y : 0,
+      x2: typeof opts.x2 === "number" ? opts.x2 : (opts.x || 0),
+      y2: typeof opts.y2 === "number" ? opts.y2 : (opts.y || 0),
+      horizontal: Boolean(opts.horizontal),
+      bandWidth: typeof opts.bandWidth === "number" ? opts.bandWidth : 18,
+      amp: typeof opts.amp === "number" ? opts.amp : 34,
+      freq: typeof opts.freq === "number" ? opts.freq : 5.0,
+      bulgePeak: typeof opts.bulgePeak === "number" ? opts.bulgePeak : 150,
+      bulgeSigma: typeof opts.bulgeSigma === "number" ? opts.bulgeSigma : 120,
+      color: opts.color || "#38bdf8",
+      accent2: opts.accent2 || "#ffffff",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.22,
+      phase: opts.phase || 0,
+      progress: 0,
+      burstDone: false,
+      hitPlayer: false
+    });
+  }
+
+  function pushVolcanoZone(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.40);
+    const activeDur = Math.max(0.34, typeof opts.activeDur === "number" ? opts.activeDur : 1.15);
+    oneMinVolcanoZones.push({
+      kind: opts.kind || "gasBubble", // "gasBubble" | "magmaPlug" | "gapPillar" | "zeroInArc"
+      x: opts.x,
+      y: opts.y,
+      radius: typeof opts.radius === "number" ? opts.radius : 28,
+      maxRadius: typeof opts.maxRadius === "number" ? opts.maxRadius : 85,
+      bandWidth: typeof opts.bandWidth === "number" ? opts.bandWidth : 16,
+      gapY: typeof opts.gapY === "number" ? opts.gapY : opts.y,
+      gapHalf: typeof opts.gapHalf === "number" ? opts.gapHalf : 56,
+      pillarW: typeof opts.pillarW === "number" ? opts.pillarW : 32,
+      gen: typeof opts.gen === "number" ? opts.gen : 0,
+      burstCount: typeof opts.burstCount === "number" ? opts.burstCount : 4,
+      burstSpd: typeof opts.burstSpd === "number" ? opts.burstSpd : 165,
+      burstRadius: typeof opts.burstRadius === "number" ? opts.burstRadius : 13,
+      color: opts.color || "#eab308",
+      accent2: opts.accent2 || "#ffffff",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.22,
+      phase: opts.phase || 0,
+      curRadius: opts.radius || 28,
+      hitPlayer: false,
+      burstFired: false
+    });
+  }
+
+  function spawnVolcanoStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
+    const { cfg, mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const baseSpdMult = (cfg && cfg.spdMult) ? cfg.spdMult : 0.95;
+    const bCnt = (n) => Math.max(1, Math.round(n * countMult * countScale));
+    const hx = (worm && worm.body && worm.body[0]) ? (worm.body[0].x + 0.5) * gridSize : cx;
+    const hy = (worm && worm.body && worm.body[0]) ? (worm.body[0].y + 0.5) * gridSize : cy;
+
+    // Live Station 67 Telemetry Updates
+    oneMinVolcanoQuakesHr = (stageIdx === 0) ? (beatStep < 12 ? 12 : (beatStep < 22 ? 20 : 40)) : ((stageIdx >= 6) ? 90 : 40);
+    oneMinVolcanoHeatF = (stageIdx < 4) ? 400 : (stageIdx === 4 ? (400 + Math.min(900, Math.round((beatStep / 31) * 900))) : 1300);
+    if (stageIdx < 6 || (stageIdx === 6 && beatStep < 16)) {
+      oneMinVolcanoPeople = 31000;
+    } else if (stageIdx === 6) {
+      oneMinVolcanoPeople = Math.round(31000 - ((beatStep - 16) / 16) * 800);
+    } else if (stageIdx === 7) {
+      oneMinVolcanoPeople = Math.round(30000 - (beatStep / 31) * 12000);
+    } else if (stageIdx === 8) {
+      oneMinVolcanoPeople = Math.max(0, Math.round(18000 - (beatStep / 28) * 18000));
+    } else {
+      oneMinVolcanoPeople = 0;
+    }
+
+    switch (stageIdx) {
+      case 0: { // 0.00-6.70s: 01 SWARM (Damped Seismic Ring-Down Spikes + Embers)
+        if (beatStep === 2 || beatStep === 9 || beatStep === 17 || beatStep === 25) {
+          const spkN = Math.max(2, Math.min(8, bCnt(4.2)));
+          const sx = arenaW * (beatStep % 2 === 0 ? 0.28 : 0.72);
+          const sy = cy;
+          for (let i = 0; i < spkN; i++) {
+            const a = (i * Math.PI * 2) / spkN + beatStep * 0.25;
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(a) * 172 * speedMult, vy: Math.sin(a) * 172 * speedMult,
+              radius: 13.8 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#4ade80" : "#a7f3d0", glow: "#ffffff",
+              shape: "seismicSpike", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8
+            });
+          }
+        }
+        if (beatStep === 14) {
+          pushVolcanoWave({
+            kind: "pWave", horizontal: false,
+            x: 0, y: 16 * mapScale, x2: arenaW, y2: arenaH - 16 * mapScale,
+            bandWidth: 16 * mapScale, color: "#4ade80", accent2: "#ffffff",
+            warnDur: 0.36, activeDur: 0.72
+          });
+        }
+        break;
+      }
+      case 1: { // 6.70-13.40s: 02 TWO WAVES (Fast P-Wave Followed Tighter & Tighter by Heavy S-Wave)
+        if (beatStep === 3 || beatStep === 13 || beatStep === 23) {
+          const fromLeft = (beatStep !== 13);
+          const x0 = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
+          const x1 = fromLeft ? arenaW - 16 * mapScale : 16 * mapScale;
+          pushVolcanoWave({
+            kind: "pWave", horizontal: true,
+            x: x0, y: 0, x2: x1, y2: arenaH,
+            bandWidth: 14 * mapScale, color: "#38bdf8", accent2: "#e0f2fe",
+            warnDur: 0.34, activeDur: 0.56
+          });
+          pushVolcanoWave({
+            kind: "sWave", horizontal: true,
+            x: x0, y: cy, x2: x1, y2: cy,
+            bandWidth: 20 * mapScale, amp: 46 * mapScale, freq: 5.5,
+            color: "#facc15", accent2: "#fb923c",
+            warnDur: 0.68 - beatStep * 0.01, activeDur: 0.95
+          });
+        }
+        if (beatStep === 7 || beatStep === 17 || beatStep === 27) {
+          const wN = Math.max(2, Math.min(7, bCnt(4.2)));
+          for (let i = 0; i < wN; i++) {
+            const isFast = (i % 2 === 0);
+            const sy = arenaH * (0.16 + (i / Math.max(1, wN - 1)) * 0.68);
+            const fromLeft = (beatStep % 2 === 1);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * (isFast ? 215 : 138) * speedMult,
+              vy: (i % 2 === 0 ? 1 : -1) * 20 * speedMult,
+              radius: (isFast ? 12.8 : 15.2) * bulletSizeMult,
+              color: isFast ? "#38bdf8" : "#facc15", glow: "#ffffff",
+              shape: isFast ? "pWaveDart" : "sWaveBlob",
+              rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2
+            });
+          }
+        }
+        break;
+      }
+      case 2: { // 13.40-20.10s: 03 THE BULGE (Gaussian Dome Uplift + Parabolic Ejected Tephra Rocks)
+        if (beatStep === 2 || beatStep === 15) {
+          const bx = cx + (beatStep === 2 ? -arenaW * 0.14 : arenaW * 0.14);
+          pushVolcanoWave({
+            kind: "bulgeLift",
+            x: bx, y: arenaH,
+            bulgePeak: arenaH * 0.42, bulgeSigma: arenaW * 0.20,
+            color: "#60a5fa", accent2: "#fbbf24",
+            warnDur: 0.44, activeDur: 1.45
+          });
+        }
+        if (beatStep === 6 || beatStep === 12 || beatStep === 19 || beatStep === 26) {
+          const rockN = Math.max(2, Math.min(8, bCnt(4.5)));
+          for (let i = 0; i < rockN; i++) {
+            const spreadA = -Math.PI / 2 + (i - (rockN - 1) / 2) * 0.34;
+            const spd = (240 + (i % 2) * 40) * speedMult;
+            oneMinBullets.push({
+              x: cx, y: arenaH * 0.72,
+              vx: Math.cos(spreadA) * spd, vy: Math.sin(spreadA) * spd,
+              radius: 14.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#fbbf24" : "#60a5fa", glow: "#ffffff",
+              shape: "tephraRock", rot: 0, rotSpeed: (i % 2 === 0 ? 4.5 : -4.5),
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isVolcanoCustom: true, isParabolicEject: true, gravity: 245 * speedMult
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // 20.10-26.80s: 04 GAS x2 -> x16 (Exponential Doubling Sulfur Gas Bubbles)
+        if (beatStep === 2 || beatStep === 11 || beatStep === 20) {
+          const gCount = (beatStep === 2) ? 1 : (beatStep === 11 ? 2 : 3);
+          for (let g = 0; g < gCount; g++) {
+            const gx = cx + (g - (gCount - 1) / 2) * arenaW * 0.28;
+            const gy = cy + (g % 2 === 0 ? -0.14 : 0.14) * arenaH;
+            pushVolcanoZone({
+              kind: "gasBubble", x: gx, y: gy,
+              radius: 26 * mapScale, maxRadius: 46 * mapScale,
+              gen: (beatStep < 20) ? 1 : 0,
+              burstCount: Math.max(3, Math.min(7, bCnt(4.2))),
+              burstSpd: 168 * speedMult, burstRadius: 13.5 * bulletSizeMult,
+              color: "#eab308", accent2: "#fef08a",
+              warnDur: 0.38, activeDur: 1.15
+            });
+          }
+        }
+        if (beatStep === 6 || beatStep === 15 || beatStep === 25) {
+          const gasN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < gasN; i++) {
+            const gx = arenaW * (0.14 + (i / Math.max(1, gasN - 1)) * 0.72);
+            oneMinBullets.push({
+              x: gx, y: arenaH - 16 * mapScale,
+              vx: (i % 2 === 0 ? 1 : -1) * 32 * speedMult, vy: -158 * speedMult,
+              radius: 14.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#eab308" : "#fef08a", glow: "#ffffff",
+              shape: "gasCloud", rot: 0, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2,
+              isVolcanoCustom: true, isVolcanoFloat: true, floatFreq: 5.5, floatAmp: 38 * speedMult, floatPhase: i
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // 26.80-33.50s: 05 THE PLUG (1,300F Magma Plug Core + Stefan-Boltzmann T^4 Heat Rings)
+        if (beatStep === 2 || beatStep === 14) {
+          pushVolcanoZone({
+            kind: "magmaPlug", x: cx, y: cy,
+            radius: 38 * mapScale, maxRadius: Math.min(arenaW, arenaH) * 0.44,
+            bandWidth: 16 * mapScale,
+            color: (beatStep === 14) ? "#fb7185" : "#f97316", accent2: "#fde047",
+            warnDur: 0.42, activeDur: 1.65
+          });
+        }
+        if (beatStep === 5 || beatStep === 10 || beatStep === 16 || beatStep === 22 || beatStep === 28) {
+          const mN = Math.max(2, Math.min(8, bCnt(4.6)));
+          for (let i = 0; i < mN; i++) {
+            const a = (i * Math.PI * 2) / mN + beatStep * 0.25;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 28 * mapScale, y: cy + Math.sin(a) * 28 * mapScale,
+              vx: Math.cos(a) * 182 * speedMult, vy: Math.sin(a) * 182 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#f97316" : "#fb7185", glow: "#fef08a",
+              shape: (i % 2 === 0) ? "magmaBomb" : "slagShard",
+              rot: a + Math.PI / 2, rotSpeed: (i % 2 === 0) ? 0 : 6.0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0,
+              isVolcanoCustom: (i === 0), isTephraSplit: (i === 0), splitTimer: 0.65
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // 33.50-40.20s: 06 THE GAPS (Shrinking Wait Pillar Corridors: 45->41->37->34->32)
+        if (beatStep === 2 || beatStep === 9 || beatStep === 16 || beatStep === 23) {
+          const px = arenaW * (0.20 + (beatStep / 30) * 0.62);
+          const safeY = arenaH * (beatStep % 2 === 0 ? 0.36 : 0.64);
+          pushVolcanoZone({
+            kind: "gapPillar", x: px, y: cy,
+            gapY: safeY, gapHalf: Math.max(48, (76 - beatStep * 0.8)) * mapScale,
+            pillarW: 26 * mapScale,
+            color: "#a3e635", accent2: "#fde047",
+            warnDur: 0.42, activeDur: 0.95
+          });
+        }
+        if (beatStep === 5 || beatStep === 13 || beatStep === 20 || beatStep === 27) {
+          const gapN = Math.max(2, Math.min(8, bCnt(4.2)));
+          for (let i = 0; i < gapN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.16 + (i / Math.max(1, gapN - 1)) * 0.68);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 195 * speedMult, vy: 0,
+              radius: 13.8 * bulletSizeMult,
+              color: "#a3e635", glow: "#ffffff",
+              shape: "pWaveDart", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 6: { // 40.20-46.90s: 07 ZERO IN! (Parabolic Bounce Converging to Zero -> ALARM Surges)
+        if (beatStep === 3 || beatStep === 14 || beatStep === 23) {
+          pushVolcanoZone({
+            kind: "zeroInArc",
+            x: cx + (beatStep === 14 ? 0 : (beatStep === 3 ? -arenaW * 0.22 : arenaW * 0.22)),
+            y: cy, radius: 48 * mapScale, maxRadius: 72 * mapScale,
+            burstCount: Math.max(3, Math.min(7, bCnt(4.5))),
+            burstSpd: 182 * speedMult, burstRadius: 13.8 * bulletSizeMult,
+            color: (beatStep >= 14) ? "#ef4444" : "#facc15", accent2: "#ffffff",
+            warnDur: 0.36, activeDur: 0.85
+          });
+        }
+        if (beatStep === 6 || beatStep === 12 || beatStep === 18 || beatStep === 25 || beatStep === 29) {
+          const zN = Math.max(2, Math.min(8, bCnt(4.5)));
+          for (let i = 0; i < zN; i++) {
+            const a = (i * Math.PI * 2) / zN + beatStep * 0.3;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * arenaW * 0.36, y: cy + Math.sin(a) * arenaH * 0.36,
+              vx: -Math.cos(a) * 188 * speedMult, vy: -Math.sin(a) * 188 * speedMult,
+              radius: 14.0 * bulletSizeMult,
+              color: (beatStep >= 16) ? "#ef4444" : "#facc15", glow: "#ffffff",
+              shape: (i % 2 === 0) ? "seismicSpike" : "slagShard",
+              rot: a - Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 7: { // 46.90-53.60s: 08 DRUMBEAT (Stick-Slip Sawtooth Fault Lines & Sudden Strain Slips)
+        if (beatStep === 2 || beatStep === 10 || beatStep === 19 || beatStep === 26) {
+          const isDiag = (beatStep % 2 === 0);
+          pushVolcanoWave({
+            kind: "slipFault",
+            x: isDiag ? 20 * mapScale : arenaW - 20 * mapScale,
+            y: arenaH * (beatStep < 15 ? 0.25 : 0.75),
+            x2: isDiag ? arenaW - 20 * mapScale : 20 * mapScale,
+            y2: arenaH * (beatStep < 15 ? 0.75 : 0.25),
+            bandWidth: 15 * mapScale,
+            color: "#ef4444", accent2: "#fca5a5",
+            warnDur: 0.42, activeDur: 0.90
+          });
+        }
+        if (beatStep === 5 || beatStep === 13 || beatStep === 22 || beatStep === 29) {
+          const sN = Math.max(3, Math.min(8, bCnt(4.6)));
+          for (let i = 0; i < sN; i++) {
+            const fromTop = (i % 2 === 0);
+            const sx = arenaW * (0.14 + (i / Math.max(1, sN - 1)) * 0.72);
+            oneMinBullets.push({
+              x: sx, y: fromTop ? 16 * mapScale : arenaH - 16 * mapScale,
+              vx: 0, vy: (fromTop ? 1 : -1) * 195 * speedMult,
+              radius: 14.2 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#ef4444" : "#fca5a5", glow: "#ffffff",
+              shape: "slagShard", rot: fromTop ? Math.PI : 0, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2,
+              isVolcanoCustom: true, isStickSlipJerk: true, lastBeatIdx: oneMinVolcanoBeatIdx
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // 53.60-59.80s: 09 THE ROAR (Harmonic Tremor Period Halving: 1 -> 1/2 -> 1/4 -> 1/8)
+        if (beatStep === 2 || beatStep === 14) {
+          [-1, 1].forEach(side => {
+            pushVolcanoWave({
+              kind: "roarTremor",
+              x: side < 0 ? 18 * mapScale : arenaW - 18 * mapScale, y: cy,
+              x2: cx + side * arenaW * 0.16, y2: cy,
+              bandWidth: 28 * mapScale, amp: 52 * mapScale, freq: 8.5,
+              color: "#f43f5e", accent2: "#ffffff",
+              warnDur: 0.36, activeDur: 1.55
+            });
+          });
+        }
+        if (beatStep % 5 === 2) {
+          const rN = Math.max(3, Math.min(9, bCnt(4.8)));
+          for (let i = 0; i < rN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.14 + (i / Math.max(1, rN - 1)) * 0.72);
+            const ang = Math.atan2(hy - sy, (fromLeft ? arenaW : 0) - (fromLeft ? 0 : arenaW)) + (i - (rN - 1) / 2) * 0.18;
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: Math.cos(ang) * 212 * speedMult, vy: Math.sin(ang) * 212 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#f43f5e" : "#fde047", glow: "#ffffff",
+              shape: (i % 3 === 0) ? "magmaBomb" : "seismicSpike",
+              rot: ang + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 9: { // 59.80-67.00s: 10 ERUPTION! (Window Shatters · 35 km Plinian Column & Bomb Rain)
+        if (beatStep === 1 || beatStep === 14) {
+          pushVolcanoWave({
+            kind: "eruptionPillar",
+            x: cx, y: arenaH, x2: cx, y2: 0,
+            bandWidth: 54 * mapScale,
+            color: "#fb923c", accent2: "#ffffff",
+            warnDur: 0.34, activeDur: 1.80
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const erN = Math.max(4, Math.min(10, bCnt(5.5)));
+          for (let i = 0; i < erN; i++) {
+            const a = (i * Math.PI * 2) / erN + beatStep * 0.35;
+            const shps = ["magmaBomb", "tephraRock", "slagShard", "seismicSpike"];
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 22 * mapScale, y: cy + Math.sin(a) * 22 * mapScale,
+              vx: Math.cos(a) * 205 * speedMult, vy: Math.sin(a) * 205 * speedMult,
+              radius: 15.0 * bulletSizeMult,
+              color: (i % 3 === 0) ? "#fb923c" : ((i % 3 === 1) ? "#ef4444" : "#fde047"), glow: "#ffffff",
+              shape: shps[i % shps.length],
+              rot: a + Math.PI / 2, rotSpeed: (i % 2 === 0 ? 4.5 : -4.5),
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isVolcanoCustom: (i === 0), isTephraSplit: (i === 0), splitTimer: 0.58
+            });
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  function updateVolcanoCustomBullet(b, dt, arenaW, arenaH, cx, cy) {
+    if (b.isParabolicEject) {
+      b.vy += (b.gravity || 220) * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      return;
+    }
+    if (b.isVolcanoFloat) {
+      b.floatPhase = (b.floatPhase || 0) + (b.floatFreq || 5.2) * dt;
+      const sway = Math.cos(b.floatPhase) * (b.floatAmp || 36);
+      b.x += (b.vx + sway) * dt;
+      b.y += b.vy * dt;
+      return;
+    }
+    if (b.isStickSlipJerk) {
+      const advanced = (oneMinVolcanoBeatIdx >= 0 && b.lastBeatIdx !== oneMinVolcanoBeatIdx);
+      if (advanced) {
+        b.lastBeatIdx = oneMinVolcanoBeatIdx;
+        b.slipPulse = 0.18;
+        spawnOneMinGrazeSpark(b.x, b.y, b.color, 3);
+      }
+      const mult = (b.slipPulse && b.slipPulse > 0) ? 2.25 : 0.28;
+      if (b.slipPulse && b.slipPulse > 0) b.slipPulse -= dt;
+      b.x += b.vx * mult * dt;
+      b.y += b.vy * mult * dt;
+      return;
+    }
+    if (b.isTephraSplit) {
+      b.splitTimer = (b.splitTimer || 0) - dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.splitTimer <= 0) {
+        b.isTephraSplit = false;
+        const baseA = Math.atan2(b.vy, b.vx);
+        const spd = Math.hypot(b.vx, b.vy) * 1.05;
+        [-0.48, 0.48].forEach(dA => {
+          const ca = baseA + dA;
+          oneMinBullets.push({
+            x: b.x, y: b.y,
+            vx: Math.cos(ca) * spd, vy: Math.sin(ca) * spd,
+            radius: b.radius * 0.84, color: "#fb7185", glow: "#ffffff",
+            shape: "slagShard", rot: ca + Math.PI / 2, rotSpeed: 0,
+            spawnGrace: 0.14, life: 3.4
+          });
+        });
+        spawnOneMinGrazeSpark(b.x, b.y, "#fb923c", 6);
+      }
+      return;
+    }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+  }
+
+  function updateVolcanoEntities(dt, arenaW, arenaH, mapScale, speedMult, bulletSizeMult) {
+    const hasHead = Boolean(worm && worm.body && worm.body[0]);
+    const hx = hasHead ? (worm.body[0].x + 0.5) * gridSize : arenaW / 2;
+    const hy = hasHead ? (worm.body[0].y + 0.5) * gridSize : arenaH / 2;
+    const isDashingOrInv = (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0);
+    const cfg = ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal;
+    const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < 1.6);
+    oneMinVolcanoBeatPulse = Math.max(0, (oneMinVolcanoBeatPulse || 0) - dt * 4.8);
+
+    // 143 BPM Seismic Pulse Grid
+    if (typeof VOLCANO_BEAT_TIMES !== "undefined") {
+      let latestIdx = -1;
+      for (let k = 0; k < VOLCANO_BEAT_TIMES.length; k++) {
+        if (oneMinPlayTime >= VOLCANO_BEAT_TIMES[k]) latestIdx = k;
+      }
+      if (latestIdx !== -1 && latestIdx > oneMinVolcanoBeatIdx) {
+        oneMinVolcanoBeatIdx = latestIdx;
+        oneMinVolcanoBeatPulse = 1.0;
+        const isDownbeat = (latestIdx % 4 === 0);
+        oneMinScreenFlash = Math.max(oneMinScreenFlash, isDownbeat ? 0.24 : 0.10);
+        if (oneMinStageIdx >= 7) screenShake = Math.max(screenShake, isDownbeat ? 12 : 5);
+        if (!isInitialGrace) {
+          const pad = 16 * mapScale;
+          const st = VOLCANO_ERUPT_STAGES[oneMinStageIdx] || VOLCANO_ERUPT_STAGES[0];
+          const vShp = ["seismicSpike", "pWaveDart", "tephraRock", "gasCloud", "magmaBomb", "pWaveDart", "slagShard", "slagShard", "seismicSpike", "magmaBomb"][oneMinStageIdx] || "seismicSpike";
+          const dScale = (cfg.densityMult || 0.85) * Math.pow(Math.max(1.0, mapScale), 0.52);
+          if (oneMinStageIdx >= 6 || latestIdx % 2 === 0) {
+            const cnt = Math.max(1, Math.min(7, Math.round((isDownbeat ? 3.5 : 2.2) * dScale)));
+            for (let j = 0; j < cnt; j++) {
+              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.14 + (j / (cnt - 1)) * 0.72);
+              const fromLeft = ((latestIdx + j) % 2 === 0);
+              oneMinBullets.push({
+                x: fromLeft ? pad : arenaW - pad, y: sy,
+                vx: (fromLeft ? 1 : -1) * (isDownbeat ? 196 : 168) * speedMult,
+                vy: (j % 2 === 0 ? 1 : -1) * 22 * speedMult,
+                radius: 13.0 * bulletSizeMult,
+                color: (j % 2 === 0) ? st.color : st.accent2, glow: "#ffffff",
+                shape: vShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+                warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 3.8
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // 1. Update Seismic Waves
+    for (let i = oneMinVolcanoWaves.length - 1; i >= 0; i--) {
+      const wv = oneMinVolcanoWaves[i];
+      wv.phase += dt * 7.0;
+      if (wv.state === "warning") {
+        wv.warnTimer -= dt;
+        if (wv.warnTimer <= 0) {
+          wv.state = "active";
+          spawnOneMinGrazeSpark(wv.x, wv.y, wv.color, 6);
+        }
+      } else if (wv.state === "active") {
+        wv.activeTimer -= dt;
+        wv.progress = Math.min(1, 1 - Math.max(0, wv.activeTimer) / Math.max(0.05, wv.activeMax));
+        if (hasHead && !wv.hitPlayer) {
+          let hit = false;
+          if (wv.kind === "pWave") {
+            if (wv.horizontal) {
+              const wx = wv.x + (wv.x2 - wv.x) * wv.progress;
+              if (Math.abs(hx - wx) <= wv.bandWidth * 0.65 + 4 * mapScale) hit = true;
+            } else {
+              const wy = wv.y + (wv.y2 - wv.y) * wv.progress;
+              if (Math.abs(hy - wy) <= wv.bandWidth * 0.65 + 4 * mapScale) hit = true;
+            }
+          } else if (wv.kind === "sWave") {
+            const frontX = wv.x + (wv.x2 - wv.x) * wv.progress;
+            const sy = wv.y + Math.sin(wv.progress * wv.freq * Math.PI + wv.phase) * wv.amp;
+            if (Math.abs(hx - frontX) <= wv.bandWidth * 1.4 && Math.abs(hy - sy) <= wv.amp * 0.72 + wv.bandWidth * 0.6) hit = true;
+          } else if (wv.kind === "bulgeLift") {
+            const distX = (hx - wv.x) / Math.max(20, wv.bulgeSigma);
+            const domeH = wv.bulgePeak * Math.sin(Math.min(1, wv.progress * 1.25) * Math.PI * 0.5) * Math.exp(-0.5 * distX * distX);
+            if (hy >= arenaH - domeH - 6 * mapScale) hit = true;
+          } else if (wv.kind === "slipFault") {
+            if (distToSegment({ x: hx, y: hy }, { x: wv.x, y: wv.y }, { x: wv.x2, y: wv.y2 }) <= wv.bandWidth * 0.60 + 4 * mapScale) hit = true;
+          } else if (wv.kind === "roarTremor") {
+            const curX = wv.x + (wv.x2 - wv.x) * Math.min(1, wv.progress * 1.35);
+            if (distToSegment({ x: hx, y: hy }, { x: wv.x, y: wv.y }, { x: curX, y: wv.y2 }) <= wv.bandWidth * 0.55 + 4 * mapScale) hit = true;
+          } else if (wv.kind === "eruptionPillar") {
+            const topY = arenaH * (1 - Math.min(1, wv.progress * 1.6));
+            if (Math.abs(hx - wv.x) <= wv.bandWidth * 0.55 + 4 * mapScale && hy >= topY) hit = true;
+          }
+          if (hit) {
+            wv.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, wv.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (wv.activeTimer <= 0) wv.state = "fading";
+      } else {
+        wv.fadeTimer -= dt;
+        if (wv.fadeTimer <= 0) oneMinVolcanoWaves.splice(i, 1);
+      }
+    }
+
+    // 2. Update Chamber Zones
+    for (let i = oneMinVolcanoZones.length - 1; i >= 0; i--) {
+      const zn = oneMinVolcanoZones[i];
+      zn.phase += dt * 6.0;
+      if (zn.state === "warning") {
+        zn.warnTimer -= dt;
+        if (zn.warnTimer <= 0) {
+          zn.state = "active";
+          spawnOneMinGrazeSpark(zn.x, zn.y, zn.color, 5);
+        }
+      } else if (zn.state === "active") {
+        zn.activeTimer -= dt;
+        const frac = 1 - Math.max(0, zn.activeTimer) / Math.max(0.05, zn.activeMax);
+        zn.curRadius = zn.radius + (zn.maxRadius - zn.radius) * Math.min(1, frac * 1.15);
+        if (hasHead && !zn.hitPlayer) {
+          let hit = false;
+          if (zn.kind === "gasBubble" || zn.kind === "zeroInArc") {
+            if (Math.hypot(hx - zn.x, hy - zn.y) <= zn.curRadius * 0.85 + 3.5 * mapScale) hit = true;
+          } else if (zn.kind === "magmaPlug") {
+            const d = Math.hypot(hx - zn.x, hy - zn.y);
+            if (d <= zn.radius * 0.80 || Math.abs(d - zn.curRadius) <= zn.bandWidth * 0.65) hit = true;
+          } else if (zn.kind === "gapPillar") {
+            if (Math.abs(hx - zn.x) <= zn.pillarW * 0.55 + 3.5 * mapScale && Math.abs(hy - zn.gapY) > zn.gapHalf) hit = true;
+          }
+          if (hit) {
+            zn.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, zn.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (zn.activeTimer <= 0) {
+          if ((zn.kind === "gasBubble" || zn.kind === "zeroInArc") && !zn.burstFired) {
+            zn.burstFired = true;
+            if (zn.kind === "gasBubble" && zn.gen > 0) {
+              [-1, 1].forEach(side => {
+                pushVolcanoZone({
+                  kind: "gasBubble",
+                  x: zn.x + side * 42 * mapScale, y: zn.y - 24 * mapScale,
+                  radius: zn.radius * 0.68, maxRadius: zn.maxRadius * 0.72,
+                  gen: 0, burstCount: zn.burstCount, burstSpd: zn.burstSpd, burstRadius: zn.burstRadius,
+                  color: zn.color, accent2: zn.accent2, warnDur: 0.24, activeDur: 0.68
+                });
+              });
+            }
+            for (let k = 0; k < zn.burstCount; k++) {
+              const a = (k * Math.PI * 2) / zn.burstCount + zn.phase * 0.2;
+              oneMinBullets.push({
+                x: zn.x, y: zn.y,
+                vx: Math.cos(a) * zn.burstSpd, vy: Math.sin(a) * zn.burstSpd,
+                radius: zn.burstRadius, color: (k % 2 === 0) ? zn.color : zn.accent2,
+                glow: "#ffffff", shape: zn.kind === "gasBubble" ? "gasCloud" : "seismicSpike",
+                rot: a + Math.PI / 2, rotSpeed: 0, spawnGrace: 0.14, life: 3.6
+              });
+            }
+          }
+          zn.state = "fading";
+        }
+      } else {
+        zn.fadeTimer -= dt;
+        if (zn.fadeTimer <= 0) oneMinVolcanoZones.splice(i, 1);
+      }
+    }
+  }
+
+  // =========================================================================
+  // LEVEL 9 ENGINE: "MATH FUNCTIONS THAT GO HARD" (64.0S · 150 BPM HARDBASS)
+  // FM Sine, Dirac Spikes, Octave Steps, LIGHT MODE Gaussian, Wavefolder,
+  // Acid Resonance Bars, Weierstrass Fractals, Trance Gates & 2+7 2X Overdrive
+  // =========================================================================
+  function pushMathBeam(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.36);
+    const activeDur = Math.max(0.32, typeof opts.activeDur === "number" ? opts.activeDur : 0.85);
+    oneMinMathBeams.push({
+      kind: opts.kind || "diracSpike", // "diracSpike" | "acidStep" | "weierstrassBolt" | "expSlope"
+      x: typeof opts.x === "number" ? opts.x : 0,
+      y: typeof opts.y === "number" ? opts.y : 0,
+      x2: typeof opts.x2 === "number" ? opts.x2 : (opts.x || 0),
+      y2: typeof opts.y2 === "number" ? opts.y2 : (opts.y || 0),
+      w: typeof opts.w === "number" ? opts.w : 120,
+      pathWidth: typeof opts.pathWidth === "number" ? opts.pathWidth : 12,
+      dropDist: typeof opts.dropDist === "number" ? opts.dropDist : 240,
+      fractalAmp: typeof opts.fractalAmp === "number" ? opts.fractalAmp : 26,
+      points: opts.points || null,
+      burstCount: typeof opts.burstCount === "number" ? opts.burstCount : 3,
+      burstSpd: typeof opts.burstSpd === "number" ? opts.burstSpd : 175,
+      burstRadius: typeof opts.burstRadius === "number" ? opts.burstRadius : 13,
+      color: opts.color || "#38bdf8",
+      accent2: opts.accent2 || "#ffffff",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.22,
+      progress: 0,
+      phase: opts.phase || 0,
+      burstDone: false,
+      hitPlayer: false
+    });
+  }
+
+  function pushMathZone(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.38);
+    const activeDur = Math.max(0.34, typeof opts.activeDur === "number" ? opts.activeDur : 1.05);
+    oneMinMathZones.push({
+      kind: opts.kind || "gaussBell", // "fmSweep" | "octaveArc" | "gaussBell" | "tranceGate"
+      x: opts.x,
+      y: opts.y,
+      x2: typeof opts.x2 === "number" ? opts.x2 : opts.x,
+      y2: typeof opts.y2 === "number" ? opts.y2 : opts.y,
+      radius: typeof opts.radius === "number" ? opts.radius : 46,
+      maxRadius: typeof opts.maxRadius === "number" ? opts.maxRadius : 92,
+      bandWidth: typeof opts.bandWidth === "number" ? opts.bandWidth : 18,
+      amp: typeof opts.amp === "number" ? opts.amp : 36,
+      freq: typeof opts.freq === "number" ? opts.freq : 5.0,
+      gateCols: typeof opts.gateCols === "number" ? opts.gateCols : 4,
+      openSlot: typeof opts.openSlot === "number" ? opts.openSlot : 1,
+      color: opts.color || "#2563eb",
+      accent2: opts.accent2 || "#ffffff",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.22,
+      curRadius: opts.radius || 46,
+      phase: opts.phase || 0,
+      hitPlayer: false
+    });
+  }
+
+  function spawnHardmathStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
+    const { cfg, mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const baseSpdMult = (cfg && cfg.spdMult) ? cfg.spdMult : 0.95;
+    const bCnt = (n) => Math.max(1, Math.round(n * countMult * countScale));
+    const hx = (worm && worm.body && worm.body[0]) ? (worm.body[0].x + 0.5) * gridSize : cx;
+    const hy = (worm && worm.body && worm.body[0]) ? (worm.body[0].y + 0.5) * gridSize : cy;
+
+    switch (stageIdx) {
+      case 0: { // 0.00-5.95s: #1 FM HARDBASS sin(2pift + I sin)
+        if (beatStep === 2 || beatStep === 14 || beatStep === 24) {
+          pushMathZone({
+            kind: "fmSweep",
+            x: 18 * mapScale, y: arenaH * (beatStep === 14 ? 0.65 : 0.35),
+            x2: arenaW - 18 * mapScale, y2: arenaH * (beatStep === 14 ? 0.65 : 0.35),
+            bandWidth: 20 * mapScale, amp: 44 * mapScale, freq: 7.5,
+            color: "#c084fc", accent2: "#f0abfc",
+            warnDur: 0.38, activeDur: 1.05
+          });
+        }
+        if (beatStep === 5 || beatStep === 12 || beatStep === 19 || beatStep === 27) {
+          const fmN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < fmN; i++) {
+            const sy = arenaH * (0.16 + (i / Math.max(1, fmN - 1)) * 0.68);
+            const fromLeft = (i % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 190 * speedMult, vy: 0,
+              radius: 14.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#c084fc" : "#f0abfc", glow: "#ffffff",
+              shape: "fmWavelet", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 1: { // 5.95-12.45s: #2 DIRAC DELTA (Tuned Infinitely Thin Impulse Spikes r=1..4/beat)
+        if (beatStep % 6 === 2) {
+          const nSpk = (beatStep < 14) ? 2 : 3;
+          for (let k = 0; k < nSpk; k++) {
+            const sx = arenaW * (0.20 + k * 0.30 + ((beatStep % 12) * 0.01));
+            pushMathBeam({
+              kind: "diracSpike",
+              x: sx, y: arenaH, x2: sx, y2: 18 * mapScale,
+              pathWidth: 11 * mapScale,
+              burstCount: Math.max(2, Math.min(6, bCnt(3.6))),
+              burstSpd: 172 * speedMult, burstRadius: 13.0 * bulletSizeMult,
+              color: "#38bdf8", accent2: "#e0f2fe",
+              warnDur: 0.36, activeDur: 0.62
+            });
+          }
+        }
+        if (beatStep === 5 || beatStep === 15 || beatStep === 25) {
+          const dN = Math.max(2, Math.min(8, bCnt(4.2)));
+          for (let i = 0; i < dN; i++) {
+            const sx = arenaW * (0.14 + (i / Math.max(1, dN - 1)) * 0.72);
+            oneMinBullets.push({
+              x: sx, y: (i % 2 === 0) ? arenaH - 16 * mapScale : 16 * mapScale,
+              vx: (cx - sx) * 0.15 * baseSpdMult, vy: (i % 2 === 0 ? -1 : 1) * 205 * speedMult,
+              radius: 13.8 * bulletSizeMult,
+              color: "#38bdf8", glow: "#ffffff",
+              shape: "deltaNeedle", rot: (i % 2 === 0) ? 0 : Math.PI, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8
+            });
+          }
+        }
+        break;
+      }
+      case 2: { // 12.45-18.85s: #3 OCTAVE BOUNCE f_k * 2^{-(t-t_k)/tau}
+        if (beatStep === 2 || beatStep === 11 || beatStep === 21) {
+          const arcY = arenaH * (beatStep === 11 ? 0.68 : 0.32);
+          pushMathZone({
+            kind: "octaveArc",
+            x: 18 * mapScale, y: arcY, x2: arenaW - 18 * mapScale, y2: arcY,
+            bandWidth: 18 * mapScale, amp: 48 * mapScale,
+            color: "#fb7185", accent2: "#fb923c",
+            warnDur: 0.38, activeDur: 0.95
+          });
+        }
+        if (beatStep === 6 || beatStep === 14 || beatStep === 22 || beatStep === 28) {
+          const oN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < oN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.20 + (i / Math.max(1, oN - 1)) * 0.60);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 195 * speedMult, vy: (i % 2 === 0 ? -1 : 1) * 70 * speedMult,
+              radius: 14.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#fb7185" : "#fb923c", glow: "#ffffff",
+              shape: "acidNote", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isHardmathCustom: true, isAcidDropBounce: true, lastBeatIdx: oneMinMathBeatIdx
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // 18.85-25.00s: #4 LIGHT MODE INVERT! Gaussian Bell Curves g(t) = e^{-(t-t_k)^2/sigma^2}
+        if (beatStep === 2 || beatStep === 13 || beatStep === 23) {
+          const gx = cx + ((beatStep === 2) ? -arenaW * 0.22 : (beatStep === 13 ? 0 : arenaW * 0.22));
+          pushMathZone({
+            kind: "gaussBell",
+            x: gx, y: cy, radius: 52 * mapScale, maxRadius: 96 * mapScale,
+            color: "#2563eb", accent2: "#0f172a",
+            warnDur: 0.40, activeDur: 1.35
+          });
+        }
+        if (beatStep === 6 || beatStep === 12 || beatStep === 18 || beatStep === 25) {
+          const gN = Math.max(3, Math.min(8, bCnt(4.6)));
+          for (let i = 0; i < gN; i++) {
+            const a = (i * Math.PI * 2) / gN + beatStep * 0.3;
+            oneMinBullets.push({
+              x: cx, y: cy,
+              vx: Math.cos(a) * 172 * speedMult, vy: Math.sin(a) * 172 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#2563eb" : "#1d4ed8", glow: "#93c5fd",
+              shape: "gaussPulse", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // 25.00-31.85s: #5 WAVEFOLDER y = 1 - 4|frac(...) - 1/2| (Interior Horizontal Band Reflections!)
+        if (beatStep === 3 || beatStep === 9 || beatStep === 15 || beatStep === 21 || beatStep === 27) {
+          const fN = Math.max(2, Math.min(8, bCnt(4.6)));
+          for (let i = 0; i < fN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sx = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
+            const sy = cy + ((i % 2 === 0 ? -1 : 1) * arenaH * 0.12);
+            const ang = (fromLeft ? 0 : Math.PI) + (i % 2 === 0 ? 0.58 : -0.58);
+            oneMinBullets.push({
+              x: sx, y: sy,
+              vx: Math.cos(ang) * 204 * speedMult, vy: Math.sin(ang) * 204 * speedMult,
+              radius: 14.2 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#fbbf24" : "#fb7185", glow: "#ffffff",
+              shape: "foldShard", rot: ang + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.4,
+              isHardmathCustom: true, isWaveFoldReflect: true, foldsLeft: 3
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // 31.85-38.00s: #6 ACID RESONANCE |H(f)| (Horizontal Resonance Bars Snapping & Dropping)
+        if (beatStep === 2 || beatStep === 9 || beatStep === 17 || beatStep === 24) {
+          const sx = arenaW * (beatStep % 2 === 0 ? 0.30 : 0.70);
+          pushMathBeam({
+            kind: "acidStep",
+            x: sx, y: arenaH * 0.18,
+            w: arenaW * 0.42, pathWidth: 15 * mapScale,
+            dropDist: arenaH * 0.64,
+            color: "#fde047", accent2: "#ffffff",
+            warnDur: 0.38, activeDur: 1.05
+          });
+        }
+        if (beatStep === 5 || beatStep === 13 || beatStep === 21 || beatStep === 28) {
+          const aN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < aN; i++) {
+            const xF = 0.14 + (i / Math.max(1, aN - 1)) * 0.72;
+            oneMinBullets.push({
+              x: arenaW * xF, y: 16 * mapScale,
+              vx: (i % 2 === 0 ? 1 : -1) * 42 * speedMult, vy: 185 * speedMult,
+              radius: 14.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#fde047" : "#facc15", glow: "#ffffff",
+              shape: "acidNote", rot: Math.PI, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isHardmathCustom: true, isAcidDropBounce: true, lastBeatIdx: oneMinMathBeatIdx
+            });
+          }
+        }
+        break;
+      }
+      case 6: { // 38.00-44.50s: #7 WEIERSTRASS MONSTER FRACTAL W(x) = Sum a^n cos(3^n pi x)
+        if (beatStep === 2 || beatStep === 12 || beatStep === 22) {
+          const rowY = arenaH * (beatStep === 12 ? 0.64 : 0.36);
+          pushMathBeam({
+            kind: "weierstrassBolt",
+            x: 16 * mapScale, y: rowY, x2: arenaW - 16 * mapScale, y2: rowY,
+            pathWidth: 12 * mapScale, fractalAmp: 34 * mapScale,
+            burstCount: Math.max(3, Math.min(6, bCnt(4))),
+            burstSpd: 175 * speedMult, burstRadius: 13.0 * bulletSizeMult,
+            color: "#4ade80", accent2: "#bbf7d0",
+            warnDur: 0.42, activeDur: 0.90
+          });
+        }
+        if (beatStep === 6 || beatStep === 16 || beatStep === 26) {
+          const wN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < wN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.16 + (i / Math.max(1, wN - 1)) * 0.68);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 185 * speedMult, vy: 0,
+              radius: 14.0 * bulletSizeMult,
+              color: "#4ade80", glow: "#ffffff",
+              shape: "fractalNode", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 6.0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2,
+              isHardmathCustom: true, isWeierstrassJagged: true, jagFreq: 14, jagAmp: 58 * speedMult, jagPhase: i
+            });
+          }
+        }
+        break;
+      }
+      case 7: { // 44.50-51.00s: #8 TRANCE GATE SGN SQUARE WAVE a(t) = (1 + sgn(sin 2 pi r t))/2
+        if (beatStep === 2 || beatStep === 10 || beatStep === 18 || beatStep === 25) {
+          pushMathZone({
+            kind: "tranceGate",
+            x: cx, y: cy,
+            gateCols: 4, openSlot: (beatStep >> 3) % 4,
+            color: "#e879f9", accent2: "#ffffff",
+            warnDur: 0.42, activeDur: 0.72
+          });
+        }
+        if (beatStep % 5 === 2) {
+          const sqN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < sqN; i++) {
+            const fromTop = (i % 2 === 0);
+            const sx = arenaW * (0.16 + (i / Math.max(1, sqN - 1)) * 0.68);
+            oneMinBullets.push({
+              x: sx, y: fromTop ? 16 * mapScale : arenaH - 16 * mapScale,
+              vx: 0, vy: (fromTop ? 1 : -1) * 195 * speedMult,
+              radius: 13.8 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#e879f9" : "#f0abfc", glow: "#ffffff",
+              shape: "squareBit", rot: 0, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // 51.00-56.90s: #9 EXPONENTIAL CLIMB y = (e^{3x}-1)/(e^3-1)
+        if (beatStep === 3 || beatStep === 15 || beatStep === 25) {
+          pushMathBeam({
+            kind: "expSlope",
+            x: 18 * mapScale, y: arenaH * 0.84, x2: arenaW - 18 * mapScale, y2: arenaH * 0.16,
+            pathWidth: 14 * mapScale,
+            color: "#f43f5e", accent2: "#fda4af",
+            warnDur: 0.38, activeDur: 1.05
+          });
+        }
+        if (beatStep % 5 === 1) {
+          const eN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < eN; i++) {
+            const sy = arenaH * (0.18 + (i / Math.max(1, eN - 1)) * 0.64);
+            const fromLeft = (i % 2 === 0);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 115 * speedMult, vy: -24 * speedMult,
+              radius: 14.0 * bulletSizeMult,
+              color: (i % 2 === 0) ? "#f43f5e" : "#fda4af", glow: "#ffffff",
+              shape: "foldShard", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8,
+              isHardmathCustom: true, isExpAccelerate: true, expAccelRate: 1.35
+            });
+          }
+        }
+        break;
+      }
+      case 9: { // 56.90-64.00s: #10 FINAL BOSS 2+7 (Weierstrass Green + Dirac Spikes Blue · 2X Speed!)
+        if (beatStep === 2 || beatStep === 12 || beatStep === 22) {
+          pushMathBeam({
+            kind: "weierstrassBolt",
+            x: 16 * mapScale, y: arenaH * (beatStep === 12 ? 0.66 : 0.34),
+            x2: arenaW - 16 * mapScale, y2: arenaH * (beatStep === 12 ? 0.34 : 0.66),
+            pathWidth: 12 * mapScale, fractalAmp: 38 * mapScale,
+            burstCount: Math.max(3, Math.min(7, bCnt(4.5))),
+            burstSpd: 185 * speedMult, burstRadius: 13.5 * bulletSizeMult,
+            color: "#22c55e", accent2: "#38bdf8",
+            warnDur: 0.34, activeDur: 0.85
+          });
+        }
+        if (beatStep === 6 || beatStep === 16 || beatStep === 26) {
+          [-1, 1].forEach(side => {
+            pushMathBeam({
+              kind: "diracSpike",
+              x: cx + side * arenaW * 0.24, y: arenaH, x2: cx + side * arenaW * 0.24, y2: 16 * mapScale,
+              pathWidth: 12 * mapScale,
+              burstCount: Math.max(2, Math.min(6, bCnt(3.6))),
+              burstSpd: 182 * speedMult, burstRadius: 13.5 * bulletSizeMult,
+              color: "#38bdf8", accent2: "#22c55e",
+              warnDur: 0.34, activeDur: 0.65
+            });
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const bossN = Math.max(3, Math.min(9, bCnt(5.0)));
+          const shps = ["fractalNode", "deltaNeedle", "fmWavelet", "squareBit"];
+          for (let i = 0; i < bossN; i++) {
+            const a = (i * Math.PI * 2) / bossN + beatStep * 0.4;
+            const isGreen = (i % 2 === 0);
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 24 * mapScale, y: cy + Math.sin(a) * 24 * mapScale,
+              vx: Math.cos(a) * 195 * speedMult, vy: Math.sin(a) * 195 * speedMult,
+              radius: 14.5 * bulletSizeMult,
+              color: isGreen ? "#22c55e" : "#38bdf8", glow: "#ffffff",
+              shape: shps[i % shps.length],
+              rot: a + Math.PI / 2, rotSpeed: isGreen ? 5.0 : 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isHardmathCustom: true, isWeierstrassJagged: isGreen, jagFreq: 13, jagAmp: 46 * speedMult, jagPhase: i
+            });
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  function updateHardmathCustomBullet(b, dt, arenaW, arenaH, cx, cy) {
+    if (b.isWaveFoldReflect) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      const topFold = arenaH * 0.22;
+      const botFold = arenaH * 0.78;
+      if ((b.foldsLeft || 0) > 0) {
+        if ((b.y <= topFold && b.vy < 0) || (b.y >= botFold && b.vy > 0)) {
+          b.vy = -b.vy;
+          b.foldsLeft--;
+          b.y = Math.max(topFold + 1, Math.min(botFold - 1, b.y));
+          b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+          spawnOneMinGrazeSpark(b.x, b.y, b.color, 4);
+        }
+      }
+      return;
+    }
+    if (b.isWeierstrassJagged) {
+      b.jagPhase = (b.jagPhase || 0) + (b.jagFreq || 12) * dt;
+      const spd = Math.max(1, Math.hypot(b.vx, b.vy));
+      const px = -b.vy / spd;
+      const py = b.vx / spd;
+      const wVal = (Math.cos(b.jagPhase) + 0.6 * Math.cos(3 * b.jagPhase)) * (b.jagAmp || 48);
+      b.x += (b.vx + px * wVal) * dt;
+      b.y += (b.vy + py * wVal) * dt;
+      return;
+    }
+    if (b.isExpAccelerate) {
+      const k = Math.min(2.6, 1 + (b.expAccelRate || 1.2) * dt);
+      b.vx *= k;
+      b.vy *= k;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      return;
+    }
+    if (b.isAcidDropBounce) {
+      if (oneMinMathBeatIdx >= 0 && b.lastBeatIdx !== oneMinMathBeatIdx) {
+        b.lastBeatIdx = oneMinMathBeatIdx;
+        b.vx = -b.vx;
+        b.rot = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+        spawnOneMinGrazeSpark(b.x, b.y, b.color, 3);
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      return;
+    }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+  }
+
+  function updateHardmathEntities(dt, arenaW, arenaH, mapScale, speedMult, bulletSizeMult) {
+    const hasHead = Boolean(worm && worm.body && worm.body[0]);
+    const hx = hasHead ? (worm.body[0].x + 0.5) * gridSize : arenaW / 2;
+    const hy = hasHead ? (worm.body[0].y + 0.5) * gridSize : arenaH / 2;
+    const isDashingOrInv = (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0);
+    const cfg = ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal;
+    const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < 1.5);
+    oneMinMathBeatPulse = Math.max(0, (oneMinMathBeatPulse || 0) - dt * 5.2);
+    oneMinMathDoubleBoss = (oneMinStageIdx === 9 && oneMinPlayTime >= 60.15);
+
+    // 150 BPM Hardbass Grid (Doubles to 300 BPM from Beat 8 in Stage 10!)
+    if (typeof HARDMATH_BEAT_TIMES !== "undefined") {
+      let latestIdx = -1;
+      for (let k = 0; k < HARDMATH_BEAT_TIMES.length; k++) {
+        if (oneMinPlayTime >= HARDMATH_BEAT_TIMES[k]) latestIdx = k;
+      }
+      if (latestIdx !== -1 && latestIdx > oneMinMathBeatIdx) {
+        oneMinMathBeatIdx = latestIdx;
+        oneMinMathBeatPulse = 1.0;
+        const isDownbeat = (latestIdx % 4 === 0);
+        oneMinScreenFlash = Math.max(oneMinScreenFlash, isDownbeat ? 0.22 : 0.10);
+        if (!isInitialGrace) {
+          const pad = 16 * mapScale;
+          const st = HARDMATH_FUN_STAGES[oneMinStageIdx] || HARDMATH_FUN_STAGES[0];
+          const mShp = ["fmWavelet", "deltaNeedle", "acidNote", "gaussPulse", "foldShard", "acidNote", "fractalNode", "squareBit", "foldShard", "deltaNeedle"][oneMinStageIdx] || "fmWavelet";
+          const dScale = (cfg.densityMult || 0.85) * Math.pow(Math.max(1.0, mapScale), 0.52);
+          if (oneMinMathDoubleBoss || oneMinStageIdx >= 5 || latestIdx % 2 === 0) {
+            const cnt = Math.max(1, Math.min(7, Math.round((isDownbeat ? 3.6 : 2.3) * dScale)));
+            for (let j = 0; j < cnt; j++) {
+              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.14 + (j / (cnt - 1)) * 0.72);
+              const fromLeft = ((latestIdx + j) % 2 === 0);
+              oneMinBullets.push({
+                x: fromLeft ? pad : arenaW - pad, y: sy,
+                vx: (fromLeft ? 1 : -1) * (oneMinMathDoubleBoss ? 225 : (isDownbeat ? 198 : 172)) * speedMult,
+                vy: (j % 2 === 0 ? 1 : -1) * 26 * speedMult,
+                radius: 13.0 * bulletSizeMult,
+                color: (j % 2 === 0) ? st.color : st.accent2, glow: "#ffffff",
+                shape: mShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+                warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 3.8
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // 1. Update Math Beams (Dirac, Acid, Weierstrass, ExpSlope)
+    for (let i = oneMinMathBeams.length - 1; i >= 0; i--) {
+      const bm = oneMinMathBeams[i];
+      bm.phase += dt * 8.0;
+      if (bm.state === "warning") {
+        bm.warnTimer -= dt;
+        if (bm.warnTimer <= 0) {
+          bm.state = "active";
+          spawnOneMinGrazeSpark(bm.x, bm.y, bm.color, 6);
+        }
+      } else if (bm.state === "active") {
+        bm.activeTimer -= dt;
+        bm.progress = Math.min(1, 1 - Math.max(0, bm.activeTimer) / Math.max(0.05, bm.activeMax));
+        if ((bm.kind === "diracSpike" || bm.kind === "weierstrassBolt") && !bm.burstDone && bm.progress >= 0.35) {
+          bm.burstDone = true;
+          const bx = bm.kind === "diracSpike" ? bm.x : (bm.x + bm.x2) * 0.5;
+          const by = bm.kind === "diracSpike" ? bm.y2 + 30 * mapScale : (bm.y + bm.y2) * 0.5;
+          for (let k = 0; k < bm.burstCount; k++) {
+            const a = (k * Math.PI * 2) / bm.burstCount + 0.3;
+            oneMinBullets.push({
+              x: bx, y: by,
+              vx: Math.cos(a) * bm.burstSpd, vy: Math.sin(a) * bm.burstSpd,
+              radius: bm.burstRadius, color: (k % 2 === 0) ? bm.color : bm.accent2, glow: "#ffffff",
+              shape: bm.kind === "diracSpike" ? "deltaNeedle" : "fractalNode",
+              rot: a + Math.PI / 2, rotSpeed: 0, spawnGrace: 0.14, life: 3.5
+            });
+          }
+        }
+        if (hasHead && !bm.hitPlayer) {
+          let hit = false;
+          if (bm.kind === "diracSpike") {
+            const minY = Math.min(bm.y, bm.y2), maxY = Math.max(bm.y, bm.y2);
+            if (Math.abs(hx - bm.x) <= bm.pathWidth * 0.65 + 4 * mapScale && hy >= minY && hy <= maxY) hit = true;
+          } else if (bm.kind === "acidStep") {
+            const yCur = bm.y + bm.dropDist * bm.progress;
+            if (Math.abs(hx - bm.x) <= bm.w * 0.5 + 3.5 * mapScale && Math.abs(hy - yCur) <= bm.pathWidth * 0.65 + 3.5 * mapScale) hit = true;
+          } else if (bm.kind === "weierstrassBolt" || bm.kind === "expSlope") {
+            if (distToSegment({ x: hx, y: hy }, { x: bm.x, y: bm.y }, { x: bm.x2, y: bm.y2 }) <= bm.pathWidth * 0.65 + (bm.kind === "weierstrassBolt" ? bm.fractalAmp * 0.45 : 4 * mapScale)) hit = true;
+          }
+          if (hit) {
+            bm.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, bm.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (bm.activeTimer <= 0) bm.state = "fading";
+      } else {
+        bm.fadeTimer -= dt;
+        if (bm.fadeTimer <= 0) oneMinMathBeams.splice(i, 1);
+      }
+    }
+
+    // 2. Update Math Zones (FM Sweep, Octave Arc, Gaussian Bell, Trance Gate)
+    for (let i = oneMinMathZones.length - 1; i >= 0; i--) {
+      const zn = oneMinMathZones[i];
+      zn.phase += dt * 7.0;
+      if (zn.state === "warning") {
+        zn.warnTimer -= dt;
+        if (zn.warnTimer <= 0) {
+          zn.state = "active";
+          spawnOneMinGrazeSpark(zn.x, zn.y, zn.color, 5);
+        }
+      } else if (zn.state === "active") {
+        zn.activeTimer -= dt;
+        const frac = 1 - Math.max(0, zn.activeTimer) / Math.max(0.05, zn.activeMax);
+        zn.curRadius = zn.radius + (zn.maxRadius - zn.radius) * Math.min(1, frac * 1.15);
+        if (hasHead && !zn.hitPlayer) {
+          let hit = false;
+          if (zn.kind === "fmSweep" || zn.kind === "octaveArc") {
+            if (distToSegment({ x: hx, y: hy }, { x: zn.x, y: zn.y }, { x: zn.x2, y: zn.y2 }) <= zn.bandWidth * 0.65 + 4 * mapScale) hit = true;
+          } else if (zn.kind === "gaussBell") {
+            if (Math.hypot(hx - zn.x, hy - zn.y) <= zn.curRadius * 0.85 + 3.5 * mapScale) hit = true;
+          } else if (zn.kind === "tranceGate") {
+            const slotW = arenaW / Math.max(2, zn.gateCols);
+            const curSlot = Math.max(0, Math.min(zn.gateCols - 1, Math.floor(hx / slotW)));
+            if (curSlot !== zn.openSlot && Math.abs(hy - zn.y) <= arenaH * 0.24) hit = true;
+          }
+          if (hit) {
+            zn.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, zn.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (zn.activeTimer <= 0) zn.state = "fading";
+      } else {
+        zn.fadeTimer -= dt;
+        if (zn.fadeTimer <= 0) oneMinMathZones.splice(i, 1);
+      }
+    }
+  }
+
+  // =========================================================================
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
@@ -73949,6 +75397,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
     if (oneMinLevel === "magnet") {
       return spawnMagnetStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
+    if (oneMinLevel === "volcano") {
+      return spawnVolcanoStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
+    if (oneMinLevel === "hardmath") {
+      return spawnHardmathStageAttack(stageIdx, beatStep, arenaW, arenaH, {
         cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
       });
     }
@@ -75021,11 +76479,17 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           screenShake = Math.max(screenShake, (oneMinStageIdx === 4 || oneMinStageIdx === 8) ? 24 : 13);
         }
       }
+      if ((oneMinLevel === "volcano" || oneMinLevel === "hardmath") && oneMinStageIdx !== oneMinZombieStageTracker) {
+        oneMinZombieStageTracker = oneMinStageIdx;
+        if (oneMinLevel === "volcano" && oneMinStageIdx === 9) oneMinVolcanoShattered = true;
+        oneMinScreenFlash = Math.max(oneMinScreenFlash, (oneMinStageIdx === 9 || (oneMinLevel === "hardmath" && oneMinStageIdx === 3)) ? 0.72 : 0.34);
+        screenShake = Math.max(screenShake, oneMinStageIdx >= 7 ? 24 : 12);
+      }
 
       const currentX = oneMinStageProgress * 4;
       const beatStep = Math.min(31, Math.floor(currentX * 8));
       const attackBeatKey = oneMinStageIdx * 32 + beatStep;
-      const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < (oneMinLevel === "magnet" ? 1.5 : 3.0));
+      const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < ((oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath") ? 1.5 : 3.0));
       if (attackBeatKey !== oneMinLastBeatStep && !isInitialGrace) {
         oneMinLastBeatStep = attackBeatKey;
         try {
@@ -75053,6 +76517,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       } else if (oneMinLevel === "magnet") {
         const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
         updateMagnetEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
+      } else if (oneMinLevel === "volcano") {
+        const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
+        updateVolcanoEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
+      } else if (oneMinLevel === "hardmath") {
+        const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
+        updateHardmathEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
       }
 
       // Đảm bảo giun không bị kẹt ngoài ranh giới khi tường đấu trường thu hẹp ở Màn 8-9
@@ -75160,6 +76630,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinMagnetDroplets = [];
         oneMinMagnetBeatIdx = -1;
         oneMinMagnetBeatPulse = 0;
+        oneMinVolcanoWaves = [];
+        oneMinVolcanoZones = [];
+        oneMinVolcanoBeatIdx = -1;
+        oneMinVolcanoBeatPulse = 0;
+        oneMinMathBeams = [];
+        oneMinMathZones = [];
+        oneMinMathBeatIdx = -1;
+        oneMinMathBeatPulse = 0;
+        oneMinMathDoubleBoss = false;
         oneMinWallContractFrac = 0;
         oneMinVictoryCore = {
           x: cx,
@@ -75170,7 +76649,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinScreenFlash = 0.8;
         screenShake = 24;
         playSound("powerup");
-        if (oneMinLevel !== "magnet") {
+        if (oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath") {
           oneMinFloatingBanners.push({
             text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : ((oneMinLevel === "flight") ? "✈️ CHẠM HỘP ĐEN 37.5 KHZ (D₅)! 📡" : ((oneMinLevel === "animals") ? "🦈 CHẠM CÚP XẾP HẠNG TỬ THẦN #0! 🏆" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟")))),
             color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : "#00e5ff")))),
@@ -75822,6 +77301,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else if (b.isMagnetCustom) {
         updateMagnetCustomBullet(b, dt, arenaW, arenaH, cx, cy);
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isVolcanoCustom) {
+        updateVolcanoCustomBullet(b, dt, arenaW, arenaH, cx, cy);
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isHardmathCustom) {
+        updateHardmathCustomBullet(b, dt, arenaW, arenaH, cx, cy);
         b.life -= dt;
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else {
@@ -79770,6 +81257,503 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.restore();
   }
 
+  // =========================================================================
+  // LEVEL 8 RENDERERS ("HOW A VOLCANO ERUPTS" - STATION 67 SEISMIC WINDOW)
+  // =========================================================================
+  function drawVolcanoArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+    const bp = Math.max(0, Math.min(1, oneMinVolcanoBeatPulse || 0));
+    const heatFrac = Math.max(0, Math.min(1, ((oneMinVolcanoHeatF || 400) - 400) / 900));
+    const stCol = stage.color || "#f97316";
+
+    // 1. Silhouetted Stratovolcano Cone & Magma Caldera Glow in Background
+    if (!isGfxUltraLow) {
+      const baseH = gh * 0.88;
+      const peakY = gh * (oneMinStageIdx === 2 ? (0.30 - bp * 0.04) : 0.34);
+      const bulgeExtra = (oneMinStageIdx === 2) ? (22 + bp * 12) * uiScale : 0;
+      const coneW = gw * 0.42;
+
+      // Subterranean Magma Chamber & Lava Throat Glow
+      const lavaGrad = targetCtx.createRadialGradient(cx, peakY, 4 * uiScale, cx, peakY + 40 * uiScale, coneW * 0.72);
+      lavaGrad.addColorStop(0, `rgba(255, ${Math.round(220 - heatFrac * 140)}, 40, ${(0.28 + heatFrac * 0.44 + bp * 0.14).toFixed(3)})`);
+      lavaGrad.addColorStop(0.55, `rgba(239, 68, 68, ${(0.14 + heatFrac * 0.24).toFixed(3)})`);
+      lavaGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      targetCtx.fillStyle = lavaGrad;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, peakY, coneW * 0.72, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // Mountain Ridge Polygon
+      targetCtx.fillStyle = "rgba(18, 16, 22, 0.72)";
+      targetCtx.strokeStyle = `rgba(251, 146, 60, ${(0.18 + heatFrac * 0.38).toFixed(3)})`;
+      targetCtx.lineWidth = (1.8 + bp * 0.8) * uiScale;
+      targetCtx.beginPath();
+      targetCtx.moveTo(cx - coneW, baseH);
+      targetCtx.quadraticCurveTo(cx - coneW * 0.45, peakY + 48 * uiScale - bulgeExtra, cx - 26 * uiScale, peakY);
+      targetCtx.lineTo(cx + 26 * uiScale, peakY);
+      targetCtx.quadraticCurveTo(cx + coneW * 0.45, peakY + 48 * uiScale - bulgeExtra, cx + coneW, baseH);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Glowing Caldera Crown Rim
+      targetCtx.strokeStyle = (oneMinStageIdx >= 7) ? "#fef08a" : "#f97316";
+      targetCtx.lineWidth = (2.6 + bp * 1.8) * uiScale;
+      targetCtx.beginPath();
+      targetCtx.moveTo(cx - 28 * uiScale, peakY);
+      targetCtx.lineTo(cx + 28 * uiScale, peakY);
+      targetCtx.stroke();
+
+      // Evacuating Coastal Town Lights (31,000 -> 0 dots fade as population evacuates!)
+      const lightRatio = Math.max(0, Math.min(1, (oneMinVolcanoPeople || 0) / 31000));
+      const litDots = Math.round(lightRatio * 18);
+      for (let d = 0; d < litDots; d++) {
+        const lx = cx + gw * 0.16 + ((d * 29) % 100) * 0.0022 * gw;
+        const ly = baseH - 6 * uiScale - (d % 3) * 5 * uiScale;
+        targetCtx.fillStyle = (d % 4 === 0) ? "#ffffff" : "#fde047";
+        targetCtx.globalAlpha = 0.55 + (d % 2) * 0.25;
+        targetCtx.fillRect(lx, ly, 2.4 * uiScale, 2.4 * uiScale);
+      }
+      targetCtx.globalAlpha = 1;
+
+      // Station 67 Revolving Alarm Beacon (top center from Stage 6 Zero-In onward)
+      if (oneMinStageIdx >= 6) {
+        const sweepA = oneMinPlayTime * 5.2;
+        const alarmOn = Math.max(0.25, 0.55 + 0.45 * Math.sin(sweepA));
+        targetCtx.fillStyle = `rgba(239, 68, 68, ${(alarmOn * 0.72).toFixed(3)})`;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, 20 * uiScale, (6 + bp * 4) * uiScale, 0, Math.PI * 2);
+        targetCtx.fill();
+        if (!isGfxLow) {
+          targetCtx.fillStyle = `rgba(239, 68, 68, ${(0.08 * alarmOn).toFixed(3)})`;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx, 20 * uiScale);
+          targetCtx.arc(cx, 20 * uiScale, Math.min(gw, gh) * 0.42, sweepA - 0.35, sweepA + 0.35);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+      }
+
+      // Stage 10 Window Shatter Cracks + Plinian 35km Plume Column
+      if (oneMinVolcanoShattered || oneMinStageIdx === 9) {
+        targetCtx.strokeStyle = "rgba(255, 255, 255, 0.32)";
+        targetCtx.lineWidth = 1.6 * uiScale;
+        for (let c = 0; c < 10; c++) {
+          const ca = (c * Math.PI * 2) / 10 + 0.2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx + Math.cos(ca) * 28 * uiScale, cy + Math.sin(ca) * 28 * uiScale);
+          targetCtx.lineTo(cx + Math.cos(ca + 0.08) * gw * 0.24, cy + Math.sin(ca + 0.08) * gh * 0.24);
+          targetCtx.lineTo(cx + Math.cos(ca - 0.05) * gw * 0.52, cy + Math.sin(ca - 0.05) * gh * 0.52);
+          targetCtx.stroke();
+        }
+      }
+    }
+
+    // Steel Station 67 Outer Rivet Frame Border
+    targetCtx.strokeStyle = (oneMinStageIdx >= 7) ? "rgba(239, 68, 68, 0.42)" : "rgba(148, 163, 184, 0.22)";
+    targetCtx.lineWidth = (4 + bp * 2) * uiScale;
+    targetCtx.strokeRect(4 * uiScale, 4 * uiScale, gw - 8 * uiScale, gh - 8 * uiScale);
+    targetCtx.restore();
+  }
+
+  function drawVolcanoHazards(targetCtx, gw, gh, uiScale, _unused, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+
+    // 1. Seismic Waves (P-Wave, S-Wave, Bulge Lift, Slip Fault, Roar Tremor, Eruption Pillar)
+    oneMinVolcanoWaves.forEach(wv => {
+      targetCtx.save();
+      const isWarn = (wv.state === "warning");
+      const isActive = (wv.state === "active");
+      const wFrac = 1 - Math.max(0, wv.warnTimer / Math.max(0.1, wv.warnMax));
+
+      if (wv.kind === "pWave") {
+        if (isWarn) {
+          targetCtx.strokeStyle = wv.color;
+          targetCtx.globalAlpha = 0.42 + wFrac * 0.35;
+          targetCtx.lineWidth = 2.0 * uiScale;
+          targetCtx.setLineDash([8 * uiScale, 6 * uiScale]);
+          targetCtx.beginPath();
+          if (wv.horizontal) {
+            targetCtx.moveTo(wv.x, 0); targetCtx.lineTo(wv.x, gh);
+          } else {
+            targetCtx.moveTo(0, wv.y); targetCtx.lineTo(gw, wv.y);
+          }
+          targetCtx.stroke();
+        } else {
+          targetCtx.strokeStyle = wv.color;
+          targetCtx.globalAlpha = isActive ? 0.90 : 0.22;
+          targetCtx.lineWidth = wv.bandWidth;
+          targetCtx.beginPath();
+          if (wv.horizontal) {
+            const wx = wv.x + (wv.x2 - wv.x) * (wv.progress || 0);
+            targetCtx.moveTo(wx, 0); targetCtx.lineTo(wx, gh);
+          } else {
+            const wy = wv.y + (wv.y2 - wv.y) * (wv.progress || 0);
+            targetCtx.moveTo(0, wy); targetCtx.lineTo(gw, wy);
+          }
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = Math.max(2, wv.bandWidth * 0.30);
+          targetCtx.stroke();
+        }
+      } else if (wv.kind === "sWave") {
+        if (isWarn) {
+          targetCtx.strokeStyle = wv.color;
+          targetCtx.globalAlpha = 0.35 + wFrac * 0.30;
+          targetCtx.lineWidth = 2.0 * uiScale;
+          targetCtx.setLineDash([5 * uiScale, 5 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(wv.x, wv.y); targetCtx.lineTo(wv.x2, wv.y2);
+          targetCtx.stroke();
+        } else {
+          const frontX = wv.x + (wv.x2 - wv.x) * (wv.progress || 0);
+          const sy = wv.y + Math.sin((wv.progress || 0) * wv.freq * Math.PI + wv.phase) * wv.amp;
+          targetCtx.strokeStyle = wv.color;
+          targetCtx.globalAlpha = isActive ? 0.85 : 0.20;
+          targetCtx.lineWidth = wv.bandWidth * 0.65;
+          targetCtx.beginPath();
+          targetCtx.arc(frontX, sy, wv.amp * 0.55, 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(frontX, sy, wv.bandWidth * 0.45, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      } else if (wv.kind === "bulgeLift") {
+        const rise = isWarn ? 0.18 * wFrac : Math.sin(Math.min(1, (wv.progress || 0) * 1.25) * Math.PI * 0.5);
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, gh);
+        for (let sx = 0; sx <= gw; sx += Math.max(16, gw / 28)) {
+          const dx = (sx - wv.x) / Math.max(20, wv.bulgeSigma);
+          const h = wv.bulgePeak * rise * Math.exp(-0.5 * dx * dx);
+          targetCtx.lineTo(sx, gh - h);
+        }
+        targetCtx.lineTo(gw, gh);
+        targetCtx.closePath();
+        targetCtx.fillStyle = isWarn ? "rgba(96, 165, 250, 0.14)" : "rgba(251, 191, 36, 0.30)";
+        targetCtx.fill();
+        targetCtx.strokeStyle = isWarn ? wv.color : "#ffffff";
+        targetCtx.lineWidth = 2.4 * uiScale;
+        targetCtx.stroke();
+      } else if (wv.kind === "slipFault" || wv.kind === "roarTremor") {
+        targetCtx.lineCap = "round";
+        if (isWarn) {
+          targetCtx.strokeStyle = wv.color;
+          targetCtx.globalAlpha = 0.50 + wFrac * 0.40;
+          targetCtx.lineWidth = 2.2 * uiScale;
+          targetCtx.setLineDash([8 * uiScale, 5 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(wv.x, wv.y); targetCtx.lineTo(wv.x2, wv.y2);
+          targetCtx.stroke();
+        } else {
+          const ex = wv.kind === "roarTremor" ? (wv.x + (wv.x2 - wv.x) * Math.min(1, (wv.progress || 1) * 1.35)) : wv.x2;
+          targetCtx.strokeStyle = wv.color;
+          targetCtx.globalAlpha = isActive ? 0.90 : 0.22;
+          targetCtx.lineWidth = wv.bandWidth;
+          targetCtx.beginPath();
+          targetCtx.moveTo(wv.x, wv.y); targetCtx.lineTo(ex, wv.y2);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = Math.max(2, wv.bandWidth * 0.30);
+          targetCtx.stroke();
+        }
+      } else if (wv.kind === "eruptionPillar") {
+        const topY = isWarn ? gh * (1 - 0.15 * wFrac) : gh * (1 - Math.min(1, (wv.progress || 1) * 1.6));
+        targetCtx.fillStyle = isWarn ? "rgba(251, 146, 60, 0.18)" : "rgba(251, 146, 60, 0.48)";
+        targetCtx.fillRect(wv.x - wv.bandWidth * 0.5, topY, wv.bandWidth, gh - topY);
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.lineWidth = 2.2 * uiScale;
+        targetCtx.strokeRect(wv.x - wv.bandWidth * 0.5, topY, wv.bandWidth, gh - topY);
+      }
+      targetCtx.restore();
+    });
+
+    // 2. Chamber Zones (Doubling Gas Bubbles, 1300F Magma Plug, Shrinking Gaps, Zero-In Sphere)
+    oneMinVolcanoZones.forEach(zn => {
+      targetCtx.save();
+      const isWarn = (zn.state === "warning");
+      const isActive = (zn.state === "active");
+      const r = Math.max(6, isWarn ? zn.radius * 0.8 : (zn.curRadius || zn.radius));
+      if (zn.kind === "gapPillar") {
+        const pw = zn.pillarW;
+        targetCtx.fillStyle = isWarn ? "rgba(163, 230, 53, 0.16)" : (isActive ? "rgba(163, 230, 53, 0.38)" : "rgba(163, 230, 53, 0.12)");
+        targetCtx.strokeStyle = isActive ? "#ffffff" : zn.color;
+        targetCtx.lineWidth = 2.0 * uiScale;
+        if (isWarn) targetCtx.setLineDash([6 * uiScale, 5 * uiScale]);
+        targetCtx.fillRect(zn.x - pw * 0.5, 0, pw, Math.max(0, zn.gapY - zn.gapHalf));
+        targetCtx.strokeRect(zn.x - pw * 0.5, 0, pw, Math.max(0, zn.gapY - zn.gapHalf));
+        const botY = zn.gapY + zn.gapHalf;
+        targetCtx.fillRect(zn.x - pw * 0.5, botY, pw, Math.max(0, gh - botY));
+        targetCtx.strokeRect(zn.x - pw * 0.5, botY, pw, Math.max(0, gh - botY));
+      } else if (zn.kind === "magmaPlug") {
+        targetCtx.fillStyle = isActive ? "rgba(249, 115, 22, 0.45)" : "rgba(249, 115, 22, 0.16)";
+        targetCtx.beginPath();
+        targetCtx.arc(zn.x, zn.y, zn.radius, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = isActive ? "#ffffff" : zn.color;
+        targetCtx.lineWidth = 2.6 * uiScale;
+        if (isWarn) targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
+        targetCtx.stroke();
+        // Expanding T^4 Thermal Shockwave Rim
+        if (!isWarn) {
+          targetCtx.setLineDash([]);
+          targetCtx.strokeStyle = zn.accent2 || "#fde047";
+          targetCtx.lineWidth = zn.bandWidth * 0.55;
+          targetCtx.globalAlpha = isActive ? 0.72 : 0.18;
+          targetCtx.beginPath();
+          targetCtx.arc(zn.x, zn.y, r, 0, Math.PI * 2);
+          targetCtx.stroke();
+        }
+      } else {
+        targetCtx.fillStyle = zn.color;
+        targetCtx.globalAlpha = isWarn ? 0.18 : (isActive ? 0.36 : 0.12);
+        targetCtx.beginPath();
+        targetCtx.arc(zn.x, zn.y, r, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = isActive ? "#ffffff" : zn.color;
+        targetCtx.globalAlpha = isWarn ? 0.80 : (isActive ? 0.92 : 0.24);
+        targetCtx.lineWidth = 2.2 * uiScale;
+        if (isWarn) targetCtx.setLineDash([5 * uiScale, 4 * uiScale]);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    });
+    targetCtx.restore();
+  }
+
+  // =========================================================================
+  // LEVEL 9 RENDERERS ("MATH FUNCTIONS GO HARD" - VECTOR GRAPH & LIGHT MODE!)
+  // =========================================================================
+  function drawHardmathArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+    const isLight = (oneMinStageIdx === 3);
+    const bp = Math.max(0, Math.min(1, oneMinMathBeatPulse || 0));
+    const stCol = stage.color || "#38bdf8";
+
+    // 1. Clean Vector Cartesian Axes + Rotating Atomic Orbital Ellipses (@the.lab67)
+    if (!isGfxUltraLow) {
+      const axisCol = isLight ? "rgba(15, 23, 42, 0.22)" : "rgba(255, 255, 255, 0.14)";
+      targetCtx.strokeStyle = axisCol;
+      targetCtx.lineWidth = 1.4 * uiScale;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, cy); targetCtx.lineTo(gw, cy);
+      targetCtx.moveTo(cx, 0); targetCtx.lineTo(cx, gh);
+      targetCtx.stroke();
+
+      // Axis ticks
+      const tickStep = 36 * uiScale;
+      targetCtx.beginPath();
+      for (let x = cx % tickStep; x < gw; x += tickStep) {
+        targetCtx.moveTo(x, cy - 4 * uiScale); targetCtx.lineTo(x, cy + 4 * uiScale);
+      }
+      for (let y = cy % tickStep; y < gh; y += tickStep) {
+        targetCtx.moveTo(cx - 4 * uiScale, y); targetCtx.lineTo(cx + 4 * uiScale, y);
+      }
+      targetCtx.stroke();
+
+      // 3 Rotating Atomic Orbitals in center
+      targetCtx.strokeStyle = isLight ? "rgba(37, 99, 235, 0.18)" : `rgba(255, 255, 255, ${(0.08 + bp * 0.08).toFixed(3)})`;
+      targetCtx.lineWidth = (1.5 + bp * 0.8) * uiScale;
+      const orbR = Math.min(gw, gh) * (0.28 + bp * 0.02);
+      for (let o = 0; o < 3; o++) {
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate((o * Math.PI) / 3 + oneMinPlayTime * 0.35);
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 0, orbR, orbR * 0.38, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+    }
+
+    // 2. Top-Center Rotating Speedometer Dial (Gauge 1..10 matching the iconic speedometer)
+    const dialX = cx;
+    const dialY = gh * 0.135;
+    const dialR = 30 * uiScale;
+    const segCols = ["#facc15", "#facc15", "#fb923c", "#fb923c", "#f97316", "#f97316", "#ef4444", "#ef4444", "#e11d48", "#dc2626"];
+    for (let s = 0; s < 10; s++) {
+      const a0 = Math.PI + (s / 10) * Math.PI + 0.03;
+      const a1 = Math.PI + ((s + 1) / 10) * Math.PI - 0.03;
+      targetCtx.strokeStyle = (s <= oneMinStageIdx) ? segCols[s] : (isLight ? "rgba(15,23,42,0.16)" : "rgba(255,255,255,0.14)");
+      targetCtx.lineWidth = (s === oneMinStageIdx ? (6.5 + bp * 2.5) : 4.5) * uiScale;
+      targetCtx.beginPath();
+      targetCtx.arc(dialX, dialY, dialR, a0, a1);
+      targetCtx.stroke();
+    }
+    // Sweeping Gauge Needle
+    const needleJitter = oneMinMathDoubleBoss ? Math.sin(oneMinPlayTime * 45) * 0.14 : (bp * 0.08);
+    const needleA = Math.PI + ((oneMinStageIdx + 0.5) / 10) * Math.PI + needleJitter;
+    targetCtx.strokeStyle = isLight ? "#0f172a" : "#ffffff";
+    targetCtx.lineWidth = 2.4 * uiScale;
+    targetCtx.beginPath();
+    targetCtx.moveTo(dialX, dialY);
+    targetCtx.lineTo(dialX + Math.cos(needleA) * (dialR - 5 * uiScale), dialY + Math.sin(needleA) * (dialR - 5 * uiScale));
+    targetCtx.stroke();
+
+    // Numeric Step Dot (1..10)
+    targetCtx.fillStyle = stCol;
+    targetCtx.beginPath();
+    targetCtx.arc(dialX, dialY, (10 + bp * 1.5) * uiScale, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.fillStyle = isLight ? "#ffffff" : "#05020a";
+    targetCtx.font = `900 ${Math.round(10 * uiScale)}px monospace`;
+    targetCtx.textAlign = "center";
+    targetCtx.textBaseline = "middle";
+    targetCtx.fillText(String(oneMinStageIdx + 1), dialX, dialY + 0.5 * uiScale);
+
+    targetCtx.restore();
+  }
+
+  function drawHardmathHazards(targetCtx, gw, gh, uiScale, _unused, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+
+    // 1. Math Beams (Dirac Spike, Acid Step, Weierstrass Fractal Bolt, Exp Slope)
+    oneMinMathBeams.forEach(bm => {
+      targetCtx.save();
+      const isWarn = (bm.state === "warning");
+      const isActive = (bm.state === "active");
+      const wFrac = 1 - Math.max(0, bm.warnTimer / Math.max(0.1, bm.warnMax));
+
+      if (bm.kind === "diracSpike") {
+        if (isWarn) {
+          targetCtx.strokeStyle = bm.color;
+          targetCtx.globalAlpha = 0.55 + wFrac * 0.35;
+          targetCtx.lineWidth = 2.0 * uiScale;
+          targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
+          targetCtx.beginPath();
+          targetCtx.moveTo(bm.x, bm.y); targetCtx.lineTo(bm.x, bm.y2);
+          targetCtx.stroke();
+        } else {
+          targetCtx.strokeStyle = bm.color;
+          targetCtx.globalAlpha = isActive ? 0.94 : 0.22;
+          targetCtx.lineWidth = bm.pathWidth * 1.25;
+          targetCtx.beginPath();
+          targetCtx.moveTo(bm.x, bm.y); targetCtx.lineTo(bm.x, bm.y2);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = Math.max(2.0, bm.pathWidth * 0.35);
+          targetCtx.stroke();
+          // Glowing apex node at Dirac spike top
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(bm.x, bm.y2 + 12 * uiScale, bm.pathWidth * 0.7, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      } else if (bm.kind === "acidStep") {
+        const yCur = isWarn ? bm.y : (bm.y + bm.dropDist * (bm.progress || 0));
+        targetCtx.fillStyle = isWarn ? "rgba(253, 224, 71, 0.25)" : bm.color;
+        targetCtx.globalAlpha = isWarn ? 0.75 : (isActive ? 0.92 : 0.20);
+        targetCtx.fillRect(bm.x - bm.w * 0.5, yCur - bm.pathWidth * 0.5, bm.w, bm.pathWidth);
+        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.lineWidth = 1.8 * uiScale;
+        targetCtx.strokeRect(bm.x - bm.w * 0.5, yCur - bm.pathWidth * 0.5, bm.w, bm.pathWidth);
+      } else if (bm.kind === "weierstrassBolt") {
+        const segs = isGfxUltraLow ? 10 : 24;
+        targetCtx.lineJoin = "round";
+        targetCtx.lineCap = "round";
+        targetCtx.strokeStyle = isWarn ? bm.color : bm.color;
+        targetCtx.globalAlpha = isWarn ? (0.45 + wFrac * 0.40) : (isActive ? 0.94 : 0.22);
+        targetCtx.lineWidth = isWarn ? 2.0 * uiScale : bm.pathWidth;
+        if (isWarn) targetCtx.setLineDash([6 * uiScale, 5 * uiScale]);
+        targetCtx.beginPath();
+        for (let k = 0; k <= segs; k++) {
+          const t = k / segs;
+          const px = bm.x + (bm.x2 - bm.x) * t;
+          const jag = (Math.cos(t * 18 + bm.phase) + 0.55 * Math.cos(t * 54)) * bm.fractalAmp * (isWarn ? 0.35 : 1.0);
+          const py = bm.y + (bm.y2 - bm.y) * t + jag;
+          if (k === 0) targetCtx.moveTo(px, py);
+          else targetCtx.lineTo(px, py);
+        }
+        targetCtx.stroke();
+        if (!isWarn) {
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = Math.max(1.8, bm.pathWidth * 0.28);
+          targetCtx.stroke();
+        }
+      } else if (bm.kind === "expSlope") {
+        const segs = 18;
+        targetCtx.strokeStyle = bm.color;
+        targetCtx.globalAlpha = isWarn ? (0.45 + wFrac * 0.40) : (isActive ? 0.90 : 0.22);
+        targetCtx.lineWidth = isWarn ? 2.2 * uiScale : bm.pathWidth;
+        if (isWarn) targetCtx.setLineDash([8 * uiScale, 5 * uiScale]);
+        targetCtx.beginPath();
+        for (let k = 0; k <= segs; k++) {
+          const t = k / segs;
+          const px = bm.x + (bm.x2 - bm.x) * t;
+          const curve = (Math.exp(3 * t) - 1) / (Math.exp(3) - 1);
+          const py = bm.y + (bm.y2 - bm.y) * curve;
+          if (k === 0) targetCtx.moveTo(px, py);
+          else targetCtx.lineTo(px, py);
+        }
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    });
+
+    // 2. Math Zones (FM Sweep, Octave Arc, Light Mode Gaussian Bell, Trance Gate Square Walls)
+    oneMinMathZones.forEach(zn => {
+      targetCtx.save();
+      const isWarn = (zn.state === "warning");
+      const isActive = (zn.state === "active");
+      const wFrac = 1 - Math.max(0, zn.warnTimer / Math.max(0.1, zn.warnMax));
+
+      if (zn.kind === "tranceGate") {
+        const slotW = gw / Math.max(2, zn.gateCols);
+        const barH = gh * 0.48;
+        const topY = zn.y - barH * 0.5;
+        for (let s = 0; s < zn.gateCols; s++) {
+          const sx = s * slotW;
+          if (s === zn.openSlot) {
+            targetCtx.strokeStyle = "rgba(74, 222, 128, 0.55)";
+            targetCtx.lineWidth = 2.0 * uiScale;
+            targetCtx.setLineDash([5 * uiScale, 5 * uiScale]);
+            targetCtx.strokeRect(sx + 4 * uiScale, topY, slotW - 8 * uiScale, barH);
+            targetCtx.setLineDash([]);
+          } else {
+            targetCtx.fillStyle = isWarn ? "rgba(232, 121, 249, 0.16)" : (isActive ? "rgba(232, 121, 249, 0.42)" : "rgba(232, 121, 249, 0.12)");
+            targetCtx.fillRect(sx + 3 * uiScale, topY, slotW - 6 * uiScale, barH);
+            targetCtx.strokeStyle = isActive ? "#ffffff" : zn.color;
+            targetCtx.lineWidth = 2.0 * uiScale;
+            if (isWarn) targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
+            targetCtx.strokeRect(sx + 3 * uiScale, topY, slotW - 6 * uiScale, barH);
+            targetCtx.setLineDash([]);
+          }
+        }
+      } else if (zn.kind === "gaussBell") {
+        const r = Math.max(10, isWarn ? zn.radius * 0.72 : (zn.curRadius || zn.radius));
+        targetCtx.fillStyle = "rgba(37, 99, 235, 0.22)";
+        targetCtx.globalAlpha = isWarn ? 0.55 : (isActive ? 0.85 : 0.20);
+        targetCtx.beginPath();
+        targetCtx.arc(zn.x, zn.y, r, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = isActive ? "#0f172a" : "#2563eb";
+        targetCtx.lineWidth = 2.8 * uiScale;
+        if (isWarn) targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
+        targetCtx.stroke();
+      } else {
+        targetCtx.strokeStyle = zn.color;
+        targetCtx.globalAlpha = isWarn ? (0.45 + wFrac * 0.35) : (isActive ? 0.90 : 0.22);
+        targetCtx.lineWidth = isWarn ? 2.0 * uiScale : zn.bandWidth;
+        if (isWarn) targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
+        targetCtx.beginPath();
+        const steps = 20;
+        for (let k = 0; k <= steps; k++) {
+          const t = k / steps;
+          const px = zn.x + (zn.x2 - zn.x) * t;
+          const off = (zn.kind === "fmSweep")
+            ? Math.sin(t * Math.PI * 3 + 2.2 * Math.sin(t * Math.PI * 7 + zn.phase * 0.4)) * zn.amp * (isWarn ? 0.3 : 1.0)
+            : (Math.pow(2, -((t * 3) % 1) * 3) - 0.5) * zn.amp * (isWarn ? 0.3 : 1.0);
+          const py = zn.y + (zn.y2 - zn.y) * t + off;
+          if (k === 0) targetCtx.moveTo(px, py);
+          else targetCtx.lineTo(px, py);
+        }
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    });
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
@@ -79788,10 +81772,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const isGfxHigh = (graphicsQuality === "high" || (!isGfxLow && !isGfxMedium));
 
     // 1. Deep Space Observatory / Hospital Quarantine ICU / Specimen Studio Background + Beat Ambient Pulse
-    const beatHz = (oneMinLevel === "alien" || oneMinLevel === "zombie") ? 2.388 : ((oneMinLevel === "animals") ? 1.3333 : ((oneMinLevel === "magnet") ? 2.1333 : 2.1667));
+    const isLightMath = (oneMinLevel === "hardmath" && oneMinStageIdx === 3 && oneMinState !== "countdown");
+    const beatHz = (oneMinLevel === "alien" || oneMinLevel === "zombie" || oneMinLevel === "volcano") ? 2.3833 : ((oneMinLevel === "hardmath") ? 2.50 : ((oneMinLevel === "animals") ? 1.3333 : ((oneMinLevel === "magnet") ? 2.1333 : 2.1667)));
     const beatPulse = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * beatHz) % 1)), 2.5) : 0;
     if (isGfxUltraLow) {
-      targetCtx.fillStyle = (oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : ((oneMinLevel === "magnet") ? "#040d0a" : "#05020a")))));
+      targetCtx.fillStyle = isLightMath ? "#f1f5f9" : ((oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : ((oneMinLevel === "magnet") ? "#040d0a" : ((oneMinLevel === "volcano") ? "#120806" : ((oneMinLevel === "hardmath") ? "#070412" : "#05020a"))))))));
       targetCtx.fillRect(0, 0, gw, gh);
     } else {
       const bgGrad = targetCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(gw, gh) * 0.75);
@@ -79814,6 +81799,22 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         bgGrad.addColorStop(0, beatPulse > 0.45 ? "#143018" : magInner);
         bgGrad.addColorStop(0.58, "#050a08");
         bgGrad.addColorStop(1.0, "#010203");
+      } else if (oneMinLevel === "volcano") {
+        const volcInner = ["#101c16", "#0b2232", "#182138", "#282208", "#351406", "#1a280a", "#2e1f06", "#350908", "#3d050b", "#451506"][oneMinStageIdx] || "#1a0a06";
+        bgGrad.addColorStop(0, beatPulse > 0.46 ? "#36120a" : volcInner);
+        bgGrad.addColorStop(0.58, "#0b0608");
+        bgGrad.addColorStop(1.0, "#020102");
+      } else if (oneMinLevel === "hardmath") {
+        if (isLightMath) {
+          bgGrad.addColorStop(0, "#ffffff");
+          bgGrad.addColorStop(0.65, "#f1f5f9");
+          bgGrad.addColorStop(1.0, "#cbd5e1");
+        } else {
+          const mathInner = ["#1c0a32", "#062138", "#2c0d1c", "#f1f5f9", "#281b05", "#242206", "#072814", "#2c0834", "#320714", "#0a2a1e"][oneMinStageIdx] || "#100822";
+          bgGrad.addColorStop(0, beatPulse > 0.46 ? "#1d1236" : mathInner);
+          bgGrad.addColorStop(0.58, "#070412");
+          bgGrad.addColorStop(1.0, "#020107");
+        }
       } else if (oneMinLevel === "plague") {
         const eraInner = ["#1a0826", "#1c1f06", "#280307", "#1e0a15", "#041c2c", "#05221e", "#241105", "#240709", "#1f1804", "#08080c"][oneMinStageIdx] || "#1a0408";
         bgGrad.addColorStop(0, eraInner);
@@ -79865,8 +81866,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.fillStyle = darkGrad;
         targetCtx.fillRect(0, 0, gw, gh);
 
-        // Hạt tro tàn u tối (Stage 6: băng lạnh 0:43; Stages 7-9: tàn lửa máu bi kịch)
-        if (!isGfxLow && oneMinStageIdx >= 4 && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet") {
+        // Hạt tro tàn u tối (Stage 6: băng lạnh 0:43; Stages 7-9: tàn lửa máu / tro núi lửa)
+        if (!isGfxLow && oneMinStageIdx >= 4 && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet" && oneMinLevel !== "hardmath") {
           const ashCount = isGfxHigh ? 14 : 7;
           const isCold = (oneMinStageIdx === 6);
           const ashCol = isCold ? "rgba(178, 223, 219, 0.34)" : ((oneMinStageIdx >= 7) ? "rgba(255, 42, 85, 0.38)" : "rgba(255, 170, 60, 0.24)");
@@ -79905,6 +81906,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawAnimalsArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "magnet") {
       drawMagnetArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "volcano") {
+      drawVolcanoArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "hardmath") {
+      drawHardmathArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (!isGfxUltraLow) {
       targetCtx.save();
       targetCtx.strokeStyle = "rgba(0, 229, 255, 0.04)";
@@ -79934,7 +81939,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "zombie") {
       drawZombiePatientCenter(targetCtx, cx, cy, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
-    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet") {
+    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath") {
       drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
@@ -79948,14 +81953,18 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawAnimalsHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "magnet") {
       drawMagnetHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "volcano") {
+      drawVolcanoHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "hardmath") {
+      drawHardmathHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
     // 4. Oscilloscope / ECG Monitor Wave in background (razor-crisp behind bullets)
     if (!isGfxUltraLow) {
       targetCtx.save();
-      targetCtx.strokeStyle = stage.color + ((oneMinLevel === "alien") ? "2e" : ((oneMinLevel === "zombie") ? "22" : (isGfxHigh ? "60" : "40")));
+      targetCtx.strokeStyle = isLightMath ? "rgba(37, 99, 235, 0.45)" : (stage.color + ((oneMinLevel === "alien") ? "2e" : ((oneMinLevel === "zombie") ? "22" : (isGfxHigh ? "60" : "40"))));
       targetCtx.lineWidth = (isGfxLow ? 1.6 : 2.2) * starScale;
-      if (isGfxHigh && oneMinLevel !== "alien") {
+      if (isGfxHigh && oneMinLevel !== "alien" && !isLightMath) {
         targetCtx.shadowColor = stage.color;
         targetCtx.shadowBlur = 8;
       }
@@ -79977,7 +81986,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       // Scanning Probe Bead tracking active beat progress
       const probeX = waveStartX + oneMinStageProgress * wavePlotW;
       const probeY = waveMidY + (0.5 - evalActiveOneMinWave(oneMinStageIdx, oneMinStageProgress * 4)) * waveAmp;
-      targetCtx.fillStyle = "#ffffff";
+      targetCtx.fillStyle = isLightMath ? "#0f172a" : "#ffffff";
       if (isGfxHigh) {
         targetCtx.shadowColor = "#ffffff";
         targetCtx.shadowBlur = 14;
@@ -81316,6 +83325,241 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.fill();
           break;
         }
+        case "seismicSpike": {
+          // 📈 Damped Seismic Impulse Needle (Lv8 Volcano)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.48);
+          targetCtx.lineTo(r * 0.44, -r * 0.15);
+          targetCtx.lineTo(r * 0.20, r * 0.35);
+          targetCtx.lineTo(0, r * 1.15);
+          targetCtx.lineTo(-r * 0.20, r * 0.35);
+          targetCtx.lineTo(-r * 0.44, -r * 0.15);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "pWaveDart": {
+          // ⚡ Fast Cyan P-Wave Compression Arrowhead (Lv8 Volcano)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#e0f2fe";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.45);
+          targetCtx.lineTo(r * 0.85, r * 0.88);
+          targetCtx.lineTo(0, r * 0.35);
+          targetCtx.lineTo(-r * 0.85, r * 0.88);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "sWaveBlob": {
+          // 🌊 Heavy Rolling S-Wave Shear Bubble (Lv8 Volcano)
+          const wob = 0.82 + 0.22 * Math.sin(oneMinIdlePhase * 22 + b.x * 0.05);
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.8;
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, 0, Math.max(2, r * wob), Math.max(2, r * 0.72), 0, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#451a03";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.2, r * 0.32), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "tephraRock": {
+          // 🪨 Cracked Molten Tephra Volcanic Stone (Lv8 Volcano)
+          targetCtx.fillStyle = "#291814";
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.8;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.72, -r * 0.52);
+          targetCtx.lineTo(r * 0.28, -r * 0.96);
+          targetCtx.lineTo(r * 0.95, -r * 0.12);
+          targetCtx.lineTo(r * 0.56, r * 0.88);
+          targetCtx.lineTo(-r * 0.65, r * 0.75);
+          targetCtx.lineTo(-r * 0.92, r * 0.05);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#fde047";
+          targetCtx.lineWidth = 1.4;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.35, -r * 0.45);
+          targetCtx.lineTo(0, r * 0.08);
+          targetCtx.lineTo(r * 0.42, r * 0.45);
+          targetCtx.stroke();
+          break;
+        }
+        case "magmaBomb": {
+          // 🌋 Glowing Plinian Lava Bomb with Solar Flares (Lv8 Volcano)
+          targetCtx.fillStyle = "rgba(251, 146, 60, 0.32)";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.5, r * 1.24), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#fef08a";
+          targetCtx.lineWidth = 1.7;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.0, r * 0.82), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.2, r * 0.35), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "slagShard": {
+          // 🔪 Volcanic Obsidian & Stick-Slip Glass Shard (Lv8 Volcano)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.42);
+          targetCtx.lineTo(r * 0.62, 0);
+          targetCtx.lineTo(0, r * 1.32);
+          targetCtx.lineTo(-r * 0.42, -r * 0.12);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "gasCloud": {
+          // 💨 Doubling Sulfur Gas Bubble Cluster (Lv8 Volcano)
+          targetCtx.fillStyle = "rgba(234, 179, 8, 0.28)";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.4, r * 1.18), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#fef08a";
+          targetCtx.lineWidth = 1.4;
+          [-0.38, 0.38].forEach(xf => {
+            targetCtx.beginPath();
+            targetCtx.arc(r * xf, r * 0.16, Math.max(1.5, r * 0.48), 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+          });
+          targetCtx.beginPath();
+          targetCtx.arc(0, -r * 0.28, Math.max(1.6, r * 0.52), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "fmWavelet": {
+          // 〰️ Sharp FM Synth M-Wave Packet (Lv9 Hardmath)
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 3.0;
+          targetCtx.lineJoin = "round";
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.95, r * 0.45);
+          targetCtx.lineTo(-r * 0.45, -r * 0.95);
+          targetCtx.lineTo(0, r * 0.65);
+          targetCtx.lineTo(r * 0.45, -r * 0.95);
+          targetCtx.lineTo(r * 0.95, r * 0.45);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.8;
+          targetCtx.stroke();
+          break;
+        }
+        case "deltaNeedle": {
+          // 📍 Dirac Delta Impulse Needle on Base Node (Lv9 Hardmath)
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 2.6;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, r * 0.72);
+          targetCtx.lineTo(0, -r * 1.48);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, r * 0.62, Math.max(1.8, r * 0.34), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "gaussPulse": {
+          // 🔔 Light-Mode High-Contrast Cobalt Bell Ring (Lv9 Hardmath)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#0f172a";
+          targetCtx.lineWidth = 1.8;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.2, r * 0.92), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.2, r * 0.36), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "foldShard": {
+          // 📐 Wavefolder Reflected Double Triangle (Lv9 Hardmath)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.22);
+          targetCtx.lineTo(r * 0.78, 0);
+          targetCtx.lineTo(0, r * 0.25);
+          targetCtx.lineTo(r * 0.58, r * 1.05);
+          targetCtx.lineTo(-r * 0.58, r * 1.05);
+          targetCtx.lineTo(0, r * 0.25);
+          targetCtx.lineTo(-r * 0.78, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "acidNote": {
+          // 🎹 Glowing Acid Resonance Filter Note Bar (Lv9 Hardmath)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.fillRect(-r * 0.95, -r * 0.42, r * 1.90, r * 0.84);
+          targetCtx.strokeRect(-r * 0.95, -r * 0.42, r * 1.90, r * 0.84);
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.fillRect(-r * 0.45, -r * 0.16, r * 0.90, r * 0.32);
+          break;
+        }
+        case "fractalNode": {
+          // ✳️ Weierstrass Nowhere-Smooth Double Triangle Fractal (Lv9 Hardmath)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.4;
+          for (let tri = 0; tri < 2; tri++) {
+            targetCtx.save();
+            targetCtx.rotate(tri * Math.PI);
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, -r * 1.15);
+            targetCtx.lineTo(r * 0.95, r * 0.58);
+            targetCtx.lineTo(-r * 0.95, r * 0.58);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+          break;
+        }
+        case "squareBit": {
+          // ⏹ Trance Gate Sgn Square Wave Bit (Lv9 Hardmath)
+          targetCtx.fillStyle = "#180424";
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 2.0;
+          targetCtx.fillRect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.64);
+          targetCtx.strokeRect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.64);
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.fillRect(-r * 0.34, -r * 0.34, r * 0.68, r * 0.68);
+          break;
+        }
         case "nukeCore": {
           // Atomic Hazard & Apex Verdict Core Orb (dark frame + glowing hazard sectors)
           targetCtx.fillStyle = "#0f0704";
@@ -81713,8 +83957,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.font = `900 ${Math.round(15 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.textAlign = "center";
-      targetCtx.fillText((oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : ((oneMinLevel === "magnet") ? "🦟 079-I 🧪" : "🌟 LÕI CHIẾN THẮNG 🌟"))))), vc.x, vc.y - pulseR - 12 * uiScale);
-      if (oneMinLevel !== "magnet") {
+      const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath");
+      const coreLabel = (oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : ((oneMinLevel === "magnet") ? "🦟 079-I 🧪" : ((oneMinLevel === "volcano") ? "🌋 35KM 🔥" : ((oneMinLevel === "hardmath") ? "Σ 2+7 ⚡" : "🌟 LÕI CHIẾN THẮNG 🌟")))))));
+      targetCtx.fillText(coreLabel, vc.x, vc.y - pulseR - 12 * uiScale);
+      if (!isMinimalHud) {
         targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
         targetCtx.fillStyle = (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : "#00e5ff"))));
         targetCtx.fillText("CHẠM ĐỂ HOÀN THÀNH MÀN CHƠI!", vc.x, vc.y + pulseR + 22 * uiScale);
@@ -81723,14 +83969,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
 
     // 14. 10 LED Stage Status Indicator Lamps (Bottom of Arena)
+    const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath");
     const lampCount = 10;
     const lampGap = 5 * uiScale;
     const lampW = Math.min(46 * uiScale, (gw * 0.88) / lampCount - lampGap);
-    const lampH = (oneMinLevel === "magnet" ? 8 : 12) * uiScale;
+    const lampH = (isMinimalHud ? 8 : 12) * uiScale;
     const totalLampsW = lampCount * lampW + (lampCount - 1) * lampGap;
     const startLampX = (gw - totalLampsW) / 2;
     const lampY = gh - (padY + 18 * uiScale);
     const STAGE_TAGS = lvlCfg.stageTags || ["H", "He", "C", "Ne", "O", "Si", "Fe", "1.44M☉", "COLLAPSE", "SUPERNOVA"];
+    const lvlBeatPulseVal = (oneMinLevel === "magnet") ? (oneMinMagnetBeatPulse || 0) : ((oneMinLevel === "volcano") ? (oneMinVolcanoBeatPulse || 0) : ((oneMinLevel === "hardmath") ? (oneMinMathBeatPulse || 0) : 0));
 
     targetCtx.save();
     for (let i = 0; i < lampCount; i++) {
@@ -81738,7 +83986,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const isPast = (i < oneMinStageIdx);
       const isCurrent = (i === oneMinStageIdx);
       const stColor = stages[i] ? stages[i].color : "#00e5ff";
-      const beatLift = (oneMinLevel === "magnet" && isCurrent) ? ((oneMinMagnetBeatPulse || 0) * 4 * uiScale) : 0;
+      const beatLift = (isMinimalHud && isCurrent) ? (lvlBeatPulseVal * 4 * uiScale) : 0;
 
       if (isCurrent) {
         targetCtx.fillStyle = stColor;
@@ -81747,7 +83995,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.shadowBlur = 12;
         }
         targetCtx.fillRect(lx, lampY - beatLift, lampW, lampH + beatLift);
-        targetCtx.strokeStyle = "#ffffff";
+        targetCtx.strokeStyle = isLightMath ? "#0f172a" : "#ffffff";
         targetCtx.lineWidth = 1.8 * uiScale;
         targetCtx.strokeRect(lx, lampY - beatLift, lampW, lampH + beatLift);
       } else if (isPast) {
@@ -81755,15 +84003,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.shadowBlur = 0;
         targetCtx.fillRect(lx, lampY, lampW, lampH);
       } else {
-        targetCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
+        targetCtx.fillStyle = isLightMath ? "rgba(15, 23, 42, 0.12)" : "rgba(255, 255, 255, 0.08)";
         targetCtx.shadowBlur = 0;
         targetCtx.fillRect(lx, lampY, lampW, lampH);
-        targetCtx.strokeStyle = "rgba(255, 255, 255, 0.20)";
+        targetCtx.strokeStyle = isLightMath ? "rgba(15, 23, 42, 0.28)" : "rgba(255, 255, 255, 0.20)";
         targetCtx.lineWidth = 1.0 * uiScale;
         targetCtx.strokeRect(lx, lampY, lampW, lampH);
       }
 
-      if (oneMinLevel !== "magnet") {
+      if (!isMinimalHud) {
         targetCtx.font = `bold ${Math.round(8 * uiScale)}px monospace`;
         targetCtx.fillStyle = isCurrent ? "#000000" : isPast ? "#ffffff" : "rgba(255, 255, 255, 0.45)";
         targetCtx.textAlign = "center";
@@ -81778,15 +84026,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // [Góc Trên Bên Trái]: Huy hiệu Giai đoạn
     const stageNum = String(oneMinStageIdx + 1).padStart(2, "0");
-    const badgeText = (oneMinLevel === "magnet") ? `${stageNum}/10 · ${stage.tag || stage.id}` : `GIAI ĐOẠN ${stageNum}/10 · ${stage.id}`;
+    const badgeText = isMinimalHud ? `${stageNum}/10 · ${stage.tag || stage.id}` : `GIAI ĐOẠN ${stageNum}/10 · ${stage.id}`;
     targetCtx.font = `900 ${Math.round(12 * uiScale)}px sans-serif`;
     const badgeW = targetCtx.measureText(badgeText).width + 24 * uiScale;
     const badgeH = 24 * uiScale;
     const badgeX = padX + 16 * uiScale;
     const badgeY = hudTop;
 
-    // Nền huy hiệu bán trong suốt
-    targetCtx.fillStyle = "rgba(10, 8, 20, 0.85)";
+    // Nền huy hiệu bán trong suốt (tự thích ứng nền Light Mode!)
+    targetCtx.fillStyle = isLightMath ? "rgba(255, 255, 255, 0.90)" : "rgba(10, 8, 20, 0.85)";
     targetCtx.strokeStyle = stage.color;
     targetCtx.lineWidth = 1.5 * uiScale;
     targetCtx.beginPath();
@@ -81807,7 +84055,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     // Đồng hồ số 00.0s / totalDur
     const timeFormatted = oneMinPlayTime.toFixed(1).padStart(4, "0") + "s / " + getActiveOneMinDuration().toFixed(1) + "s";
     targetCtx.font = `900 ${Math.round(14 * uiScale)}px monospace`;
-    targetCtx.fillStyle = "#ffffff";
+    targetCtx.fillStyle = isLightMath ? "#0f172a" : "#ffffff";
     const heartStep = 22 * uiScale;
     const timeX = gw - padX - (oneMinMaxHp * heartStep) - 30 * uiScale;
     targetCtx.fillText(timeFormatted, timeX, badgeY + badgeH / 2);
@@ -81817,7 +84065,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const hX = gw - padX - ((oneMinMaxHp - i) * heartStep) + 2 * uiScale;
       const isAlive = (i < oneMinHp);
       targetCtx.font = `bold ${Math.round(17 * uiScale)}px sans-serif`;
-      targetCtx.fillStyle = isAlive ? "#ff1744" : "rgba(255, 255, 255, 0.18)";
+      targetCtx.fillStyle = isAlive ? "#ff1744" : (isLightMath ? "rgba(15, 23, 42, 0.25)" : "rgba(255, 255, 255, 0.18)");
       if (isGfxHigh && isAlive) {
         targetCtx.shadowColor = "#ff1744";
         targetCtx.shadowBlur = 10;
@@ -81832,11 +84080,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.textAlign = "right";
     targetCtx.font = `bold ${Math.round(10 * uiScale)}px monospace`;
     if (oneMinDashCooldown > 0) {
-      targetCtx.fillStyle = "#ffaa00";
-      targetCtx.fillText(oneMinLevel === "magnet" ? `⚡ ${oneMinDashCooldown.toFixed(1)}s` : `⚡ HỒI LƯỚT: ${oneMinDashCooldown.toFixed(1)}s`, gw - padX - 16 * uiScale, badgeY + badgeH + 14 * uiScale);
+      targetCtx.fillStyle = isLightMath ? "#c2410c" : "#ffaa00";
+      targetCtx.fillText(isMinimalHud ? `⚡ ${oneMinDashCooldown.toFixed(1)}s` : `⚡ HỒI LƯỚT: ${oneMinDashCooldown.toFixed(1)}s`, gw - padX - 16 * uiScale, badgeY + badgeH + 14 * uiScale);
     } else {
-      targetCtx.fillStyle = "#00e5ff";
-      targetCtx.fillText(oneMinLevel === "magnet" ? "⚡" : "⚡ LƯỚT SẴN SÀNG", gw - padX - 16 * uiScale, badgeY + badgeH + 14 * uiScale);
+      targetCtx.fillStyle = isLightMath ? "#0369a1" : "#00e5ff";
+      targetCtx.fillText(isMinimalHud ? "⚡" : "⚡ LƯỚT SẴN SÀNG", gw - padX - 16 * uiScale, badgeY + badgeH + 14 * uiScale);
     }
     if (oneMinLevel === "zombie") {
       const mutTags = ["GĐ I · BỆNH NHÂN", "GĐ II · SỐT CAO", "GĐ III · ĐỘT BIẾN DNA", "GĐ IV · UNDEAD", "GĐ V · ĐẠI DỊCH APEX"];
@@ -81858,6 +84106,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     } else if (oneMinLevel === "magnet") {
       targetCtx.fillStyle = stage.color || "#a3e635";
       targetCtx.fillText(`${String(oneMinMagnetScoreA).padStart(3, "0")} : ${String(oneMinMagnetScoreB).padStart(3, "0")}`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
+    } else if (oneMinLevel === "volcano") {
+      targetCtx.fillStyle = stage.color || "#f97316";
+      targetCtx.fillText(`${oneMinVolcanoHeatF}°F · ${Math.round(oneMinVolcanoPeople / 1000)}k`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
+    } else if (oneMinLevel === "hardmath") {
+      targetCtx.fillStyle = isLightMath ? "#1d4ed8" : (stage.color || "#38bdf8");
+      targetCtx.fillText(oneMinMathDoubleBoss ? "300 BPM · 2X" : "150 BPM", gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
     }
 
     targetCtx.restore();
