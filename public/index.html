@@ -68330,7 +68330,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const spd = 98 * speedMult;
           const warnT = (oneMinDifficulty === "easy") ? 0.65 : 0.48;
           for (let i = 0; i < colsN; i++) {
-            const xFrac = 0.16 + 0.68 * ((i + 0.5) / colsN);
+            const xFrac = 0.05 + 0.90 * ((i + 0.5) / colsN);
             const vy = (fromTop ? 1 : -1) * spd;
             oneMinBullets.push({
               x: arenaW * xFrac,
@@ -68465,7 +68465,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const fromRight = (Math.floor(beatStep / 4) % 2 === 1);
           const spd = 162 * speedMult;
           for (let i = 0; i < sideN; i++) {
-            const sy = arenaH * (0.18 + 0.64 * ((i + 0.5) / sideN));
+            const sy = arenaH * (0.05 + 0.90 * ((i + 0.5) / sideN));
             oneMinBullets.push({
               x: fromRight ? arenaW + 16 : -16,
               y: sy,
@@ -70115,7 +70115,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const fromLeft = (Math.floor(beatStep / 8) % 2 === 0);
           const warnT = (oneMinDifficulty === "easy") ? 0.48 : 0.34;
           for (let i = 0; i < needles; i++) {
-            const sy = arenaH * (0.18 + 0.64 * ((i + 0.5) / needles));
+            const sy = arenaH * (0.05 + 0.90 * ((i + 0.5) / needles));
             oneMinBullets.push({
               x: fromLeft ? (18 * mapScale) : (arenaW - 18 * mapScale),
               y: sy,
@@ -70443,7 +70443,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (beatStep % 4 === 0) {
           const slot = Math.floor(beatStep / 4) % shapes.length;
           const cnt = Math.max(3, Math.min(10, Math.round(5.2 * countMult * countScale)));
-          const originX = arenaW * (0.14 + (slot / 6) * 0.72);
+          const originX = arenaW * (0.05 + (slot / 6) * 0.90);
           const originY = (slot % 2 === 0) ? (22 * mapScale) : (arenaH - 22 * mapScale);
           const aim = Math.atan2(headY - originY, headX - originX);
           const warnT = (oneMinDifficulty === "easy") ? 0.40 : 0.28;
@@ -70489,10 +70489,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           for (let c = 0; c < cloneN; c++) {
             const side = c % 4;
             let sx = cx, sy = cy;
-            if (side === 0) { sx = 20 * mapScale; sy = arenaH * (0.18 + 0.64 * (c / cloneN)); }
-            else if (side === 1) { sx = arenaW - 20 * mapScale; sy = arenaH * (0.18 + 0.64 * (c / cloneN)); }
-            else if (side === 2) { sx = arenaW * (0.18 + 0.64 * (c / cloneN)); sy = 20 * mapScale; }
-            else { sx = arenaW * (0.18 + 0.64 * (c / cloneN)); sy = arenaH - 20 * mapScale; }
+            if (side === 0) { sx = 20 * mapScale; sy = arenaH * (0.05 + 0.90 * (c / cloneN)); }
+            else if (side === 1) { sx = arenaW - 20 * mapScale; sy = arenaH * (0.05 + 0.90 * (c / cloneN)); }
+            else if (side === 2) { sx = arenaW * (0.05 + 0.90 * (c / cloneN)); sy = 20 * mapScale; }
+            else { sx = arenaW * (0.05 + 0.90 * (c / cloneN)); sy = arenaH - 20 * mapScale; }
             const aim = Math.atan2(headY - sy, headX - sx);
             const shp = allShp[c % allShp.length];
             oneMinBullets.push({
@@ -70962,7 +70962,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const stallN = bCnt(6);
           for (let i = 0; i < stallN; i++) {
             const fromLeft = (i % 2 === 0);
-            const sy = arenaH * (0.14 + (i / stallN) * 0.72);
+            const sy = arenaH * (0.05 + (i / stallN) * 0.90);
             const ang = Math.atan2(hy - sy, hx - (fromLeft ? 16 * mapScale : arenaW - 16 * mapScale));
             const spd = 205 * speedMult;
             const split = (i % 3 === 0);
@@ -71722,7 +71722,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const dropN = Math.max(2, Math.min(4, bCnt(3)));
           for (let i = 0; i < dropN; i++) {
             const colStep = (rankIdx + i * 2) % 8;
-            const sx = arenaW * (0.16 + (colStep / 7) * 0.68);
+            const sx = arenaW * (0.05 + (colStep / 7) * 0.90);
             oneMinBullets.push({
               x: sx, y: 18 * mapScale,
               vx: 0, vy: (155 + (colStep % 2) * 18) * speedMult,
@@ -71834,7 +71834,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           // Shark Act C Climax: Abyssal Deep Breach Fountain across lower surface!
           const finN = Math.max(2, Math.min(5, bCnt(3)));
           for (let i = 0; i < finN; i++) {
-            const fx = arenaW * (0.18 + (i / Math.max(1, finN - 1)) * 0.64);
+            const fx = arenaW * (0.06 + (i / Math.max(1, finN - 1)) * 0.88);
             const dx = (i - (finN - 1) / 2) * 58 * speedMult;
             oneMinBullets.push({
               x: fx, y: arenaH - 14 * mapScale,
@@ -72037,7 +72037,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (beatStep < 16 && (beatStep === 4 || beatStep === 11)) {
           const creepN = Math.max(2, Math.min(5, bCnt(3)));
           for (let i = 0; i < creepN; i++) {
-            const sx = arenaW * (0.14 + (i / Math.max(1, creepN - 1)) * 0.72);
+            const sx = arenaW * (0.05 + (i / Math.max(1, creepN - 1)) * 0.90);
             const sy = 18 * mapScale;
             const toHeart = Math.atan2(cy - sy, cx - sx);
             oneMinBullets.push({
@@ -73414,7 +73414,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           for (let i = 0; i < hexN; i++) {
             const fromLeft = (i % 2 === 0);
             const sx = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
-            const sy = arenaH * (0.18 + (i / Math.max(1, hexN - 1)) * 0.64);
+            const sy = arenaH * (0.05 + (i / Math.max(1, hexN - 1)) * 0.90);
             const a = Math.atan2(hy - sy, hx - sx);
             oneMinBullets.push({
               x: sx, y: sy,
@@ -73483,7 +73483,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           for (let i = 0; i < swarmN; i++) {
             const fromRight = (i % 2 === 0);
             const sx = fromRight ? arenaW - 16 * mapScale : arenaW * (0.38 + (i / swarmN) * 0.48);
-            const sy = fromRight ? arenaH * (0.14 + (i / swarmN) * 0.72) : ((beatStep % 2 === 0) ? 16 * mapScale : arenaH - 16 * mapScale);
+            const sy = fromRight ? arenaH * (0.05 + (i / swarmN) * 0.90) : ((beatStep % 2 === 0) ? 16 * mapScale : arenaH - 16 * mapScale);
             const aimBeaconA = Math.atan2(cy - sy, arenaW * 0.24 - sx) + (i - (swarmN - 1) / 2) * 0.22;
             const shps = ["pheromoneVortex", "acidDrop", "scentCompass", "pheromoneVortex"];
             const shp = (i === 0 && beatStep === 4) ? "mosquitoDrone" : shps[i % shps.length];
@@ -73677,7 +73677,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           for (let i = 0; i < diveN; i++) {
             const fromLeft = (i % 2 === 0);
             const sx = fromLeft ? 16 * mapScale : arenaW - 16 * mapScale;
-            const sy = arenaH * (0.14 + (i / Math.max(1, diveN - 1)) * 0.72);
+            const sy = arenaH * (0.05 + (i / Math.max(1, diveN - 1)) * 0.90);
             const a = Math.atan2(hy - sy, hx - sx) + (i - (diveN - 1) / 2) * 0.14;
             const aShps = ["acidDrop", "pheromoneVortex", "rbcCell"];
             oneMinBullets.push({
@@ -73950,7 +73950,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           if (fireEveryBeat || latestIdx % 2 === 0) {
             const cnt = Math.max(1, Math.min(7, Math.round((isDownbeat ? 3.8 : 2.5) * densityScale)));
             for (let j = 0; j < cnt; j++) {
-              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.14 + (j / (cnt - 1)) * 0.72);
+              const sy = (cnt === 1) ? arenaH * ((latestIdx % 4 < 2) ? 0.08 : 0.92) : arenaH * (0.05 + (j / (cnt - 1)) * 0.90);
               const fromLeft = ((latestIdx + j) % 2 === 0);
               const crossVy = ((j % 2 === 0 ? 1 : -1) * 32) * speedMult;
               oneMinBullets.push({
@@ -74227,6 +74227,32 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     });
   }
 
+  function getVolcanoCrossConfig() {
+    // Slower cross-screen velocity + advance telegraph scaled strictly by difficulty
+    const diff = oneMinDifficulty || "normal";
+    if (diff === "easy") return { warnDur: 0.72, speedScale: 0.56, life: 5.5 };
+    if (diff === "insane") return { warnDur: 0.34, speedScale: 0.76, life: 5.8 };
+    if (diff === "hard") return { warnDur: 0.44, speedScale: 0.68, life: 5.8 };
+    return { warnDur: 0.54, speedScale: 0.62, life: 5.8 };
+  }
+
+  function pushVolcanoCrossBullet(opts) {
+    const vc = getVolcanoCrossConfig();
+    const vx = (opts.vx || 0) * vc.speedScale;
+    const vy = (opts.vy || 0) * vc.speedScale;
+    const warnDur = Math.max(0.28, typeof opts.warnDur === "number" ? opts.warnDur : vc.warnDur);
+    oneMinBullets.push(Object.assign({}, opts, {
+      vx,
+      vy,
+      rot: (typeof opts.rot === "number") ? opts.rot : (Math.atan2(vy, vx) + Math.PI / 2),
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      longTelegraph: true,
+      spawnGrace: Math.max(0.14, opts.spawnGrace || 0.15),
+      life: typeof opts.life === "number" ? opts.life : vc.life
+    }));
+  }
+
   function spawnVolcanoStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
     const { cfg, mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
     const baseSpdMult = (cfg && cfg.spdMult) ? cfg.spdMult : 0.95;
@@ -74300,17 +74326,16 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const wN = Math.max(2, Math.min(7, bCnt(4.2)));
           for (let i = 0; i < wN; i++) {
             const isFast = (i % 2 === 0);
-            const sy = arenaH * (0.16 + (i / Math.max(1, wN - 1)) * 0.68);
+            const sy = arenaH * (0.05 + (i / Math.max(1, wN - 1)) * 0.90);
             const fromLeft = (beatStep % 2 === 1);
-            oneMinBullets.push({
+            pushVolcanoCrossBullet({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * (isFast ? 215 : 138) * speedMult,
-              vy: (i % 2 === 0 ? 1 : -1) * 20 * speedMult,
+              vx: (fromLeft ? 1 : -1) * (isFast ? 205 : 134) * speedMult,
+              vy: (i % 2 === 0 ? 1 : -1) * 18 * speedMult,
               radius: (isFast ? 12.8 : 15.2) * bulletSizeMult,
               color: isFast ? "#38bdf8" : "#facc15", glow: "#ffffff",
               shape: isFast ? "pWaveDart" : "sWaveBlob",
-              rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2
+              rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0
             });
           }
         }
@@ -74365,15 +74390,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (beatStep === 6 || beatStep === 15 || beatStep === 25) {
           const gasN = Math.max(2, Math.min(8, bCnt(4.4)));
           for (let i = 0; i < gasN; i++) {
-            const gx = arenaW * (0.14 + (i / Math.max(1, gasN - 1)) * 0.72);
-            oneMinBullets.push({
+            const gx = arenaW * (0.05 + (i / Math.max(1, gasN - 1)) * 0.90);
+            pushVolcanoCrossBullet({
               x: gx, y: arenaH - 16 * mapScale,
-              vx: (i % 2 === 0 ? 1 : -1) * 32 * speedMult, vy: -158 * speedMult,
+              vx: (i % 2 === 0 ? 1 : -1) * 28 * speedMult, vy: -158 * speedMult,
               radius: 14.0 * bulletSizeMult,
               color: (i % 2 === 0) ? "#eab308" : "#fef08a", glow: "#ffffff",
               shape: "gasCloud", rot: 0, rotSpeed: 0,
-              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2,
-              isVolcanoCustom: true, isVolcanoFloat: true, floatFreq: 5.5, floatAmp: 38 * speedMult, floatPhase: i
+              isVolcanoCustom: true, isVolcanoFloat: true, floatFreq: 5.5, floatAmp: 36 * speedMult, floatPhase: i
             });
           }
         }
@@ -74423,14 +74447,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const gapN = Math.max(2, Math.min(8, bCnt(4.2)));
           for (let i = 0; i < gapN; i++) {
             const fromLeft = (i % 2 === 0);
-            const sy = arenaH * (0.16 + (i / Math.max(1, gapN - 1)) * 0.68);
-            oneMinBullets.push({
+            const sy = arenaH * (0.05 + (i / Math.max(1, gapN - 1)) * 0.90);
+            pushVolcanoCrossBullet({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * 195 * speedMult, vy: 0,
+              vx: (fromLeft ? 1 : -1) * 188 * speedMult, vy: 0,
               radius: 13.8 * bulletSizeMult,
               color: "#a3e635", glow: "#ffffff",
-              shape: "pWaveDart", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0
+              shape: "pWaveDart", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0
             });
           }
         }
@@ -74452,14 +74475,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const zN = Math.max(2, Math.min(8, bCnt(4.5)));
           for (let i = 0; i < zN; i++) {
             const a = (i * Math.PI * 2) / zN + beatStep * 0.3;
-            oneMinBullets.push({
-              x: cx + Math.cos(a) * arenaW * 0.36, y: cy + Math.sin(a) * arenaH * 0.36,
-              vx: -Math.cos(a) * 188 * speedMult, vy: -Math.sin(a) * 188 * speedMult,
+            pushVolcanoCrossBullet({
+              x: cx + Math.cos(a) * arenaW * 0.42, y: cy + Math.sin(a) * arenaH * 0.42,
+              vx: -Math.cos(a) * 182 * speedMult, vy: -Math.sin(a) * 182 * speedMult,
               radius: 14.0 * bulletSizeMult,
               color: (beatStep >= 16) ? "#ef4444" : "#facc15", glow: "#ffffff",
               shape: (i % 2 === 0) ? "seismicSpike" : "slagShard",
-              rot: a - Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0
+              rot: a - Math.PI / 2, rotSpeed: 0
             });
           }
         }
@@ -74483,14 +74505,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const sN = Math.max(3, Math.min(8, bCnt(4.6)));
           for (let i = 0; i < sN; i++) {
             const fromTop = (i % 2 === 0);
-            const sx = arenaW * (0.14 + (i / Math.max(1, sN - 1)) * 0.72);
-            oneMinBullets.push({
+            const sx = arenaW * (0.05 + (i / Math.max(1, sN - 1)) * 0.90);
+            pushVolcanoCrossBullet({
               x: sx, y: fromTop ? 16 * mapScale : arenaH - 16 * mapScale,
-              vx: 0, vy: (fromTop ? 1 : -1) * 195 * speedMult,
+              vx: 0, vy: (fromTop ? 1 : -1) * 188 * speedMult,
               radius: 14.2 * bulletSizeMult,
               color: (i % 2 === 0) ? "#ef4444" : "#fca5a5", glow: "#ffffff",
               shape: "slagShard", rot: fromTop ? Math.PI : 0, rotSpeed: 0,
-              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.2,
               isVolcanoCustom: true, isStickSlipJerk: true, lastBeatIdx: oneMinVolcanoBeatIdx
             });
           }
@@ -74514,16 +74535,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const rN = Math.max(3, Math.min(9, bCnt(4.8)));
           for (let i = 0; i < rN; i++) {
             const fromLeft = (i % 2 === 0);
-            const sy = arenaH * (0.14 + (i / Math.max(1, rN - 1)) * 0.72);
+            const sy = arenaH * (0.05 + (i / Math.max(1, rN - 1)) * 0.90);
             const ang = Math.atan2(hy - sy, (fromLeft ? arenaW : 0) - (fromLeft ? 0 : arenaW)) + (i - (rN - 1) / 2) * 0.18;
-            oneMinBullets.push({
+            pushVolcanoCrossBullet({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: Math.cos(ang) * 212 * speedMult, vy: Math.sin(ang) * 212 * speedMult,
+              vx: Math.cos(ang) * 198 * speedMult, vy: Math.sin(ang) * 198 * speedMult,
               radius: 14.5 * bulletSizeMult,
               color: (i % 2 === 0) ? "#f43f5e" : "#fde047", glow: "#ffffff",
               shape: (i % 3 === 0) ? "magmaBomb" : "seismicSpike",
-              rot: ang + Math.PI / 2, rotSpeed: 0,
-              warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 4.0
+              rot: ang + Math.PI / 2, rotSpeed: 0
             });
           }
         }
@@ -74661,16 +74681,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           if (oneMinStageIdx >= 4 || latestIdx % 2 === 0) {
             const cnt = Math.max(1, Math.min(7, Math.round((isDownbeat ? 3.8 : 2.5) * dScale)));
             for (let j = 0; j < cnt; j++) {
-              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.14 + (j / (cnt - 1)) * 0.72);
+              const sy = (cnt === 1) ? arenaH * ((latestIdx % 4 < 2) ? 0.08 : 0.92) : arenaH * (0.05 + (j / (cnt - 1)) * 0.90);
               const fromLeft = ((latestIdx + j) % 2 === 0);
-              oneMinBullets.push({
+              pushVolcanoCrossBullet({
                 x: fromLeft ? pad : arenaW - pad, y: sy,
-                vx: (fromLeft ? 1 : -1) * (isDownbeat ? 196 : 168) * speedMult,
-                vy: (j % 2 === 0 ? 1 : -1) * 24 * speedMult,
+                vx: (fromLeft ? 1 : -1) * (isDownbeat ? 188 : 162) * speedMult,
+                vy: (j % 2 === 0 ? 1 : -1) * 22 * speedMult,
                 radius: 13.0 * bulletSizeMult,
                 color: (j % 2 === 0) ? st.color : st.accent2, glow: "#ffffff",
-                shape: vShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
-                warnTimer: 0.13, warnMax: 0.13, spawnGrace: 0.15, life: 3.8
+                shape: vShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0
               });
             }
           }
@@ -74889,7 +74908,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (beatStep === 5 || beatStep === 12 || beatStep === 19 || beatStep === 27) {
           const fmN = Math.max(2, Math.min(8, bCnt(4.4)));
           for (let i = 0; i < fmN; i++) {
-            const sy = arenaH * (0.16 + (i / Math.max(1, fmN - 1)) * 0.68);
+            const sy = arenaH * (0.05 + (i / Math.max(1, fmN - 1)) * 0.90);
             const fromLeft = (i % 2 === 0);
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
@@ -74922,7 +74941,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (beatStep === 5 || beatStep === 15 || beatStep === 25) {
           const dN = Math.max(2, Math.min(8, bCnt(4.2)));
           for (let i = 0; i < dN; i++) {
-            const sx = arenaW * (0.14 + (i / Math.max(1, dN - 1)) * 0.72);
+            const sx = arenaW * (0.05 + (i / Math.max(1, dN - 1)) * 0.90);
             oneMinBullets.push({
               x: sx, y: (i % 2 === 0) ? arenaH - 16 * mapScale : 16 * mapScale,
               vx: (cx - sx) * 0.15 * baseSpdMult, vy: (i % 2 === 0 ? -1 : 1) * 205 * speedMult,
@@ -75026,7 +75045,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (beatStep === 5 || beatStep === 13 || beatStep === 21 || beatStep === 28) {
           const aN = Math.max(2, Math.min(8, bCnt(4.4)));
           for (let i = 0; i < aN; i++) {
-            const xF = 0.14 + (i / Math.max(1, aN - 1)) * 0.72;
+            const xF = 0.05 + (i / Math.max(1, aN - 1)) * 0.90;
             oneMinBullets.push({
               x: arenaW * xF, y: 16 * mapScale,
               vx: (i % 2 === 0 ? 1 : -1) * 42 * speedMult, vy: 185 * speedMult,
@@ -75057,7 +75076,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const wN = Math.max(2, Math.min(8, bCnt(4.4)));
           for (let i = 0; i < wN; i++) {
             const fromLeft = (i % 2 === 0);
-            const sy = arenaH * (0.16 + (i / Math.max(1, wN - 1)) * 0.68);
+            const sy = arenaH * (0.05 + (i / Math.max(1, wN - 1)) * 0.90);
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
               vx: (fromLeft ? 1 : -1) * 185 * speedMult, vy: 0,
@@ -75085,7 +75104,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const sqN = Math.max(2, Math.min(8, bCnt(4.4)));
           for (let i = 0; i < sqN; i++) {
             const fromTop = (i % 2 === 0);
-            const sx = arenaW * (0.16 + (i / Math.max(1, sqN - 1)) * 0.68);
+            const sx = arenaW * (0.05 + (i / Math.max(1, sqN - 1)) * 0.90);
             oneMinBullets.push({
               x: sx, y: fromTop ? 16 * mapScale : arenaH - 16 * mapScale,
               vx: 0, vy: (fromTop ? 1 : -1) * 195 * speedMult,
@@ -75111,7 +75130,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (beatStep % 5 === 1) {
           const eN = Math.max(2, Math.min(8, bCnt(4.4)));
           for (let i = 0; i < eN; i++) {
-            const sy = arenaH * (0.18 + (i / Math.max(1, eN - 1)) * 0.64);
+            const sy = arenaH * (0.06 + (i / Math.max(1, eN - 1)) * 0.88);
             const fromLeft = (i % 2 === 0);
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
@@ -75255,7 +75274,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           if (oneMinMathDoubleBoss || oneMinStageIdx >= 5 || latestIdx % 2 === 0) {
             const cnt = Math.max(1, Math.min(7, Math.round((isDownbeat ? 3.6 : 2.3) * dScale)));
             for (let j = 0; j < cnt; j++) {
-              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.14 + (j / (cnt - 1)) * 0.72);
+              const sy = (cnt === 1) ? arenaH * ((latestIdx % 4 < 2) ? 0.08 : 0.92) : arenaH * (0.05 + (j / (cnt - 1)) * 0.90);
               const fromLeft = ((latestIdx + j) % 2 === 0);
               oneMinBullets.push({
                 x: fromLeft ? pad : arenaW - pad, y: sy,
@@ -75367,6 +75386,78 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
+  const FASTBEAT_CORNER_TABLE = {
+    star: { shps: ["shard", "diamond"], cols: ["#ff66cc", "#ffe066"] },
+    alien: { shps: ["chevron", "pixel"], cols: ["#00ffcc", "#ff00aa"] },
+    zombie: { shps: ["ecgBolt", "shard"], cols: ["#22c55e", "#f43f5e"] },
+    plague: { shps: ["plagueRod", "malariaCrescent"], cols: ["#a3e635", "#facc15"] },
+    flight: { shps: ["windShear", "iceCrystal"], cols: ["#38bdf8", "#f97316"] },
+    animals: { shps: ["fangDrop", "sharkFin"], cols: ["#f59e0b", "#ef4444"] },
+    magnet: { shps: ["soundRipple", "scentCompass"], cols: ["#22d3ee", "#fde047"] },
+    volcano: { shps: ["pWaveDart", "slagShard"], cols: ["#fb923c", "#facc15"] },
+    hardmath: { shps: ["foldShard", "deltaNeedle"], cols: ["#c084fc", "#38bdf8"] }
+  };
+
+  function pushFastBeatCornerSweep(lvl, stageIdx, beatStep, arenaW, arenaH, s) {
+    // Dedicated telegraphed 4-corner attacks on fixed beat accents so corner camping is unsafe
+    if (beatStep !== 6 && beatStep !== 14 && beatStep !== 22 && beatStep !== 30) return;
+    const { mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const style = FASTBEAT_CORNER_TABLE[lvl] || FASTBEAT_CORNER_TABLE.star;
+    const diff = oneMinDifficulty || "normal";
+    const cWarn = (diff === "easy") ? 0.56 : (diff === "insane" ? 0.34 : (diff === "hard" ? 0.40 : 0.46));
+    const shotsPerCorner = Math.max(1, Math.min(4, Math.round(1.78 * countMult * countScale)));
+    const cornerPad = 20 * mapScale;
+    const corners = [
+      [cornerPad, cornerPad],
+      [arenaW - cornerPad, cornerPad],
+      [cornerPad, arenaH - cornerPad],
+      [arenaW - cornerPad, arenaH - cornerPad]
+    ];
+    const isRailPincer = (beatStep === 14 || beatStep === 30);
+    const elegyMult = (lvl === "zombie" && stageIdx === 6) ? 0.45 : 1.0;
+
+    for (let c = 0; c < 4; c++) {
+      const tx = corners[c][0];
+      const ty = corners[c][1];
+      let ox, oy;
+      if (isRailPincer) {
+        // Sweep straight along top/bottom or left/right wall corridor into corner (tx, ty)
+        const horizRail = ((c + (beatStep === 30 ? 1 : 0)) % 2 === 0);
+        ox = horizRail ? (c % 2 === 0 ? arenaW - cornerPad : cornerPad) : tx;
+        oy = horizRail ? ty : (c < 2 ? arenaH - cornerPad : cornerPad);
+      } else {
+        // Diagonal spear from mid-arena quadrant toward corner (tx, ty)
+        ox = cx + (c % 2 === 0 ? -0.10 : 0.10) * arenaW;
+        oy = cy + (c < 2 ? -0.10 : 0.10) * arenaH;
+      }
+      const baseA = Math.atan2(ty - oy, tx - ox);
+      for (let k = 0; k < shotsPerCorner; k++) {
+        const fan = (shotsPerCorner <= 1) ? 0 : (k - (shotsPerCorner - 1) / 2) * 0.11;
+        const ang = baseA + fan;
+        const baseSpd = 162 * elegyMult * speedMult;
+        const bOpts = {
+          x: ox,
+          y: oy,
+          vx: Math.cos(ang) * baseSpd,
+          vy: Math.sin(ang) * baseSpd,
+          radius: 12.8 * bulletSizeMult,
+          color: style.cols[(c + k) % 2],
+          glow: "#ffffff",
+          shape: style.shps[(c + k) % 2],
+          rot: ang + Math.PI / 2,
+          rotSpeed: 0,
+          warnTimer: cWarn,
+          warnMax: cWarn,
+          longTelegraph: true,
+          spawnGrace: 0.14,
+          life: 4.2
+        };
+        if (lvl === "volcano") pushVolcanoCrossBullet(bOpts);
+        else oneMinBullets.push(bOpts);
+      }
+    }
+  }
+
   function spawnOneMinStageAttack(stageIdx, beatStep, arenaW, arenaH) {
     const cfg = ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal;
     const baseW = 48 * gridSize; // 960px chuẩn
@@ -75391,6 +75482,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const speedMult = cfg.spdMult * mapScale;
     const cx = arenaW / 2;
     const cy = arenaH / 2;
+
+    pushFastBeatCornerSweep(oneMinLevel || "star", stageIdx, beatStep, arenaW, arenaH, {
+      cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+    });
 
     if (oneMinLevel === "alien") {
       return spawnAlienStageAttack(stageIdx, beatStep, arenaW, arenaH, {
@@ -75555,7 +75650,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const laserLanes = Math.max(1, Math.round(Math.pow(mapScale, 0.70)));
           for (let ll = 0; ll < laserLanes; ll++) {
             const laneFrac = (ll + 0.5) / laserLanes;
-            const sweepY = arenaH * (0.18 + 0.64 * laneFrac + (Math.sin(beatStep + ll) * 0.08));
+            const sweepY = arenaH * (0.06 + 0.88 * laneFrac + (Math.sin(beatStep + ll) * 0.06));
             oneMinLasers.push({
               x1: 0, y1: sweepY,
               x2: arenaW, y2: sweepY,
@@ -75834,7 +75929,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const fromLeft = (sc % 2 === 0);
             const startX = fromLeft ? -30 * mapScale : arenaW + 30 * mapScale;
             const laneFrac = (sc + 0.5) / sawCount;
-            const targetY = arenaH * (0.16 + 0.68 * laneFrac);
+            const targetY = arenaH * (0.06 + 0.88 * laneFrac);
             const sawSpd = fromLeft ? sawBaseSpd : -sawBaseSpd;
 
             oneMinBullets.push({
@@ -83780,25 +83875,44 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         const warnFrac = Math.min(1, b.warnTimer / Math.max(0.05, b.warnMax || b.warnTimer));
         const spd = Math.hypot(b.vx, b.vy);
         if (spd > 1) {
-          const guideLen = Math.min(Math.max(gw, gh) * 0.65, 320 * uiScale);
+          const isLongWarn = !!b.longTelegraph;
+          const guideLen = isLongWarn ? Math.hypot(gw, gh) : Math.min(Math.max(gw, gh) * 0.65, 320 * uiScale);
+          const dx = (b.vx / spd) * guideLen;
+          const dy = (b.vy / spd) * guideLen;
           targetCtx.save();
-          targetCtx.strokeStyle = b.color;
-          targetCtx.globalAlpha = 0.36;
-          targetCtx.lineWidth = 1.8 * uiScale;
-          targetCtx.setLineDash([7 * uiScale, 7 * uiScale]);
+          if (isLongWarn) {
+            targetCtx.strokeStyle = b.color;
+            targetCtx.globalAlpha = 0.16 + (1 - warnFrac) * 0.22;
+            targetCtx.lineWidth = Math.max(5 * uiScale, r * 1.15);
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, 0);
+            targetCtx.lineTo(dx, dy);
+            targetCtx.stroke();
+          }
+          targetCtx.strokeStyle = isLongWarn ? "#fff4dc" : b.color;
+          targetCtx.globalAlpha = isLongWarn ? (0.48 + (1 - warnFrac) * 0.34) : 0.36;
+          targetCtx.lineWidth = (isLongWarn ? 2.1 : 1.8) * uiScale;
+          targetCtx.setLineDash(isLongWarn ? [10 * uiScale, 6 * uiScale] : [7 * uiScale, 7 * uiScale]);
           targetCtx.beginPath();
           targetCtx.moveTo(0, 0);
-          targetCtx.lineTo((b.vx / spd) * guideLen, (b.vy / spd) * guideLen);
+          targetCtx.lineTo(dx, dy);
           targetCtx.stroke();
           targetCtx.setLineDash([]);
           targetCtx.restore();
         }
-        targetCtx.strokeStyle = "#ffffff";
-        targetCtx.lineWidth = 1.8 * uiScale;
-        targetCtx.globalAlpha = 0.82;
+        targetCtx.strokeStyle = b.longTelegraph ? "#ffefbf" : "#ffffff";
+        targetCtx.lineWidth = (b.longTelegraph ? 2.3 : 1.8) * uiScale;
+        targetCtx.globalAlpha = b.longTelegraph ? 0.9 : 0.82;
         targetCtx.beginPath();
-        targetCtx.arc(0, 0, Math.max(4, r * (1.2 + warnFrac * 1.1)), 0, Math.PI * 2);
+        targetCtx.arc(0, 0, Math.max(4, r * (1.2 + warnFrac * (b.longTelegraph ? 1.55 : 1.1))), 0, Math.PI * 2);
         targetCtx.stroke();
+        if (b.longTelegraph) {
+          targetCtx.fillStyle = b.color;
+          targetCtx.globalAlpha = 0.5 + (1 - warnFrac) * 0.45;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(3, r * 0.55), 0, Math.PI * 2);
+          targetCtx.fill();
+        }
         targetCtx.globalAlpha = 0.55;
       } else if (b.vx !== 0 || b.vy !== 0) {
         const spd = Math.hypot(b.vx, b.vy);
