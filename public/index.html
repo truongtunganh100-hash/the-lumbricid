@@ -74641,19 +74641,36 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const st = VOLCANO_ERUPT_STAGES[oneMinStageIdx] || VOLCANO_ERUPT_STAGES[0];
           const vShp = ["seismicSpike", "pWaveDart", "tephraRock", "gasCloud", "magmaBomb", "pWaveDart", "slagShard", "slagShard", "seismicSpike", "magmaBomb"][oneMinStageIdx] || "seismicSpike";
           const dScale = (cfg.densityMult || 0.85) * Math.pow(Math.max(1.0, mapScale), 0.52);
-          if (oneMinStageIdx >= 6 || latestIdx % 2 === 0) {
-            const cnt = Math.max(1, Math.min(7, Math.round((isDownbeat ? 3.5 : 2.2) * dScale)));
+          // Wavefront-aligned concentric bar ring at Stage 2+ downbeats
+          if (isDownbeat && oneMinStageIdx >= 2) {
+            const ringN = Math.max(2, Math.min(8, Math.round(4.4 * dScale)));
+            const angOff = latestIdx * 0.32;
+            const rsx = (latestIdx % 8 === 0) ? arenaW * 0.5 : (hx < arenaW * 0.5 ? arenaW - pad : pad);
+            for (let r = 0; r < ringN; r++) {
+              const ra = angOff + (r * Math.PI * 2) / ringN;
+              oneMinBullets.push({
+                x: rsx, y: arenaH * 0.5,
+                vx: Math.cos(ra) * 168 * speedMult, vy: Math.sin(ra) * 168 * speedMult,
+                radius: 13.0 * bulletSizeMult,
+                color: (r % 2 === 0) ? st.accent2 : st.color, glow: "#ffffff",
+                shape: vShp, rot: ra + Math.PI / 2, rotSpeed: 0,
+                warnTimer: 0.15, warnMax: 0.15, spawnGrace: 0.16, life: 3.8
+              });
+            }
+          }
+          if (oneMinStageIdx >= 4 || latestIdx % 2 === 0) {
+            const cnt = Math.max(1, Math.min(7, Math.round((isDownbeat ? 3.8 : 2.5) * dScale)));
             for (let j = 0; j < cnt; j++) {
               const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.14 + (j / (cnt - 1)) * 0.72);
               const fromLeft = ((latestIdx + j) % 2 === 0);
               oneMinBullets.push({
                 x: fromLeft ? pad : arenaW - pad, y: sy,
                 vx: (fromLeft ? 1 : -1) * (isDownbeat ? 196 : 168) * speedMult,
-                vy: (j % 2 === 0 ? 1 : -1) * 22 * speedMult,
+                vy: (j % 2 === 0 ? 1 : -1) * 24 * speedMult,
                 radius: 13.0 * bulletSizeMult,
                 color: (j % 2 === 0) ? st.color : st.accent2, glow: "#ffffff",
                 shape: vShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
-                warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 3.8
+                warnTimer: 0.13, warnMax: 0.13, spawnGrace: 0.15, life: 3.8
               });
             }
           }
@@ -74686,8 +74703,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             }
           } else if (wv.kind === "sWave") {
             const frontX = wv.x + (wv.x2 - wv.x) * wv.progress;
-            const sy = wv.y + Math.sin(wv.progress * wv.freq * Math.PI + wv.phase) * wv.amp;
-            if (Math.abs(hx - frontX) <= wv.bandWidth * 1.4 && Math.abs(hy - sy) <= wv.amp * 0.72 + wv.bandWidth * 0.6) hit = true;
+            const tailX = wv.x + (wv.x2 - wv.x) * Math.max(0, wv.progress - 0.36);
+            const minX = Math.min(frontX, tailX), maxX = Math.max(frontX, tailX);
+            if (hx >= minX - wv.bandWidth && hx <= maxX + wv.bandWidth) {
+              const fracAtH = (hx - wv.x) / ((wv.x2 - wv.x) || 1);
+              const sy = wv.y + Math.sin(fracAtH * wv.freq * Math.PI + wv.phase) * wv.amp;
+              if (Math.abs(hy - sy) <= wv.bandWidth * 0.75 + 4 * mapScale) hit = true;
+            }
           } else if (wv.kind === "bulgeLift") {
             const distX = (hx - wv.x) / Math.max(20, wv.bulgeSigma);
             const domeH = wv.bulgePeak * Math.sin(Math.min(1, wv.progress * 1.25) * Math.PI * 0.5) * Math.exp(-0.5 * distX * distX);
@@ -75108,43 +75130,43 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (beatStep === 2 || beatStep === 12 || beatStep === 22) {
           pushMathBeam({
             kind: "weierstrassBolt",
-            x: 16 * mapScale, y: arenaH * (beatStep === 12 ? 0.66 : 0.34),
-            x2: arenaW - 16 * mapScale, y2: arenaH * (beatStep === 12 ? 0.34 : 0.66),
-            pathWidth: 12 * mapScale, fractalAmp: 38 * mapScale,
-            burstCount: Math.max(3, Math.min(7, bCnt(4.5))),
-            burstSpd: 185 * speedMult, burstRadius: 13.5 * bulletSizeMult,
+            x: 16 * mapScale, y: arenaH * (beatStep === 12 ? 0.68 : 0.32),
+            x2: arenaW - 16 * mapScale, y2: arenaH * (beatStep === 12 ? 0.32 : 0.68),
+            pathWidth: 12 * mapScale, fractalAmp: 34 * mapScale,
+            burstCount: Math.max(2, Math.min(6, bCnt(4.2))),
+            burstSpd: 178 * speedMult, burstRadius: 13.5 * bulletSizeMult,
             color: "#22c55e", accent2: "#38bdf8",
-            warnDur: 0.34, activeDur: 0.85
+            warnDur: 0.38, activeDur: 0.85
           });
         }
-        if (beatStep === 6 || beatStep === 16 || beatStep === 26) {
+        if (beatStep === 7 || beatStep === 17 || beatStep === 26) {
           [-1, 1].forEach(side => {
             pushMathBeam({
               kind: "diracSpike",
-              x: cx + side * arenaW * 0.24, y: arenaH, x2: cx + side * arenaW * 0.24, y2: 16 * mapScale,
-              pathWidth: 12 * mapScale,
-              burstCount: Math.max(2, Math.min(6, bCnt(3.6))),
-              burstSpd: 182 * speedMult, burstRadius: 13.5 * bulletSizeMult,
+              x: cx + side * arenaW * 0.28, y: arenaH, x2: cx + side * arenaW * 0.28, y2: 16 * mapScale,
+              pathWidth: 11.5 * mapScale,
+              burstCount: Math.max(2, Math.min(5, bCnt(3.6))),
+              burstSpd: 176 * speedMult, burstRadius: 13.5 * bulletSizeMult,
               color: "#38bdf8", accent2: "#22c55e",
-              warnDur: 0.34, activeDur: 0.65
+              warnDur: 0.36, activeDur: 0.62
             });
           });
         }
         if (beatStep % 4 === 0) {
-          const bossN = Math.max(3, Math.min(9, bCnt(5.0)));
+          const bossN = Math.max(3, Math.min(9, bCnt(4.8)));
           const shps = ["fractalNode", "deltaNeedle", "fmWavelet", "squareBit"];
           for (let i = 0; i < bossN; i++) {
             const a = (i * Math.PI * 2) / bossN + beatStep * 0.4;
             const isGreen = (i % 2 === 0);
             oneMinBullets.push({
               x: cx + Math.cos(a) * 24 * mapScale, y: cy + Math.sin(a) * 24 * mapScale,
-              vx: Math.cos(a) * 195 * speedMult, vy: Math.sin(a) * 195 * speedMult,
+              vx: Math.cos(a) * 188 * speedMult, vy: Math.sin(a) * 188 * speedMult,
               radius: 14.5 * bulletSizeMult,
               color: isGreen ? "#22c55e" : "#38bdf8", glow: "#ffffff",
               shape: shps[i % shps.length],
               rot: a + Math.PI / 2, rotSpeed: isGreen ? 5.0 : 0,
-              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
-              isHardmathCustom: true, isWeierstrassJagged: isGreen, jagFreq: 13, jagAmp: 46 * speedMult, jagPhase: i
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.16, life: 4.0,
+              isHardmathCustom: true, isWeierstrassJagged: isGreen, jagFreq: 13, jagAmp: 44 * speedMult, jagPhase: i
             });
           }
         }
@@ -75237,12 +75259,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
               const fromLeft = ((latestIdx + j) % 2 === 0);
               oneMinBullets.push({
                 x: fromLeft ? pad : arenaW - pad, y: sy,
-                vx: (fromLeft ? 1 : -1) * (oneMinMathDoubleBoss ? 225 : (isDownbeat ? 198 : 172)) * speedMult,
-                vy: (j % 2 === 0 ? 1 : -1) * 26 * speedMult,
+                vx: (fromLeft ? 1 : -1) * (oneMinMathDoubleBoss ? 212 : (isDownbeat ? 196 : 172)) * speedMult,
+                vy: (j % 2 === 0 ? 1 : -1) * 24 * speedMult,
                 radius: 13.0 * bulletSizeMult,
                 color: (j % 2 === 0) ? st.color : st.accent2, glow: "#ffffff",
                 shape: mShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
-                warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 3.8
+                warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.16, life: 3.8
               });
             }
           }
@@ -81296,6 +81318,28 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.fill();
       targetCtx.stroke();
 
+      // Subterranean Magma Conduit Vein Rising from Bottom Center into Crater
+      const conduitW = (10 + heatFrac * 12 + bp * 5) * uiScale;
+      targetCtx.fillStyle = `rgba(249, 115, 22, ${(0.12 + heatFrac * 0.34 + bp * 0.10).toFixed(3)})`;
+      targetCtx.fillRect(cx - conduitW * 0.5, peakY + 4 * uiScale, conduitW, baseH - peakY - 4 * uiScale);
+      if (heatFrac > 0.3) {
+        targetCtx.fillStyle = `rgba(254, 240, 138, ${(heatFrac * 0.42).toFixed(3)})`;
+        targetCtx.fillRect(cx - conduitW * 0.18, peakY + 4 * uiScale, conduitW * 0.36, baseH - peakY - 4 * uiScale);
+      }
+
+      // Station 67 CRT Phosphor Oscilloscope Grid & Scanline in Lower Band
+      targetCtx.strokeStyle = (oneMinStageIdx >= 7) ? "rgba(239, 68, 68, 0.08)" : "rgba(74, 222, 128, 0.08)";
+      targetCtx.lineWidth = 1.0 * uiScale;
+      const crtStep = 34 * uiScale;
+      targetCtx.beginPath();
+      for (let gx = (cx % crtStep); gx < gw; gx += crtStep) {
+        targetCtx.moveTo(gx, gh * 0.36); targetCtx.lineTo(gx, baseH);
+      }
+      for (let gy = gh * 0.36; gy <= baseH; gy += crtStep) {
+        targetCtx.moveTo(0, gy); targetCtx.lineTo(gw, gy);
+      }
+      targetCtx.stroke();
+
       // Glowing Caldera Crown Rim
       targetCtx.strokeStyle = (oneMinStageIdx >= 7) ? "#fef08a" : "#f97316";
       targetCtx.lineWidth = (2.6 + bp * 1.8) * uiScale;
@@ -81303,6 +81347,19 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.moveTo(cx - 28 * uiScale, peakY);
       targetCtx.lineTo(cx + 28 * uiScale, peakY);
       targetCtx.stroke();
+
+      // Right-Frame Pressure Indicator LEDs (Green -> Amber -> Red)
+      [0, 1, 2].forEach(ledIdx => {
+        const ly = gh * 0.36 + ledIdx * 18 * uiScale;
+        const lit = (ledIdx === 0 && oneMinStageIdx <= 2) || (ledIdx === 1 && oneMinStageIdx >= 3 && oneMinStageIdx <= 5) || (ledIdx === 2 && oneMinStageIdx >= 6);
+        const ledCol = ["#4ade80", "#facc15", "#ef4444"][ledIdx];
+        targetCtx.fillStyle = lit ? ledCol : "rgba(255,255,255,0.12)";
+        targetCtx.globalAlpha = lit ? (0.72 + bp * 0.25) : 0.25;
+        targetCtx.beginPath();
+        targetCtx.arc(gw - 16 * uiScale, ly, (lit ? 4.5 : 3.2) * uiScale, 0, Math.PI * 2);
+        targetCtx.fill();
+      });
+      targetCtx.globalAlpha = 1;
 
       // Evacuating Coastal Town Lights (31,000 -> 0 dots fade as population evacuates!)
       const lightRatio = Math.max(0, Math.min(1, (oneMinVolcanoPeople || 0) / 31000));
@@ -81406,17 +81463,32 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.moveTo(wv.x, wv.y); targetCtx.lineTo(wv.x2, wv.y2);
           targetCtx.stroke();
         } else {
-          const frontX = wv.x + (wv.x2 - wv.x) * (wv.progress || 0);
-          const sy = wv.y + Math.sin((wv.progress || 0) * wv.freq * Math.PI + wv.phase) * wv.amp;
+          // Full rolling sinusoidal shear S-Wave crest + bright glowing head
+          const prog = wv.progress || 0;
+          const tailProg = Math.max(0, prog - 0.36);
+          const segs = isGfxUltraLow ? 10 : 22;
+          targetCtx.lineCap = "round";
+          targetCtx.lineJoin = "round";
           targetCtx.strokeStyle = wv.color;
-          targetCtx.globalAlpha = isActive ? 0.85 : 0.20;
-          targetCtx.lineWidth = wv.bandWidth * 0.65;
+          targetCtx.globalAlpha = isActive ? 0.88 : 0.22;
+          targetCtx.lineWidth = wv.bandWidth * 0.92;
           targetCtx.beginPath();
-          targetCtx.arc(frontX, sy, wv.amp * 0.55, 0, Math.PI * 2);
+          for (let k = 0; k <= segs; k++) {
+            const p = tailProg + (prog - tailProg) * (k / segs);
+            const sx = wv.x + (wv.x2 - wv.x) * p;
+            const sy = wv.y + Math.sin(p * wv.freq * Math.PI + wv.phase) * wv.amp;
+            if (k === 0) targetCtx.moveTo(sx, sy);
+            else targetCtx.lineTo(sx, sy);
+          }
           targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = Math.max(2, wv.bandWidth * 0.32);
+          targetCtx.stroke();
+          const frontX = wv.x + (wv.x2 - wv.x) * prog;
+          const frontY = wv.y + Math.sin(prog * wv.freq * Math.PI + wv.phase) * wv.amp;
           targetCtx.fillStyle = "#ffffff";
           targetCtx.beginPath();
-          targetCtx.arc(frontX, sy, wv.bandWidth * 0.45, 0, Math.PI * 2);
+          targetCtx.arc(frontX, frontY, wv.bandWidth * 0.55, 0, Math.PI * 2);
           targetCtx.fill();
         }
       } else if (wv.kind === "bulgeLift") {
@@ -81451,7 +81523,18 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.globalAlpha = isActive ? 0.90 : 0.22;
           targetCtx.lineWidth = wv.bandWidth;
           targetCtx.beginPath();
-          targetCtx.moveTo(wv.x, wv.y); targetCtx.lineTo(ex, wv.y2);
+          if (wv.kind === "roarTremor" && !isGfxUltraLow) {
+            const segs = 14;
+            for (let k = 0; k <= segs; k++) {
+              const t = k / segs;
+              const px = wv.x + (ex - wv.x) * t;
+              const py = wv.y + (wv.y2 - wv.y) * t + Math.sin(t * Math.PI * wv.freq + wv.phase * 2) * wv.amp * 0.35;
+              if (k === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            }
+          } else {
+            targetCtx.moveTo(wv.x, wv.y); targetCtx.lineTo(ex, wv.y2);
+          }
           targetCtx.stroke();
           targetCtx.strokeStyle = "#ffffff";
           targetCtx.lineWidth = Math.max(2, wv.bandWidth * 0.30);
@@ -81530,9 +81613,34 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const bp = Math.max(0, Math.min(1, oneMinMathBeatPulse || 0));
     const stCol = stage.color || "#38bdf8";
 
-    // 1. Clean Vector Cartesian Axes + Rotating Atomic Orbital Ellipses (@the.lab67)
+    // 1. Clean Vector Cartesian Axes + Graph Paper (Light Mode) + Side EQ Spectrum + Orbitals
     if (!isGfxUltraLow) {
-      const axisCol = isLight ? "rgba(15, 23, 42, 0.22)" : "rgba(255, 255, 255, 0.14)";
+      if (isLight) {
+        // Technical Graph Paper Grid for Stage 4 Light Mode Invert
+        targetCtx.strokeStyle = "rgba(37, 99, 235, 0.09)";
+        targetCtx.lineWidth = 1.0 * uiScale;
+        const gStep = 40 * uiScale;
+        targetCtx.beginPath();
+        for (let gx = (cx % gStep); gx < gw; gx += gStep) {
+          targetCtx.moveTo(gx, 0); targetCtx.lineTo(gx, gh);
+        }
+        for (let gy = (cy % gStep); gy < gh; gy += gStep) {
+          targetCtx.moveTo(0, gy); targetCtx.lineTo(gw, gy);
+        }
+        targetCtx.stroke();
+      } else if (oneMinStageIdx === 4) {
+        // Wavefolder Reflection Portals at y = 22% and y = 78%
+        targetCtx.strokeStyle = "rgba(251, 191, 36, 0.34)";
+        targetCtx.lineWidth = 1.8 * uiScale;
+        targetCtx.setLineDash([8 * uiScale, 6 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, gh * 0.22); targetCtx.lineTo(gw, gh * 0.22);
+        targetCtx.moveTo(0, gh * 0.78); targetCtx.lineTo(gw, gh * 0.78);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+      }
+
+      const axisCol = isLight ? "rgba(15, 23, 42, 0.26)" : "rgba(255, 255, 255, 0.14)";
       targetCtx.strokeStyle = axisCol;
       targetCtx.lineWidth = 1.4 * uiScale;
       targetCtx.beginPath();
@@ -81551,8 +81659,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       }
       targetCtx.stroke();
 
+      // Symmetrical Side Audio Spectrum EQ Bars pulsing at 150 BPM
+      const eqCount = 8;
+      for (let b = 0; b < eqCount; b++) {
+        const ey = gh * (0.20 + (b / (eqCount - 1)) * 0.60);
+        const wAmp = (6 + 16 * bp * Math.abs(Math.sin(oneMinPlayTime * 6 + b * 0.7))) * uiScale;
+        targetCtx.fillStyle = isLight ? "rgba(37, 99, 235, 0.18)" : stage.color;
+        targetCtx.globalAlpha = isLight ? 0.55 : (0.14 + bp * 0.16);
+        targetCtx.fillRect(6 * uiScale, ey - 3 * uiScale, wAmp, 6 * uiScale);
+        targetCtx.fillRect(gw - 6 * uiScale - wAmp, ey - 3 * uiScale, wAmp, 6 * uiScale);
+      }
+      targetCtx.globalAlpha = 1;
+
       // 3 Rotating Atomic Orbitals in center
-      targetCtx.strokeStyle = isLight ? "rgba(37, 99, 235, 0.18)" : `rgba(255, 255, 255, ${(0.08 + bp * 0.08).toFixed(3)})`;
+      targetCtx.strokeStyle = isLight ? "rgba(37, 99, 235, 0.20)" : `rgba(255, 255, 255, ${(0.08 + bp * 0.08).toFixed(3)})`;
       targetCtx.lineWidth = (1.5 + bp * 0.8) * uiScale;
       const orbR = Math.min(gw, gh) * (0.28 + bp * 0.02);
       for (let o = 0; o < 3; o++) {
@@ -81563,6 +81683,13 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.ellipse(0, 0, orbR, orbR * 0.38, 0, 0, Math.PI * 2);
         targetCtx.stroke();
         targetCtx.restore();
+      }
+
+      // Stage 10 Beat-8 2X Overdrive Outer Frame Glow
+      if (oneMinMathDoubleBoss) {
+        targetCtx.strokeStyle = (Math.floor(oneMinPlayTime * 16) % 2 === 0) ? "rgba(34, 197, 94, 0.45)" : "rgba(56, 189, 248, 0.45)";
+        targetCtx.lineWidth = (4 + bp * 3) * uiScale;
+        targetCtx.strokeRect(4 * uiScale, 4 * uiScale, gw - 8 * uiScale, gh - 8 * uiScale);
       }
     }
 
@@ -81641,6 +81768,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
       } else if (bm.kind === "acidStep") {
         const yCur = isWarn ? bm.y : (bm.y + bm.dropDist * (bm.progress || 0));
+        if (!isWarn && isActive && !isGfxUltraLow) {
+          targetCtx.fillStyle = "rgba(253, 224, 71, 0.18)";
+          targetCtx.fillRect(bm.x - bm.w * 0.48, bm.y, bm.w * 0.96, Math.max(0, yCur - bm.y));
+        }
         targetCtx.fillStyle = isWarn ? "rgba(253, 224, 71, 0.25)" : bm.color;
         targetCtx.globalAlpha = isWarn ? 0.75 : (isActive ? 0.92 : 0.20);
         targetCtx.fillRect(bm.x - bm.w * 0.5, yCur - bm.pathWidth * 0.5, bm.w, bm.pathWidth);
@@ -81704,11 +81835,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         for (let s = 0; s < zn.gateCols; s++) {
           const sx = s * slotW;
           if (s === zn.openSlot) {
-            targetCtx.strokeStyle = "rgba(74, 222, 128, 0.55)";
-            targetCtx.lineWidth = 2.0 * uiScale;
+            targetCtx.strokeStyle = "rgba(74, 222, 128, 0.72)";
+            targetCtx.lineWidth = 2.2 * uiScale;
             targetCtx.setLineDash([5 * uiScale, 5 * uiScale]);
             targetCtx.strokeRect(sx + 4 * uiScale, topY, slotW - 8 * uiScale, barH);
             targetCtx.setLineDash([]);
+            // Safe slot neon directional chevron inside open lane
+            const laneCx = sx + slotW * 0.5;
+            targetCtx.strokeStyle = "#4ade80";
+            targetCtx.lineWidth = 2.6 * uiScale;
+            targetCtx.beginPath();
+            targetCtx.moveTo(laneCx - 12 * uiScale, zn.y + 6 * uiScale);
+            targetCtx.lineTo(laneCx, zn.y - 8 * uiScale);
+            targetCtx.lineTo(laneCx + 12 * uiScale, zn.y + 6 * uiScale);
+            targetCtx.stroke();
           } else {
             targetCtx.fillStyle = isWarn ? "rgba(232, 121, 249, 0.16)" : (isActive ? "rgba(232, 121, 249, 0.42)" : "rgba(232, 121, 249, 0.12)");
             targetCtx.fillRect(sx + 3 * uiScale, topY, slotW - 6 * uiScale, barH);
@@ -81717,6 +81857,20 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             if (isWarn) targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
             targetCtx.strokeRect(sx + 3 * uiScale, topY, slotW - 6 * uiScale, barH);
             targetCtx.setLineDash([]);
+            // Sgn square wave motif inside closed gate barriers
+            if (!isGfxUltraLow) {
+              const bx = sx + slotW * 0.5;
+              targetCtx.strokeStyle = "rgba(255,255,255,0.45)";
+              targetCtx.lineWidth = 1.6 * uiScale;
+              targetCtx.beginPath();
+              targetCtx.moveTo(bx - 16 * uiScale, zn.y + 8 * uiScale);
+              targetCtx.lineTo(bx - 8 * uiScale, zn.y + 8 * uiScale);
+              targetCtx.lineTo(bx - 8 * uiScale, zn.y - 8 * uiScale);
+              targetCtx.lineTo(bx + 8 * uiScale, zn.y - 8 * uiScale);
+              targetCtx.lineTo(bx + 8 * uiScale, zn.y + 8 * uiScale);
+              targetCtx.lineTo(bx + 16 * uiScale, zn.y + 8 * uiScale);
+              targetCtx.stroke();
+            }
           }
         }
       } else if (zn.kind === "gaussBell") {
@@ -81982,6 +82136,21 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
       }
       targetCtx.stroke();
+
+      // Hardmath Stage 10 ("2+7") overlays secondary Blue Dirac Delta Impulse graph over Green Weierstrass!
+      if (oneMinLevel === "hardmath" && oneMinStageIdx === 9) {
+        targetCtx.strokeStyle = isGfxHigh ? "rgba(56, 189, 248, 0.55)" : "rgba(56, 189, 248, 0.35)";
+        targetCtx.lineWidth = 1.8 * starScale;
+        targetCtx.beginPath();
+        for (let i = 0; i <= waveSegments; i++) {
+          const xVal = (i / waveSegments) * 4;
+          const diracY = evalHardmathStageWave(1, xVal);
+          const px = waveStartX + (i / waveSegments) * wavePlotW;
+          const py = waveMidY + (0.5 - diracY) * waveAmp;
+          if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
+        }
+        targetCtx.stroke();
+      }
 
       // Scanning Probe Bead tracking active beat progress
       const probeX = waveStartX + oneMinStageProgress * wavePlotW;
