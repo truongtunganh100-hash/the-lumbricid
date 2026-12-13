@@ -46058,12 +46058,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           joystickActive = false;
           joystickTouchId = null;
           joystickCurrentDir = { dx: 0, dy: 0 };
-          // Chế độ 1 Mins: Không đột ngột dừng chết giun ở tốc độ 0 khi nhấc ngón tay, giun tiếp tục bò mượt mà theo hướng cuối!
+          // Chế độ Fast Beat: Chỉ di chuyển khi người chơi đang giữ phím / joystick / D-pad, nhả ra là dừng ngay ở mọi độ khó
           joystickStick.classList.add("joystick-releasing");
           joystickStick.style.transform = `translate(0px, 0px)`;
           if (isOneMinMode) {
             joystickZone.style.opacity = "0.78";
-            if (oneMinDifficulty === "easy") updateOneMinDirection(0, 0);
+            updateOneMinDirection(0, 0);
           } else {
             joystickZone.classList.remove("joystick-visible");
             setTimeout(() => {
@@ -46742,6 +46742,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         } else if (activeDpadBtn) {
           activeDpadBtn.classList.remove("pressed");
           activeDpadBtn = null;
+          if (typeof isOneMinMode !== "undefined" && isOneMinMode) {
+            updateOneMinDirection(0, 0);
+          }
         }
       }
       function clearActiveDpad() {
@@ -46749,7 +46752,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           activeDpadBtn.classList.remove("pressed");
           activeDpadBtn = null;
         }
-        if (typeof isOneMinMode !== "undefined" && isOneMinMode && oneMinDifficulty === "easy") {
+        if (typeof isOneMinMode !== "undefined" && isOneMinMode) {
           updateOneMinDirection(0, 0);
         }
       }
@@ -67708,17 +67711,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     });
   }
 
-  // Direction & Dash Handlers (Manual movement - JS&B style)
+  // Direction & Dash Handlers (Press-to-move across all difficulties: stops cleanly on release)
   function updateOneMinDirection(dx, dy) {
     if (!isOneMinMode || isMenuMode || gameOver || gameWin || isPaused) return;
     if (oneMinState === "dying" || oneMinState === "victory") return;
     if (dx === 0 && dy === 0) {
-      if (oneMinDifficulty === "easy") {
-        oneMinMoving = false;
-        worm.dir = { x: 0, y: 0 };
-        worm.nextDir = { x: 0, y: 0 };
-        moveCounter = 0;
-      }
+      oneMinMoving = false;
+      worm.dir = { x: 0, y: 0 };
+      worm.nextDir = { x: 0, y: 0 };
+      moveCounter = 0;
       return;
     }
     oneMinMoving = true;
@@ -76704,7 +76705,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // Timers
     if (oneMinInvincibleTimer > 0) oneMinInvincibleTimer = Math.max(0, oneMinInvincibleTimer - dt);
-    if (oneMinDashTimer > 0) oneMinDashTimer = Math.max(0, oneMinDashTimer - dt);
+    if (oneMinDashTimer > 0) {
+      oneMinDashTimer = Math.max(0, oneMinDashTimer - dt);
+      if (oneMinDashTimer <= 0 && !(typeof joystickActive !== "undefined" && joystickActive) && !(typeof activeDpadBtn !== "undefined" && activeDpadBtn)) {
+        if (typeof updateKeyboardDirection === "function") updateKeyboardDirection();
+      }
+    }
     if (typeof dashPunchTimer === "number" && dashPunchTimer > 0) dashPunchTimer = Math.max(0, dashPunchTimer - dt);
     if (oneMinDashCooldown > 0) oneMinDashCooldown = Math.max(0, oneMinDashCooldown - dt);
     if (oneMinScreenFlash > 0) oneMinScreenFlash = Math.max(0, oneMinScreenFlash - dt * 3.5);
