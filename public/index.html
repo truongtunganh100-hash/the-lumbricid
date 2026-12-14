@@ -2803,6 +2803,17 @@
       border: 2px solid #38bdf8 !important;
       box-shadow: 0 0 24px rgba(168, 85, 247, 0.52) !important;
     }
+    #panel-fastbeat #btn-fastbeat-level-synth4waves {
+      background: linear-gradient(145deg, rgba(18, 12, 10, 0.98) 0%, rgba(15, 76, 92, 0.92) 52%, rgba(217, 119, 6, 0.82) 100%) !important;
+      border: 2px solid #22d3ee !important;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.48) !important;
+    }
+    @media (min-width: 640px) and (orientation: landscape) {
+      #panel-fastbeat .fastbeat-level-card:last-child:nth-child(3n + 1) {
+        grid-column: 1 / -1;
+        min-height: 54px;
+      }
+    }
     #panel-fastbeat .fastbeat-lvl-badge {
       font-size: 9px;
       font-weight: 900;
@@ -2844,6 +2855,10 @@
     #panel-fastbeat #btn-fastbeat-level-hardmath .fastbeat-lvl-badge {
       background: linear-gradient(90deg, #c084fc 0%, #38bdf8 48%, #22c55e 100%);
       color: #070312;
+    }
+    #panel-fastbeat #btn-fastbeat-level-synth4waves .fastbeat-lvl-badge {
+      background: linear-gradient(90deg, #22d3ee 0%, #34d399 35%, #facc15 70%, #f97316 100%);
+      color: #061214;
     }
     #panel-fastbeat .fastbeat-lvl-title {
       font-size: 12px;
@@ -18362,6 +18377,10 @@
             <button id="btn-fastbeat-level-hardmath" class="menu-btn fastbeat-level-card" type="button">
               <span class="fastbeat-lvl-badge">LEVEL 09 · 64S · 150 BPM</span>
               <span class="fastbeat-lvl-title">📐 MATH FUNCTIONS GO HARD</span>
+            </button>
+            <button id="btn-fastbeat-level-synth4waves" class="menu-btn fastbeat-level-card" type="button">
+              <span class="fastbeat-lvl-badge">LEVEL 10 · 63.4S · 145 BPM</span>
+              <span class="fastbeat-lvl-title">🎛️ HOW ELECTRONIC SOUND IS MADE</span>
             </button>
           </div>
           <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI SẢNH CHÍNH</button>
@@ -65515,6 +65534,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   let oneMinMathBeatIdx = -1;
   let oneMinMathBeatPulse = 0;
   let oneMinMathDoubleBoss = false;
+  let oneMinSynthBeams = [];
+  let oneMinSynthNodes = [];
+  let oneMinSynthBeatIdx = -1;
+  let oneMinSynthBeatPulse = 0;
+  let oneMinSynthLoad = 0.25;
+  let oneMinSynthKnob = "4 WAVES";
+  let oneMinSynthActiveWaves = 4;
+  let oneMinSynthJumpFlash = 0;
   let oneMinZombieNodeIdSeq = 1;
 
   // Difficulty Presets (Balanced speed, HP & density scaling across all 4 tiers)
@@ -66168,6 +66195,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
+
   // =========================================================================
   // LEVEL 5 CONFIG & WAVEFORMS ("HOW A PLANE CRASHES" - FL370 Cockpit Telemetry)
   // 10 Authentic Stages @ 6.70s per stage = 67.0s total (zero word overlaps)
@@ -66343,6 +66371,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
+
   // =========================================================================
   // LEVEL 6 CONFIG & WAVEFORMS ("DEADLIEST ANIMALS ON EARTH" - 73.5s)
   // Exact Musical Segments: 5.50s Intro + 8 x 7.50s Species + 8.00s Twist Finale
@@ -66504,6 +66533,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
+
   // =========================================================================
   // LEVEL 7 CONFIG & WAVEFORMS ("WHY MOSQUITOES PICK YOU" - 63.8s · 128 BPM)
   // Exact Sensory Timeline Locked to Audio Spikes & Chamber Counter Escalation
@@ -66632,6 +66662,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
+
   // =========================================================================
   // LEVEL 8 TIMELINE: "HOW A VOLCANO ERUPTS" (67.0S · 143.0 BPM · STATION 67)
   // =========================================================================
@@ -66667,6 +66698,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       default: return 0.5;
     }
   }
+
 
   // =========================================================================
   // LEVEL 9 TIMELINE: "MATH FUNCTIONS THAT GO HARD" (64.0S · 150 BPM HARDBASS)
@@ -66712,6 +66744,55 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         const dirac = Math.exp(-Math.pow(((u * 3) % 1 - 0.5) * 16, 2));
         return Math.max(0.06, Math.min(0.94, 0.5 - w * 0.22 - dirac * 0.25));
       }
+      default: return 0.5;
+    }
+  }
+
+
+  // =========================================================================
+  // LEVEL 10 TIMELINE: "HOW ELECTRONIC SOUND IS MADE" (63.4S · 145 BPM · 4 WAVES)
+  // Beat Jumps after every musical wave/effect patch transition!
+  // =========================================================================
+  const SYNTH_STAGE_BOUNDS = [0.0, 6.62, 13.24, 19.86, 26.48, 33.10, 39.72, 46.34, 49.65, 59.59, 63.40];
+  const SYNTH_BEAT_TIMES = Array.from({ length: 153 }, (_, i) => Number(((i + 1) * (60 / 145)).toFixed(3)));
+  const SYNTH_4WAVES_STAGES = [
+    { id: "4→1 WAVE", tag: "4 WAVES", color: "#22d3ee", accent2: "#facc15", midiRoot: 50, chordOffsets: [0, 4, 7, 11] },
+    { id: "SINE + WOBBLE", tag: "UFO LFO", color: "#06b6d4", accent2: "#a5f3fc", midiRoot: 52, chordOffsets: [0, 3, 7, 10] },
+    { id: "TRI + 16STEPS", tag: "8-BIT", color: "#34d399", accent2: "#bbf7d0", midiRoot: 53, chordOffsets: [0, 5, 7, 12] },
+    { id: "SQR + RANDOM", tag: "COMP", color: "#60a5fa", accent2: "#e0f2fe", midiRoot: 55, chordOffsets: [0, 3, 6, 10] },
+    { id: "SAW + FILTER", tag: "BRAAM", color: "#fb923c", accent2: "#fef08a", midiRoot: 48, chordOffsets: [0, 1, 7, 10] },
+    { id: "SINE × 9 ORGAN", tag: "ORGAN", color: "#4ade80", accent2: "#fde047", midiRoot: 55, chordOffsets: [0, 4, 7, 10, 14] },
+    { id: "PITCH DROP", tag: "LASER", color: "#facc15", accent2: "#22d3ee", midiRoot: 57, chordOffsets: [0, 3, 7, 11] },
+    { id: "2 OF 4 MIX", tag: "2 OF 4", color: "#2dd4bf", accent2: "#a7f3d0", midiRoot: 52, chordOffsets: [0, 4, 7, 12] },
+    { id: "3 OF 4 + FX!", tag: "FX JUMP", color: "#f43f5e", accent2: "#facc15", midiRoot: 50, chordOffsets: [0, 2, 7, 10] },
+    { id: "ALL 4 AT ONCE", tag: "OVERDRIVE", color: "#ef4444", accent2: "#22d3ee", midiRoot: 48, chordOffsets: [0, 4, 7, 11, 14] }
+  ];
+
+  function evalSynthStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const p = u / 4;
+    const s = Math.sin(u * Math.PI * 2);
+    const tri = 1 - 4 * Math.abs(Math.round(u - 0.25) - (u - 0.25));
+    const sq = Math.sin(u * Math.PI * 2) >= 0 ? 1 : -1;
+    const saw = 2 * ((u * 0.5) % 1) - 1;
+    switch (stageIdx) {
+      case 0: return 0.5 + 0.34 * ((s + tri + sq + saw) / 3.2);
+      case 1: return 0.5 + 0.36 * Math.sin(u * Math.PI * 2 + 2.2 * Math.sin(u * Math.PI * 1.5));
+      case 2: {
+        const q = Math.round(tri * 8) / 8;
+        return 0.5 + 0.36 * q;
+      }
+      case 3: return 0.5 + 0.36 * (Math.sin(u * Math.PI * 6) >= 0 ? 0.85 : -0.85) * (0.65 + 0.35 * Math.cos(u * 11));
+      case 4: return 0.5 + 0.38 * (saw * 0.7 + 0.3 * Math.sin(u * Math.PI * 3));
+      case 5: {
+        let sum = 0;
+        for (let h = 1; h <= 9; h += 2) sum += Math.sin(u * Math.PI * h) / h;
+        return Math.max(0.08, Math.min(0.92, 0.5 + sum * 0.42));
+      }
+      case 6: return 0.5 + 0.38 * Math.sign(Math.sin(u * Math.PI * (6 - p * 4.5)));
+      case 7: return 0.5 + 0.35 * (s * 0.55 + tri * 0.45);
+      case 8: return 0.5 + 0.40 * Math.sign(Math.sin(u * Math.PI * 4) + 0.4 * saw);
+      case 9: return Math.max(0.06, Math.min(0.94, 0.5 + 0.40 * ((s + tri + sq + saw) / 2.6)));
       default: return 0.5;
     }
   }
@@ -66852,6 +66933,21 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       pullText: "📐 ĐỒ THỊ HARDBASS BÙNG NỔ!",
       winBanner: "📐 CHINH PHỤC HÀM TOÁN HỌC 2+7! ⚡",
       winSubtitle: "⚡ SỐNG SÓT 64.0S · VƯỢT QUA DIRAC DELTA & WEIERSTRASS FRACTAL 2X SPEED! 📐"
+    },
+    synth4waves: {
+      id: "synth4waves",
+      totalDuration: 63.4,
+      badge: "FAST BEAT · LEVEL 10 · 145 BPM (63.4S · 4 WAVES)",
+      shortName: "HOW ELECTRONIC SOUND IS MADE",
+      title: "🎛️ HOW ELECTRONIC SOUND IS MADE",
+      desc: "Bàn Synthesizer Analog 145 BPM: Nhảy beat chuyển dạng sóng liên tục qua Sine + Wobble UFO, Triangle + 16-Step 8-Bit, Square + Random Computer, Saw + Filter Braam, Organ ×9, Pitch-Drop Laser & Overdrive cả 4 sóng!",
+      audioSrc: "audio/how_electronic_sound_made.m4a",
+      accentColor: "#22d3ee",
+      stages: SYNTH_4WAVES_STAGES,
+      stageTags: ["4→1", "WOBBLE", "16STEP", "RANDOM", "BRAAM", "SINE×9", "LASER", "2 OF 4", "3+FX!", "ALL 4!"],
+      pullText: "🎛️ NHẢY BEAT SYNTHESIZER!",
+      winBanner: "🎛️ LÀM CHỦ 4 SÓNG ĐIỆN TỬ! ⚡",
+      winSubtitle: "🎛️ SỐNG SÓT 63.4S · CHINH PHỤC SINE, TRIANGLE, SQUARE & SAW OVERDRIVE! ⚡"
     }
   };
 
@@ -66876,7 +66972,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       animals: (typeof ANIMAL_STAGE_BOUNDS !== "undefined") ? ANIMAL_STAGE_BOUNDS : null,
       magnet: (typeof MAGNET_STAGE_BOUNDS !== "undefined") ? MAGNET_STAGE_BOUNDS : null,
       volcano: (typeof VOLCANO_STAGE_BOUNDS !== "undefined") ? VOLCANO_STAGE_BOUNDS : null,
-      hardmath: (typeof HARDMATH_STAGE_BOUNDS !== "undefined") ? HARDMATH_STAGE_BOUNDS : null
+      hardmath: (typeof HARDMATH_STAGE_BOUNDS !== "undefined") ? HARDMATH_STAGE_BOUNDS : null,
+      synth4waves: (typeof SYNTH_STAGE_BOUNDS !== "undefined") ? SYNTH_STAGE_BOUNDS : null
     };
     const bounds = boundsMap[levelId];
     if (bounds) {
@@ -66909,6 +67006,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinLevel === "magnet") return evalMagnetStageWave(stageIdx, x);
     if (oneMinLevel === "volcano") return evalVolcanoStageWave(stageIdx, x);
     if (oneMinLevel === "hardmath") return evalHardmathStageWave(stageIdx, x);
+    if (oneMinLevel === "synth4waves") return evalSynthStageWave(stageIdx, x);
     return evalOneMinStageWave(stageIdx, x);
   }
 
@@ -67288,6 +67386,31 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         return;
       }
 
+      // In How Electronic Sound Is Made ("synth4waves"), 145 BPM modular synth percussion morphing per wave stage
+      if (oneMinLevel === "synth4waves") {
+        const beatInBar = stepIndex % 8;
+        const isKick = (beatInBar === 0 || (stageIdx >= 7 && beatInBar === 4));
+        const isHat = (stepIndex % 2 === 1);
+        if (isKick || isHat) {
+          try {
+            const osc = this.audioCtx.createOscillator();
+            const g = this.audioCtx.createGain();
+            osc.type = isKick ? (stageIdx === 4 ? "sawtooth" : "sine") : (stageIdx <= 2 ? "triangle" : "square");
+            const f0 = isKick ? (stageIdx === 4 ? 95 : 155) : (stageIdx === 6 ? 1200 : 620);
+            const f1 = isKick ? 34 : (stageIdx === 6 ? 240 : 140);
+            osc.frequency.setValueAtTime(f0, now);
+            osc.frequency.exponentialRampToValueAtTime(f1, now + (isKick ? 0.12 : 0.08));
+            g.gain.setValueAtTime(isKick ? 0.38 : 0.16, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(g);
+            g.connect(this.masterGain || this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          } catch (_) {}
+        }
+        return;
+      }
+
       // 1. Kick on beat 1 and 3 (stepIndex % 4 === 0)
       if (stepIndex % 4 === 0 || stageIdx === 8) {
         try {
@@ -67544,6 +67667,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinMathBeatIdx = -1;
           oneMinMathBeatPulse = 0;
           oneMinMathDoubleBoss = false;
+          oneMinSynthBeams = [];
+          oneMinSynthNodes = [];
+          oneMinSynthBeatIdx = -1;
+          oneMinSynthBeatPulse = 0;
+          oneMinSynthLoad = 0.25;
+          oneMinSynthKnob = "4 WAVES";
+          oneMinSynthActiveWaves = 4;
+          oneMinSynthJumpFlash = 0;
           oneMinWallContractFrac = 0;
           oneMinVictoryCore = {
             x: (cols * gridSize) / 2,
@@ -67601,6 +67732,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       card.classList.toggle("level-magnet", levelId === "magnet");
       card.classList.toggle("level-volcano", levelId === "volcano");
       card.classList.toggle("level-hardmath", levelId === "hardmath");
+      card.classList.toggle("level-synth4waves", levelId === "synth4waves");
     }
     const titleEl = document.getElementById("onemin-panel-title");
     if (titleEl) {
@@ -67653,7 +67785,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
   let oneMinNavGuardUntil = 0;
 
-  ["star", "alien", "zombie", "plague", "flight", "animals", "magnet", "volcano", "hardmath"].forEach(lvl => {
+  ["star", "alien", "zombie", "plague", "flight", "animals", "magnet", "volcano", "hardmath", "synth4waves"].forEach(lvl => {
     const b = document.getElementById("btn-fastbeat-level-" + lvl);
     if (b) {
       b.addEventListener("click", () => {
@@ -68040,6 +68172,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinMathBeatIdx = -1;
     oneMinMathBeatPulse = 0;
     oneMinMathDoubleBoss = false;
+    oneMinSynthBeams = [];
+    oneMinSynthNodes = [];
+    oneMinSynthBeatIdx = -1;
+    oneMinSynthBeatPulse = 0;
+    oneMinSynthLoad = 0.25;
+    oneMinSynthKnob = "4 WAVES";
+    oneMinSynthActiveWaves = 4;
+    oneMinSynthJumpFlash = 0;
     oneMinWallContractFrac = 0;
 
     const gw = cols * gridSize, gh = rows * gridSize;
@@ -68192,6 +68332,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinMathBeatIdx = -1;
     oneMinMathBeatPulse = 0;
     oneMinMathDoubleBoss = false;
+    oneMinSynthBeams = [];
+    oneMinSynthNodes = [];
+    oneMinSynthBeatIdx = -1;
+    oneMinSynthBeatPulse = 0;
+    oneMinSynthLoad = 0.25;
+    oneMinSynthKnob = "4 WAVES";
+    oneMinSynthActiveWaves = 4;
+    oneMinSynthJumpFlash = 0;
     oneMinZombieNodeIdSeq = 1;
     oneMinZombiePatient = (oneMinLevel === "zombie") ? {
       x: (cols * gridSize) / 2,
@@ -68359,6 +68507,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinMathBeatIdx = -1;
     oneMinMathBeatPulse = 0;
     oneMinMathDoubleBoss = false;
+    oneMinSynthBeams = [];
+    oneMinSynthNodes = [];
+    oneMinSynthBeatIdx = -1;
+    oneMinSynthBeatPulse = 0;
+    oneMinSynthLoad = 0.25;
+    oneMinSynthKnob = "4 WAVES";
+    oneMinSynthActiveWaves = 4;
+    oneMinSynthJumpFlash = 0;
     oneMinZombieNodeIdSeq = 1;
   }
 
@@ -75531,6 +75687,524 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // =========================================================================
+  // LEVEL 10 ENGINE: "HOW ELECTRONIC SOUND IS MADE" (63.4S · 145 BPM · 4 WAVES)
+  // Beat-jumping modular synthesizer engine: 5 Beam kinds, 4 Node kinds, 7 Shapes, 4 Flags
+  // =========================================================================
+  function pushSynthBeam(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.42);
+    const activeDur = Math.max(0.26, typeof opts.activeDur === "number" ? opts.activeDur : 0.68);
+    oneMinSynthBeams.push({
+      kind: opts.kind || "pitchLaser", // "wobbleWave" | "filterWall" | "pitchLaser" | "organPipe" | "braamBar"
+      x: typeof opts.x === "number" ? opts.x : 0,
+      y: typeof opts.y === "number" ? opts.y : 0,
+      x2: typeof opts.x2 === "number" ? opts.x2 : (opts.x || 0),
+      y2: typeof opts.y2 === "number" ? opts.y2 : (opts.y || 0),
+      bandWidth: typeof opts.bandWidth === "number" ? opts.bandWidth : 16,
+      amp: typeof opts.amp === "number" ? opts.amp : 34,
+      freq: typeof opts.freq === "number" ? opts.freq : 6.0,
+      color: opts.color || "#22d3ee",
+      accent2: opts.accent2 || "#ffffff",
+      label: opts.label || "",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.22,
+      phase: opts.phase || 0,
+      progress: 0,
+      hitPlayer: false
+    });
+  }
+
+  function pushSynthNode(opts) {
+    const warnDur = Math.max(0.24, typeof opts.warnDur === "number" ? opts.warnDur : 0.44);
+    const activeDur = Math.max(0.28, typeof opts.activeDur === "number" ? opts.activeDur : 0.85);
+    oneMinSynthNodes.push({
+      kind: opts.kind || "pianoKeyTrap", // "pianoKeyTrap" | "stepGate" | "vuPulse" | "oscCore"
+      x: typeof opts.x === "number" ? opts.x : 0,
+      y: typeof opts.y === "number" ? opts.y : 0,
+      w: typeof opts.w === "number" ? opts.w : 90,
+      h: typeof opts.h === "number" ? opts.h : 70,
+      radius: typeof opts.radius === "number" ? opts.radius : 28,
+      maxRadius: typeof opts.maxRadius === "number" ? opts.maxRadius : 90,
+      curRadius: typeof opts.radius === "number" ? opts.radius : 28,
+      burstCount: typeof opts.burstCount === "number" ? opts.burstCount : 0,
+      burstSpd: typeof opts.burstSpd === "number" ? opts.burstSpd : 160,
+      burstRadius: typeof opts.burstRadius === "number" ? opts.burstRadius : 13,
+      burstShape: opts.burstShape || "fxPrism",
+      color: opts.color || "#22d3ee",
+      accent2: opts.accent2 || "#facc15",
+      label: opts.label || "",
+      state: "warning",
+      warnTimer: warnDur,
+      warnMax: warnDur,
+      activeTimer: activeDur,
+      activeMax: activeDur,
+      fadeTimer: 0.22,
+      phase: opts.phase || 0,
+      burstDone: false,
+      hitPlayer: false
+    });
+  }
+
+  function spawnSynthStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
+    const { cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy } = s;
+    const bCnt = (n) => Math.max(1, Math.round(n * countMult * countScale));
+    const diff = oneMinDifficulty || "normal";
+    const sWarn = (diff === "easy") ? 0.66 : (diff === "insane" ? 0.34 : (diff === "hard" ? 0.42 : 0.52));
+
+    // Beat-jump telemetry updates
+    const patchNames = [
+      (oneMinPlayTime < 3.31 ? "ALL 4" : "1 WAVE"),
+      (oneMinPlayTime < 9.93 ? "SINE" : "WOBBLE"),
+      (oneMinPlayTime < 16.55 ? "TRIANGLE" : "16 STEPS"),
+      (oneMinPlayTime < 23.17 ? "SQUARE" : "RANDOM"),
+      (oneMinPlayTime < 29.79 ? "SAW" : "FILTER"),
+      "×9 ORGAN",
+      "PITCH DROP",
+      "2 OF 4",
+      (oneMinPlayTime < 52.97 ? "+ LASER" : (oneMinPlayTime < 56.28 ? "+ BRAAM" : "+ 8-BIT")),
+      "ALL 4!"
+    ];
+    oneMinSynthKnob = patchNames[stageIdx] || "4 WAVES";
+    oneMinSynthActiveWaves = (stageIdx === 0 || stageIdx === 9) ? 4 : (stageIdx === 7 ? 2 : (stageIdx === 8 ? 3 : 1));
+    oneMinSynthLoad = Math.min(1.0, 0.22 + stageIdx * 0.08 + (beatStep % 8 === 0 ? 0.14 : 0));
+
+    switch (stageIdx) {
+      case 0: { // 0.00-6.62s: INTRO (ALL 4 AT ONCE -> 1 WAVE)
+        if (beatStep === 2 || beatStep === 14) {
+          pushSynthNode({
+            kind: "oscCore", x: cx, y: cy, radius: 22 * mapScale, maxRadius: 88 * mapScale,
+            burstCount: Math.max(4, Math.min(8, bCnt(5))), burstSpd: 145 * speedMult,
+            burstRadius: 13.0 * bulletSizeMult, burstShape: "sineOrb",
+            color: "#22d3ee", accent2: "#facc15", warnDur: sWarn, activeDur: 0.72
+          });
+        }
+        if (beatStep === 8 || beatStep === 20 || beatStep === 28) {
+          const n = Math.max(2, Math.min(8, bCnt(4.2)));
+          for (let i = 0; i < n; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.12 + (i / Math.max(1, n - 1)) * 0.76);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 165 * speedMult, vy: 0,
+              radius: 13.5 * bulletSizeMult, color: "#22d3ee", glow: "#ffffff",
+              shape: "sineOrb", rot: 0, rotSpeed: 0, warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 4.5
+            });
+          }
+        }
+        break;
+      }
+      case 1: { // 6.62-13.24s: SINE -> BEAT JUMP TO WOBBLE (THE UFO)
+        const isWobble = (oneMinPlayTime >= 9.93 || beatStep >= 16);
+        if (beatStep === 3 || beatStep === 17) {
+          pushSynthBeam({
+            kind: "wobbleWave", x: 16 * mapScale, y: arenaH * (isWobble ? 0.65 : 0.35),
+            x2: arenaW - 16 * mapScale, y2: arenaH * (isWobble ? 0.65 : 0.35),
+            bandWidth: 16 * mapScale, amp: (isWobble ? 52 : 24) * mapScale, freq: isWobble ? 8.0 : 4.0,
+            color: "#06b6d4", accent2: "#a5f3fc", label: isWobble ? "⚠ UFO WOBBLE" : "⚠ SINE WAVE",
+            warnDur: sWarn, activeDur: 0.90
+          });
+        }
+        if (beatStep % 6 === 2) {
+          const wN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < wN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.08 + (i / Math.max(1, wN - 1)) * 0.84);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 172 * speedMult, vy: 0,
+              radius: 13.8 * bulletSizeMult, color: isWobble ? "#a5f3fc" : "#22d3ee", glow: "#ffffff",
+              shape: "sineOrb", rot: 0, rotSpeed: 0, warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.4,
+              isSynthCustom: isWobble, isWobbleLfo: isWobble, lfoAmp: 62 * speedMult, lfoFreq: 9.5, lfoPhase: i
+            });
+          }
+        }
+        break;
+      }
+      case 2: { // 13.24-19.86s: TRIANGLE -> BEAT JUMP TO 16 STEPS (8-BIT BASS)
+        const is16Step = (oneMinPlayTime >= 16.55 || beatStep >= 16);
+        if (beatStep === 16) oneMinSynthJumpFlash = 1.0;
+        if (is16Step && (beatStep === 18 || beatStep === 26)) {
+          pushSynthNode({
+            kind: "stepGate", x: cx, y: cy, w: arenaW * 0.72, h: 36 * mapScale,
+            color: "#34d399", accent2: "#bbf7d0", label: "⚠ 16-STEP 8-BIT",
+            warnDur: sWarn, activeDur: 0.65
+          });
+        }
+        if (beatStep % 5 === 1) {
+          const tN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < tN; i++) {
+            const fromTop = (i % 2 === 0);
+            const sx = arenaW * (0.08 + (i / Math.max(1, tN - 1)) * 0.84);
+            oneMinBullets.push({
+              x: sx, y: fromTop ? 16 * mapScale : arenaH - 16 * mapScale,
+              vx: 0, vy: (fromTop ? 1 : -1) * 182 * speedMult,
+              radius: 13.8 * bulletSizeMult, color: is16Step ? "#4ade80" : "#34d399", glow: "#ffffff",
+              shape: is16Step ? "bitBlock" : "triDart", rot: fromTop ? Math.PI : 0, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.4,
+              isSynthCustom: is16Step, isQuantizedStep: is16Step, stepHold: 0.11, stepTimer: 0.05
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // 19.86-26.48s: SQUARE -> BEAT JUMP TO RANDOM NOTES (MOVIE COMPUTER)
+        const isRandom = (oneMinPlayTime >= 23.17 || beatStep >= 16);
+        if (beatStep === 16) oneMinSynthJumpFlash = 1.0;
+        if (beatStep === 4 || beatStep === 18) {
+          pushSynthNode({
+            kind: "vuPulse", x: cx + (beatStep === 4 ? -arenaW * 0.22 : arenaW * 0.22), y: cy,
+            radius: 24 * mapScale, maxRadius: 92 * mapScale,
+            burstCount: Math.max(3, Math.min(7, bCnt(4.5))), burstSpd: 162 * speedMult,
+            burstRadius: 13.4 * bulletSizeMult, burstShape: "squarePulse",
+            color: "#60a5fa", accent2: "#e0f2fe", warnDur: sWarn, activeDur: 0.68
+          });
+        }
+        if (beatStep % 5 === 2) {
+          const sqN = Math.max(2, Math.min(8, bCnt(4.5)));
+          for (let i = 0; i < sqN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.08 + (i / Math.max(1, sqN - 1)) * 0.84);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 180 * speedMult, vy: 0,
+              radius: 13.8 * bulletSizeMult, color: isRandom ? "#93c5fd" : "#60a5fa", glow: "#ffffff",
+              shape: "squarePulse", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.2,
+              isSynthCustom: isRandom, isRandomComputer: isRandom, randTimer: 0.36
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // 26.48-33.10s: SAW -> BEAT JUMP TO SLOW FILTER (THE TRAILER BRAAM)
+        const isBraam = (oneMinPlayTime >= 29.79 || beatStep >= 16);
+        if (beatStep === 16) oneMinSynthJumpFlash = 1.0;
+        if (beatStep === 4 || beatStep === 17 || beatStep === 25) {
+          pushSynthBeam({
+            kind: isBraam ? "braamBar" : "filterWall",
+            x: 0, y: arenaH * (beatStep === 17 ? 0.50 : 0.28),
+            x2: arenaW, y2: arenaH * (beatStep === 17 ? 0.50 : 0.28),
+            bandWidth: (isBraam ? 34 : 20) * mapScale,
+            color: isBraam ? "#ef4444" : "#fb923c", accent2: "#fef08a",
+            label: isBraam ? "⚠ 55Hz TRAILER BRAAM" : "⚠ SAW FILTER",
+            warnDur: sWarn + 0.06, activeDur: isBraam ? 0.78 : 0.56
+          });
+        }
+        if (beatStep % 6 === 2) {
+          const sawN = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < sawN; i++) {
+            const fromTop = (i % 2 === 0);
+            const sx = arenaW * (0.08 + (i / Math.max(1, sawN - 1)) * 0.84);
+            oneMinBullets.push({
+              x: sx, y: fromTop ? 16 * mapScale : arenaH - 16 * mapScale,
+              vx: (i % 2 === 0 ? 1 : -1) * 28 * speedMult, vy: (fromTop ? 1 : -1) * 185 * speedMult,
+              radius: 14.4 * bulletSizeMult, color: "#fb923c", glow: "#fef08a",
+              shape: "sawToothWave", rot: fromTop ? Math.PI : 0, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.2
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // 33.10-39.72s: SINE x 9 = THE ORGAN (9 Harmonic Drawbar Pipes)
+        if (beatStep === 2 || beatStep === 12 || beatStep === 22) {
+          const pipeCount = 3;
+          for (let p = 0; p < pipeCount; p++) {
+            const px = arenaW * (0.20 + p * 0.30 + ((beatStep % 10) * 0.01));
+            pushSynthBeam({
+              kind: "organPipe", x: px, y: arenaH, x2: px, y2: 14 * mapScale,
+              bandWidth: 20 * mapScale, color: "#4ade80", accent2: "#fde047",
+              label: p === 1 ? "⚠ SINE × 9 ORGAN" : "",
+              warnDur: sWarn + 0.04, activeDur: 0.66
+            });
+          }
+        }
+        if (beatStep % 5 === 0) {
+          const oN = Math.max(3, Math.min(9, bCnt(4.6)));
+          for (let i = 0; i < oN; i++) {
+            const a = (i * Math.PI * 2) / oN + beatStep * 0.25;
+            oneMinBullets.push({
+              x: cx, y: cy, vx: Math.cos(a) * 165 * speedMult, vy: Math.sin(a) * 165 * speedMult,
+              radius: 13.8 * bulletSizeMult, color: (i % 2 === 0) ? "#4ade80" : "#fde047", glow: "#ffffff",
+              shape: "organChord", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 6: { // 39.72-46.34s: SQUARE + PITCH DROP = THE LASER
+        if (beatStep % 6 === 2) {
+          const ly = arenaH * (0.20 + ((beatStep % 18) / 18) * 0.60);
+          pushSynthBeam({
+            kind: "pitchLaser", x: 0, y: ly, x2: arenaW, y2: ly,
+            bandWidth: Math.max(14, laserWidthBase * 1.05), color: "#facc15", accent2: "#22d3ee",
+            label: "⚠ PITCH DROP LASER", warnDur: sWarn, activeDur: 0.42
+          });
+        }
+        if (beatStep % 5 === 1) {
+          const lN = Math.max(2, Math.min(8, bCnt(4.5)));
+          for (let i = 0; i < lN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.08 + (i / Math.max(1, lN - 1)) * 0.84);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 125 * speedMult, vy: 0,
+              radius: 13.6 * bulletSizeMult, color: "#facc15", glow: "#ffffff",
+              shape: "fxPrism", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0,
+              isSynthCustom: true, isPitchDropAccel: true, dropAccel: 1.15
+            });
+          }
+        }
+        break;
+      }
+      case 7: { // 46.34-49.65s: 2 OF 4 (SINE + TRIANGLE)
+        if (beatStep === 4 || beatStep === 18) {
+          const n2 = Math.max(3, Math.min(9, bCnt(5.0)));
+          for (let i = 0; i < n2; i++) {
+            const a = (i * Math.PI * 2) / n2 + beatStep * 0.3;
+            oneMinBullets.push({
+              x: cx, y: cy, vx: Math.cos(a) * 172 * speedMult, vy: Math.sin(a) * 172 * speedMult,
+              radius: 14.0 * bulletSizeMult, color: (i % 2 === 0) ? "#22d3ee" : "#34d399", glow: "#ffffff",
+              shape: (i % 2 === 0) ? "sineOrb" : "triDart", rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // 49.65-59.59s: 3 OF 4 + RAPID EFFECT BEAT JUMPS (+ LASER -> + BRAAM -> + 8-BIT)
+        const fxPhase = (oneMinPlayTime < 52.97) ? 0 : (oneMinPlayTime < 56.28 ? 1 : 2);
+        if (beatStep === 11 || beatStep === 21) oneMinSynthJumpFlash = 1.0;
+        if (beatStep === 2 || beatStep === 12 || beatStep === 22) {
+          if (fxPhase === 0) {
+            pushSynthBeam({ kind: "pitchLaser", x: 0, y: cy, x2: arenaW, y2: cy, bandWidth: 18 * mapScale, color: "#facc15", accent2: "#ffffff", label: "⚠ + THE LASER", warnDur: sWarn * 0.9, activeDur: 0.44 });
+          } else if (fxPhase === 1) {
+            pushSynthBeam({ kind: "braamBar", x: cx, y: 0, x2: cx, y2: arenaH, bandWidth: 32 * mapScale, color: "#ef4444", accent2: "#fef08a", label: "⚠ + TRAILER BRAAM", warnDur: sWarn * 0.9, activeDur: 0.62 });
+          } else {
+            pushSynthNode({ kind: "stepGate", x: cx, y: cy, w: arenaW * 0.78, h: 42 * mapScale, color: "#34d399", accent2: "#ffffff", label: "⚠ + 8-BIT BASS", warnDur: sWarn * 0.9, activeDur: 0.62 });
+          }
+        }
+        if (beatStep % 4 === 0) {
+          const fxN = Math.max(3, Math.min(9, bCnt(4.8)));
+          const fxShp = fxPhase === 0 ? "fxPrism" : (fxPhase === 1 ? "sawToothWave" : "bitBlock");
+          for (let i = 0; i < fxN; i++) {
+            const fromLeft = (i % 2 === 0);
+            const sy = arenaH * (0.08 + (i / Math.max(1, fxN - 1)) * 0.84);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * 186 * speedMult, vy: 0,
+              radius: 14.0 * bulletSizeMult, color: (i % 2 === 0) ? "#f43f5e" : "#facc15", glow: "#ffffff",
+              shape: fxShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isSynthCustom: (fxPhase === 2), isQuantizedStep: (fxPhase === 2), stepHold: 0.10, stepTimer: 0.05
+            });
+          }
+        }
+        break;
+      }
+      case 9: { // 59.59-63.40s: FINALE — ALL 4 AT ONCE OVERDRIVE!
+        if (beatStep === 2 || beatStep === 14) {
+          pushSynthBeam({
+            kind: "pitchLaser", x: 0, y: arenaH * 0.30, x2: arenaW, y2: arenaH * 0.70,
+            bandWidth: 20 * mapScale, color: "#ef4444", accent2: "#22d3ee",
+            label: "⚠ ALL 4 OVERDRIVE", warnDur: sWarn * 0.88, activeDur: 0.56
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const allShps = ["sineOrb", "triDart", "squarePulse", "sawToothWave"];
+          const allCols = ["#22d3ee", "#34d399", "#60a5fa", "#fb923c"];
+          const finN = Math.max(4, Math.min(10, bCnt(5.6)));
+          for (let i = 0; i < finN; i++) {
+            const a = (i * Math.PI * 2) / finN + beatStep * 0.36;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 20 * mapScale, y: cy + Math.sin(a) * 20 * mapScale,
+              vx: Math.cos(a) * 195 * speedMult, vy: Math.sin(a) * 195 * speedMult,
+              radius: 14.6 * bulletSizeMult, color: allCols[i % 4], glow: "#ffffff",
+              shape: allShps[i % 4], rot: a + Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8
+            });
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  function updateSynthCustomBullet(b, dt, arenaW, arenaH, cx, cy) {
+    if (b.isWobbleLfo) {
+      b.lfoPhase = (b.lfoPhase || 0) + (b.lfoFreq || 9.0) * dt;
+      const spd = Math.max(1, Math.hypot(b.vx, b.vy));
+      const px = -b.vy / spd, py = b.vx / spd;
+      const sway = Math.sin(b.lfoPhase) * (b.lfoAmp || 55);
+      b.x += (b.vx + px * sway) * dt;
+      b.y += (b.vy + py * sway) * dt;
+      return;
+    }
+    if (b.isQuantizedStep) {
+      b.stepTimer = (b.stepTimer || 0) - dt;
+      if (b.stepTimer <= 0) {
+        const stepDur = b.stepHold || 0.11;
+        b.stepTimer = stepDur;
+        b.x += b.vx * stepDur;
+        b.y += b.vy * stepDur;
+        spawnOneMinGrazeSpark(b.x, b.y, b.color, 2);
+      }
+      return;
+    }
+    if (b.isRandomComputer) {
+      b.randTimer = (b.randTimer || 0.35) - dt;
+      if (b.randTimer <= 0) {
+        b.randTimer = 0.36;
+        const spd = Math.hypot(b.vx, b.vy);
+        const turn = ((Math.floor(b.x + b.y) % 2 === 0) ? 1 : -1) * (Math.PI / 4);
+        const a = Math.atan2(b.vy, b.vx) + turn;
+        b.vx = Math.cos(a) * spd;
+        b.vy = Math.sin(a) * spd;
+        b.rot = a + Math.PI / 2;
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      return;
+    }
+    if (b.isPitchDropAccel) {
+      const k = Math.min(2.2, 1 + (b.dropAccel || 1.1) * dt);
+      b.vx *= k;
+      b.vy *= k;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      return;
+    }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+  }
+
+  function updateSynthEntities(dt, arenaW, arenaH, mapScale, speedMult, bulletSizeMult) {
+    const hasHead = Boolean(worm && worm.body && worm.body[0]);
+    const hx = hasHead ? (worm.body[0].x + 0.5) * gridSize : arenaW / 2;
+    const hy = hasHead ? (worm.body[0].y + 0.5) * gridSize : arenaH / 2;
+    const isDashingOrInv = (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0);
+    const cfg = ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal;
+    const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < 1.5);
+    oneMinSynthBeatPulse = Math.max(0, (oneMinSynthBeatPulse || 0) - dt * 5.2);
+    oneMinSynthJumpFlash = Math.max(0, (oneMinSynthJumpFlash || 0) - dt * 2.8);
+
+    // 145 BPM Beat Grid
+    if (typeof SYNTH_BEAT_TIMES !== "undefined") {
+      let latestIdx = -1;
+      for (let k = 0; k < SYNTH_BEAT_TIMES.length; k++) {
+        if (oneMinPlayTime >= SYNTH_BEAT_TIMES[k]) latestIdx = k;
+      }
+      if (latestIdx !== -1 && latestIdx > oneMinSynthBeatIdx) {
+        oneMinSynthBeatIdx = latestIdx;
+        oneMinSynthBeatPulse = 1.0;
+        const isDownbeat = (latestIdx % 4 === 0);
+        oneMinScreenFlash = Math.max(oneMinScreenFlash, isDownbeat ? 0.22 : 0.08);
+        if (!isInitialGrace) {
+          const pad = 16 * mapScale;
+          const st = SYNTH_4WAVES_STAGES[oneMinStageIdx] || SYNTH_4WAVES_STAGES[0];
+          const sShp = ["sineOrb", "sineOrb", "triDart", "squarePulse", "sawToothWave", "organChord", "fxPrism", "sineOrb", "fxPrism", "sawToothWave"][oneMinStageIdx] || "sineOrb";
+          const dScale = (cfg.densityMult || 0.85) * Math.pow(Math.max(1.0, mapScale), 0.52);
+          if (oneMinStageIdx >= 5 || latestIdx % 2 === 0) {
+            const cnt = Math.max(1, Math.min(6, Math.round((isDownbeat ? 3.2 : 2.1) * dScale)));
+            for (let j = 0; j < cnt; j++) {
+              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.08 + (j / (cnt - 1)) * 0.84);
+              const fromLeft = ((latestIdx + j) % 2 === 0);
+              oneMinBullets.push({
+                x: fromLeft ? pad : arenaW - pad, y: sy,
+                vx: (fromLeft ? 1 : -1) * (isDownbeat ? 185 : 162) * speedMult,
+                vy: (j % 2 === 0 ? 1 : -1) * 18 * speedMult,
+                radius: 13.0 * bulletSizeMult,
+                color: (j % 2 === 0) ? st.color : st.accent2, glow: "#ffffff",
+                shape: sShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+                warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // 1. Update Synth Beams
+    for (let i = oneMinSynthBeams.length - 1; i >= 0; i--) {
+      const bm = oneMinSynthBeams[i];
+      bm.phase += dt * 7.5;
+      if (bm.state === "warning") {
+        bm.warnTimer -= dt;
+        if (bm.warnTimer <= 0) {
+          bm.state = "active";
+          spawnOneMinGrazeSpark(bm.x, bm.y, bm.color, 5);
+        }
+      } else if (bm.state === "active") {
+        bm.activeTimer -= dt;
+        bm.progress = Math.min(1, 1 - Math.max(0, bm.activeTimer) / Math.max(0.05, bm.activeMax));
+        if (hasHead && !bm.hitPlayer) {
+          const hitTol = bm.bandWidth * 0.60 + 4 * mapScale;
+          if (distToSegment({ x: hx, y: hy }, { x: bm.x, y: bm.y }, { x: bm.x2, y: bm.y2 }) <= hitTol) {
+            bm.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, bm.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (bm.activeTimer <= 0) bm.state = "fading";
+      } else {
+        bm.fadeTimer -= dt;
+        if (bm.fadeTimer <= 0) oneMinSynthBeams.splice(i, 1);
+      }
+    }
+
+    // 2. Update Synth Nodes (Piano Key Corner Pads, 16-Step Gates, VU Pulses, Osc Cores)
+    for (let i = oneMinSynthNodes.length - 1; i >= 0; i--) {
+      const nd = oneMinSynthNodes[i];
+      nd.phase += dt * 6.5;
+      if (nd.state === "warning") {
+        nd.warnTimer -= dt;
+        if (nd.warnTimer <= 0) {
+          nd.state = "active";
+          spawnOneMinGrazeSpark(nd.x, nd.y, nd.color, 5);
+        }
+      } else if (nd.state === "active") {
+        nd.activeTimer -= dt;
+        const frac = 1 - Math.max(0, nd.activeTimer) / Math.max(0.05, nd.activeMax);
+        nd.curRadius = nd.radius + (nd.maxRadius - nd.radius) * Math.min(1, frac * 1.15);
+        if ((nd.kind === "oscCore" || nd.kind === "vuPulse") && nd.burstCount > 0 && !nd.burstDone) {
+          nd.burstDone = true;
+          for (let k = 0; k < nd.burstCount; k++) {
+            const a = (k * Math.PI * 2) / nd.burstCount + 0.25;
+            oneMinBullets.push({
+              x: nd.x, y: nd.y,
+              vx: Math.cos(a) * nd.burstSpd, vy: Math.sin(a) * nd.burstSpd,
+              radius: nd.burstRadius, color: (k % 2 === 0) ? nd.color : nd.accent2, glow: "#ffffff",
+              shape: nd.burstShape, rot: a + Math.PI / 2, rotSpeed: 0, spawnGrace: 0.14, life: 3.6
+            });
+          }
+        }
+        if (hasHead && !nd.hitPlayer) {
+          let hit = false;
+          if (nd.kind === "pianoKeyTrap" || nd.kind === "stepGate") {
+            if (Math.abs(hx - nd.x) <= nd.w * 0.5 + 3.5 * mapScale && Math.abs(hy - nd.y) <= nd.h * 0.5 + 3.5 * mapScale) hit = true;
+          } else {
+            if (Math.hypot(hx - nd.x, hy - nd.y) <= nd.curRadius * 0.85 + 3.5 * mapScale) hit = true;
+          }
+          if (hit) {
+            nd.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, nd.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (nd.activeTimer <= 0) nd.state = "fading";
+      } else {
+        nd.fadeTimer -= dt;
+        if (nd.fadeTimer <= 0) oneMinSynthNodes.splice(i, 1);
+      }
+    }
+  }
+
+  // =========================================================================
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
@@ -75814,6 +76488,34 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
+      case "synth4waves": {
+        // LV10: 4-Corner Piano Key Sequencer Pads ("pianoKeyTrap") & Pitch-Drop Corner Synth Lasers ("pitchLaser")
+        if (!phaseB) {
+          const keyW = 92 * hazardSizeScale;
+          const keyH = 66 * hazardSizeScale;
+          corners.forEach((pt, c) => {
+            pushSynthNode({
+              kind: "pianoKeyTrap",
+              x: pt[0] + (c % 2 === 0 ? keyW * 0.42 : -keyW * 0.42),
+              y: pt[1] + (c < 2 ? keyH * 0.42 : -keyH * 0.42),
+              w: keyW, h: keyH,
+              color: (c % 2 === 0) ? "#22d3ee" : "#facc15", accent2: "#ffffff",
+              label: "🎹 KEY", warnDur: cWarn + 0.06, activeDur: 0.62 * durScale
+            });
+          });
+        } else {
+          const lw = Math.max(12, laserWidthBase * 0.96);
+          [[0, arenaH * 0.22, arenaW * 0.25, 0], [arenaW * 0.75, 0, arenaW, arenaH * 0.22],
+           [0, arenaH * 0.78, arenaW * 0.25, arenaH], [arenaW * 0.75, arenaH, arenaW, arenaH * 0.78]].forEach((seg, idx) => {
+            pushSynthBeam({
+              kind: "pitchLaser", x: seg[0], y: seg[1], x2: seg[2], y2: seg[3],
+              bandWidth: lw, color: (idx % 2 === 0) ? "#facc15" : "#34d399", accent2: "#ffffff",
+              label: "⚠ SYNTH LASER", warnDur: cWarn + 0.08, activeDur: 0.44 * durScale
+            });
+          });
+        }
+        break;
+      }
     }
   }
 
@@ -75883,6 +76585,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
     if (oneMinLevel === "hardmath") {
       return spawnHardmathStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
+    if (oneMinLevel === "synth4waves") {
+      return spawnSynthStageAttack(stageIdx, beatStep, arenaW, arenaH, {
         cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
       });
     }
@@ -76960,9 +77667,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           screenShake = Math.max(screenShake, (oneMinStageIdx === 4 || oneMinStageIdx === 8) ? 24 : 13);
         }
       }
-      if ((oneMinLevel === "volcano" || oneMinLevel === "hardmath") && oneMinStageIdx !== oneMinZombieStageTracker) {
+      if ((oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves") && oneMinStageIdx !== oneMinZombieStageTracker) {
         oneMinZombieStageTracker = oneMinStageIdx;
         if (oneMinLevel === "volcano" && oneMinStageIdx === 9) oneMinVolcanoShattered = true;
+        if (oneMinLevel === "synth4waves") oneMinSynthJumpFlash = 1.0;
         oneMinScreenFlash = Math.max(oneMinScreenFlash, (oneMinStageIdx === 9 || (oneMinLevel === "hardmath" && oneMinStageIdx === 3)) ? 0.72 : 0.34);
         screenShake = Math.max(screenShake, oneMinStageIdx >= 7 ? 24 : 12);
       }
@@ -76970,7 +77678,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const currentX = oneMinStageProgress * 4;
       const beatStep = Math.min(31, Math.floor(currentX * 8));
       const attackBeatKey = oneMinStageIdx * 32 + beatStep;
-      const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < ((oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath") ? 1.5 : 3.0));
+      const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < ((oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves") ? 1.5 : 3.0));
       if (attackBeatKey !== oneMinLastBeatStep && !isInitialGrace) {
         oneMinLastBeatStep = attackBeatKey;
         try {
@@ -77004,6 +77712,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       } else if (oneMinLevel === "hardmath") {
         const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
         updateHardmathEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
+      } else if (oneMinLevel === "synth4waves") {
+        const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
+        updateSynthEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
       }
 
       // Đảm bảo giun không bị kẹt ngoài ranh giới khi tường đấu trường thu hẹp ở Màn 8-9
@@ -77120,6 +77831,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinMathBeatIdx = -1;
         oneMinMathBeatPulse = 0;
         oneMinMathDoubleBoss = false;
+        oneMinSynthBeams = [];
+        oneMinSynthNodes = [];
+        oneMinSynthBeatIdx = -1;
+        oneMinSynthBeatPulse = 0;
+        oneMinSynthJumpFlash = 0;
         oneMinWallContractFrac = 0;
         oneMinVictoryCore = {
           x: cx,
@@ -77130,7 +77846,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinScreenFlash = 0.8;
         screenShake = 24;
         playSound("powerup");
-        if (oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath") {
+        if (oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath" && oneMinLevel !== "synth4waves") {
           oneMinFloatingBanners.push({
             text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : ((oneMinLevel === "flight") ? "✈️ CHẠM HỘP ĐEN 37.5 KHZ (D₅)! 📡" : ((oneMinLevel === "animals") ? "🦈 CHẠM CÚP XẾP HẠNG TỬ THẦN #0! 🏆" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟")))),
             color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : "#00e5ff")))),
@@ -77796,6 +78512,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else if (b.isHardmathCustom) {
         updateHardmathCustomBullet(b, dt, arenaW, arenaH, cx, cy);
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isSynthCustom) {
+        updateSynthCustomBullet(b, dt, arenaW, arenaH, cx, cy);
         b.life -= dt;
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else {
@@ -82440,6 +83160,192 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.restore();
   }
 
+  // =========================================================================
+  // LEVEL 10 VISUALS: ANALOG MODULAR SYNTHESIZER CONSOLE ("HOW ELECTRONIC SOUND IS MADE")
+  // Top Speaker Woofer + 4-Wave Switches + VU Load Meter + Piano Keys + Patch Hazards
+  // =========================================================================
+  function drawSynthArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    const bp = oneMinSynthBeatPulse || 0;
+    const jf = oneMinSynthJumpFlash || 0;
+    const stCol = stage.color || "#22d3ee";
+    targetCtx.save();
+
+    if (!isGfxUltraLow) {
+      // 1. Dark Walnut & Brushed Steel Modular CRT Grid
+      targetCtx.strokeStyle = `rgba(34, 211, 238, ${(0.05 + bp * 0.05).toFixed(3)})`;
+      targetCtx.lineWidth = 1.0 * uiScale;
+      const step = 36 * uiScale;
+      targetCtx.beginPath();
+      for (let gx = (cx % step); gx < gw; gx += step) {
+        targetCtx.moveTo(gx, 0); targetCtx.lineTo(gx, gh);
+      }
+      for (let gy = (cy % step); gy < gh; gy += step) {
+        targetCtx.moveTo(0, gy); targetCtx.lineTo(gw, gy);
+      }
+      targetCtx.stroke();
+
+      // 2. Top Center Pulsing Analog Speaker Woofer Cone
+      const spkY = 48 * uiScale;
+      const spkR = Math.max(18, (24 + bp * 7) * uiScale);
+      targetCtx.strokeStyle = stCol;
+      targetCtx.globalAlpha = 0.28 + bp * 0.35 + jf * 0.25;
+      targetCtx.lineWidth = (2.4 + bp * 1.8) * uiScale;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, spkY, spkR, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.fillStyle = "rgba(10, 14, 18, 0.55)";
+      targetCtx.beginPath();
+      targetCtx.arc(cx, spkY, spkR * 0.72, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.strokeStyle = stage.accent2 || "#facc15";
+      targetCtx.lineWidth = 1.6 * uiScale;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, spkY, Math.max(5, spkR * 0.32), 0, Math.PI * 2);
+      targetCtx.stroke();
+
+      // 3. 4-Wave Oscillator Indicator Strips (SINE / TRIANGLE / SQUARE / SAW)
+      const waveCols = ["#22d3ee", "#34d399", "#60a5fa", "#fb923c"];
+      const boxW = 30 * uiScale, boxH = 8 * uiScale, gap = 6 * uiScale;
+      const startX = cx - (4 * boxW + 3 * gap) * 0.5;
+      const barY = spkY + spkR + 10 * uiScale;
+      for (let w = 0; w < 4; w++) {
+        const lit = (oneMinSynthActiveWaves === 4) || (oneMinSynthActiveWaves === 2 && w < 2) || (oneMinSynthActiveWaves === 3 && w < 3) || (oneMinStageIdx >= 1 && oneMinStageIdx <= 4 && w === (oneMinStageIdx - 1)) || (oneMinStageIdx === 5 && w === 0) || (oneMinStageIdx === 6 && w === 2);
+        targetCtx.fillStyle = lit ? waveCols[w] : "rgba(255,255,255,0.12)";
+        targetCtx.globalAlpha = lit ? (0.72 + bp * 0.25) : 0.22;
+        targetCtx.fillRect(startX + w * (boxW + gap), barY, boxW, boxH);
+      }
+
+      // 4. Analog VU Load Meter Arc (bottom center above piano keys)
+      const vuX = cx, vuY = gh - 34 * uiScale, vuR = 32 * uiScale;
+      targetCtx.globalAlpha = 0.42;
+      targetCtx.strokeStyle = oneMinSynthLoad > 0.78 ? "#ef4444" : "#facc15";
+      targetCtx.lineWidth = 2.4 * uiScale;
+      targetCtx.beginPath();
+      targetCtx.arc(vuX, vuY, vuR, Math.PI * 1.15, Math.PI * 1.85);
+      targetCtx.stroke();
+      const needleA = Math.PI * 1.15 + Math.min(1, Math.max(0.05, oneMinSynthLoad + bp * 0.14)) * (Math.PI * 0.70);
+      targetCtx.strokeStyle = "#ef4444";
+      targetCtx.lineWidth = 2.0 * uiScale;
+      targetCtx.beginPath();
+      targetCtx.moveTo(vuX, vuY);
+      targetCtx.lineTo(vuX + Math.cos(needleA) * vuR * 0.92, vuY + Math.sin(needleA) * vuR * 0.92);
+      targetCtx.stroke();
+
+      // 5. Piano Keyboard Keys Strip along Bottom Edge (lighting up on 145 BPM beat!)
+      const keyCount = 14;
+      const kw = (gw * 0.76) / keyCount;
+      const kx0 = gw * 0.12;
+      const ky = gh - 16 * uiScale;
+      const activeKey = Math.abs(oneMinSynthBeatIdx) % keyCount;
+      for (let k = 0; k < keyCount; k++) {
+        const isHit = (k === activeKey && oneMinState === "playing");
+        targetCtx.fillStyle = isHit ? stCol : "rgba(245, 240, 228, 0.14)";
+        targetCtx.globalAlpha = isHit ? 0.85 : 0.24;
+        targetCtx.fillRect(kx0 + k * kw + 1, ky, Math.max(4, kw - 2), 12 * uiScale);
+      }
+
+      // 6. Organ x9 Harmonic Equalizer Bars in Stage 5
+      if (oneMinStageIdx === 5) {
+        const eqCount = 9;
+        const eqW = 14 * uiScale;
+        const eqSpan = gw * 0.70;
+        for (let e = 0; e < eqCount; e++) {
+          const ex = gw * 0.15 + (e / (eqCount - 1)) * eqSpan;
+          const eh = (24 + Math.abs(Math.sin(oneMinPlayTime * 6 + e * 0.8)) * 55 + bp * 26) * uiScale;
+          targetCtx.fillStyle = e % 2 === 0 ? "rgba(74, 222, 128, 0.14)" : "rgba(253, 224, 71, 0.12)";
+          targetCtx.globalAlpha = 1;
+          targetCtx.fillRect(ex - eqW * 0.5, gh - eh, eqW, eh);
+        }
+      }
+    }
+
+    // Console Outer Frame (flashes amber/cyan on beat jump!)
+    targetCtx.globalAlpha = 1;
+    targetCtx.strokeStyle = jf > 0.2 ? `rgba(250, 204, 21, ${(0.4 + jf * 0.5).toFixed(3)})` : `rgba(34, 211, 238, ${(0.24 + bp * 0.26).toFixed(3)})`;
+    targetCtx.lineWidth = (4 + jf * 3) * uiScale;
+    targetCtx.strokeRect(4 * uiScale, 4 * uiScale, gw - 8 * uiScale, gh - 8 * uiScale);
+    targetCtx.restore();
+  }
+
+  function drawSynthHazards(targetCtx, gw, gh, uiScale, _unused, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+
+    // 1. Synth Beams (Wobble Wave, Filter Wall, Pitch-Drop Laser, Organ Pipe, 55Hz Braam Bar)
+    oneMinSynthBeams.forEach(bm => {
+      targetCtx.save();
+      const isWarn = (bm.state === "warning");
+      const isActive = (bm.state === "active");
+      const wFrac = 1 - Math.max(0, bm.warnTimer / Math.max(0.1, bm.warnMax));
+
+      if (isWarn) {
+        drawBigSweepWarning(targetCtx, bm.x, bm.y, bm.x2, bm.y2, Math.max(22 * uiScale, bm.bandWidth * 1.4), bm.color, wFrac, uiScale, bm.label || "⚠ SYNTH BEAM");
+      } else {
+        targetCtx.lineCap = "round";
+        targetCtx.strokeStyle = bm.color;
+        targetCtx.globalAlpha = isActive ? 0.92 : 0.22;
+        targetCtx.lineWidth = bm.bandWidth;
+        targetCtx.beginPath();
+        if (bm.kind === "wobbleWave" && !isGfxUltraLow) {
+          const segs = 20;
+          for (let k = 0; k <= segs; k++) {
+            const t = k / segs;
+            const px = bm.x + (bm.x2 - bm.x) * t;
+            const py = bm.y + (bm.y2 - bm.y) * t + Math.sin(t * Math.PI * bm.freq + bm.phase) * bm.amp;
+            if (k === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+        } else {
+          targetCtx.moveTo(bm.x, bm.y);
+          targetCtx.lineTo(bm.x2, bm.y2);
+        }
+        targetCtx.stroke();
+        targetCtx.strokeStyle = bm.accent2 || "#ffffff";
+        targetCtx.lineWidth = Math.max(2, bm.bandWidth * 0.34);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    });
+
+    // 2. Synth Nodes (Piano Key Corner Pads, 16-Step Gates, VU Pulses, Osc Cores)
+    oneMinSynthNodes.forEach(nd => {
+      targetCtx.save();
+      const isWarn = (nd.state === "warning");
+      const isActive = (nd.state === "active");
+      const wFrac = 1 - Math.max(0, nd.warnTimer / Math.max(0.1, nd.warnMax));
+
+      if (nd.kind === "pianoKeyTrap" || nd.kind === "stepGate") {
+        targetCtx.fillStyle = isWarn ? "rgba(34, 211, 238, 0.16)" : (isActive ? nd.color : "rgba(34, 211, 238, 0.14)");
+        targetCtx.globalAlpha = isWarn ? (0.55 + wFrac * 0.35) : (isActive ? 0.56 : 0.20);
+        targetCtx.fillRect(nd.x - nd.w * 0.5, nd.y - nd.h * 0.5, nd.w, nd.h);
+        targetCtx.strokeStyle = isActive ? "#ffffff" : nd.color;
+        targetCtx.lineWidth = (isWarn ? 2.2 : 2.8) * uiScale;
+        if (isWarn) targetCtx.setLineDash([7 * uiScale, 5 * uiScale]);
+        targetCtx.strokeRect(nd.x - nd.w * 0.5, nd.y - nd.h * 0.5, nd.w, nd.h);
+        targetCtx.setLineDash([]);
+        if (isWarn && nd.label) {
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.font = `900 ${Math.round(10 * uiScale)}px monospace`;
+          targetCtx.textAlign = "center";
+          targetCtx.textBaseline = "middle";
+          targetCtx.fillText(nd.label, nd.x, nd.y);
+        }
+      } else {
+        const r = Math.max(6, isWarn ? nd.radius * (0.85 + wFrac * 0.2) : (nd.curRadius || nd.radius));
+        targetCtx.fillStyle = isWarn ? "rgba(34, 211, 238, 0.16)" : (isActive ? "rgba(96, 165, 250, 0.34)" : "rgba(96, 165, 250, 0.12)");
+        targetCtx.beginPath();
+        targetCtx.arc(nd.x, nd.y, r, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = isActive ? "#ffffff" : nd.color;
+        targetCtx.lineWidth = 2.4 * uiScale;
+        if (isWarn) targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    });
+
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
@@ -82459,11 +83365,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     // 1. Deep Space Observatory / Hospital Quarantine ICU / Specimen Studio Background + Beat Ambient Pulse
     const isLightMath = (oneMinLevel === "hardmath" && oneMinStageIdx === 3 && oneMinState !== "countdown");
-    const levelBpmMap = { star: 130, alien: 143, zombie: 143, plague: 120, flight: 143, animals: 128, magnet: 128, volcano: 143, hardmath: 150 };
+    const levelBpmMap = { star: 130, alien: 143, zombie: 143, plague: 120, flight: 143, animals: 128, magnet: 128, volcano: 143, hardmath: 150, synth4waves: 145 };
     const beatHz = (levelBpmMap[oneMinLevel] || 130) / 60;
     const beatPulse = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * beatHz) % 1)), 2.5) : 0;
     if (isGfxUltraLow) {
-      targetCtx.fillStyle = isLightMath ? "#f1f5f9" : ((oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : ((oneMinLevel === "magnet") ? "#040d0a" : ((oneMinLevel === "volcano") ? "#120806" : ((oneMinLevel === "hardmath") ? "#070412" : "#05020a"))))))));
+      targetCtx.fillStyle = isLightMath ? "#f1f5f9" : ((oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : ((oneMinLevel === "magnet") ? "#040d0a" : ((oneMinLevel === "volcano") ? "#120806" : ((oneMinLevel === "hardmath") ? "#070412" : ((oneMinLevel === "synth4waves") ? "#0c0a09" : "#05020a")))))))));
       targetCtx.fillRect(0, 0, gw, gh);
     } else {
       const bgGrad = targetCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(gw, gh) * 0.75);
@@ -82502,6 +83408,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           bgGrad.addColorStop(0.58, "#070412");
           bgGrad.addColorStop(1.0, "#020107");
         }
+      } else if (oneMinLevel === "synth4waves") {
+        const synInner = ["#0d2228", "#062a33", "#072a1c", "#0a1c36", "#2c1406", "#092a14", "#2a2104", "#062826", "#2c0814", "#321008"][oneMinStageIdx] || "#0d2228";
+        bgGrad.addColorStop(0, beatPulse > 0.46 ? "#14343e" : synInner);
+        bgGrad.addColorStop(0.58, "#0c0a09");
+        bgGrad.addColorStop(1.0, "#040302");
       } else if (oneMinLevel === "plague") {
         const eraInner = ["#1a0826", "#1c1f06", "#280307", "#1e0a15", "#041c2c", "#05221e", "#241105", "#240709", "#1f1804", "#08080c"][oneMinStageIdx] || "#1a0408";
         bgGrad.addColorStop(0, eraInner);
@@ -82597,6 +83508,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawVolcanoArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "hardmath") {
       drawHardmathArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "synth4waves") {
+      drawSynthArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (!isGfxUltraLow) {
       targetCtx.save();
       targetCtx.strokeStyle = "rgba(0, 229, 255, 0.04)";
@@ -82626,7 +83539,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "zombie") {
       drawZombiePatientCenter(targetCtx, cx, cy, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
-    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath") {
+    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath" && oneMinLevel !== "synth4waves") {
       drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
@@ -82644,6 +83557,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawVolcanoHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "hardmath") {
       drawHardmathHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "synth4waves") {
+      drawSynthHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
     // 4. Oscilloscope / ECG Monitor Wave in background (razor-crisp behind bullets)
@@ -84238,6 +85153,106 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.fillRect(-r * 0.34, -r * 0.34, r * 0.68, r * 0.68);
           break;
         }
+        case "sineOrb": {
+          // 🌊 Pure Sine Wave Orb (Lv10 Synth4Waves)
+          targetCtx.fillStyle = b.color;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2, r * 0.94), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.6, 0);
+          targetCtx.quadraticCurveTo(-r * 0.3, -r * 0.5, 0, 0);
+          targetCtx.quadraticCurveTo(r * 0.3, r * 0.5, r * 0.6, 0);
+          targetCtx.stroke();
+          break;
+        }
+        case "triDart": {
+          // 🔺 Soft Triangle Wave Dart (Lv10 Synth4Waves)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.15);
+          targetCtx.lineTo(r * 0.96, r * 0.85);
+          targetCtx.lineTo(-r * 0.96, r * 0.85);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "bitBlock": {
+          // 👾 16-Step 8-Bit Staircase Block (Lv10 Synth4Waves)
+          targetCtx.fillStyle = "#061a12";
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 2.0;
+          targetCtx.fillRect(-r * 0.85, -r * 0.85, r * 1.70, r * 1.70);
+          targetCtx.strokeRect(-r * 0.85, -r * 0.85, r * 1.70, r * 1.70);
+          targetCtx.fillStyle = b.color;
+          targetCtx.fillRect(-r * 0.55, r * 0.15, r * 0.55, r * 0.45);
+          targetCtx.fillRect(0, -r * 0.45, r * 0.55, r * 0.60);
+          break;
+        }
+        case "squarePulse": {
+          // ⬜ Hard-Jump Square Wave Pulse (Lv10 Synth4Waves)
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 2.4;
+          targetCtx.strokeRect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.64);
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.55, r * 0.35);
+          targetCtx.lineTo(-r * 0.55, -r * 0.35);
+          targetCtx.lineTo(0, -r * 0.35);
+          targetCtx.lineTo(0, r * 0.35);
+          targetCtx.lineTo(r * 0.55, r * 0.35);
+          targetCtx.lineTo(r * 0.55, -r * 0.35);
+          targetCtx.stroke();
+          break;
+        }
+        case "sawToothWave": {
+          // 🪚 Asymmetric Sawtooth Cliff Blade (Lv10 Synth4Waves)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-r * 0.9, r * 0.85);
+          targetCtx.lineTo(r * 0.55, -r * 1.05);
+          targetCtx.lineTo(r * 0.55, r * 0.85);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "organChord": {
+          // 🎹 Sine x 9 Drawbar Organ Chord (Lv10 Synth4Waves)
+          targetCtx.fillStyle = b.color;
+          for (let bar = -1; bar <= 1; bar++) {
+            const bh = (bar === 0 ? 1.85 : 1.35) * r;
+            targetCtx.fillRect(bar * r * 0.56 - r * 0.18, -bh * 0.5, r * 0.36, bh);
+          }
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.strokeRect(-r * 0.9, -r * 0.95, r * 1.8, r * 1.9);
+          break;
+        }
+        case "fxPrism": {
+          // ⚡ Pitch-Drop Synth Modulation Prism (Lv10 Synth4Waves)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.25);
+          targetCtx.lineTo(r * 0.78, 0);
+          targetCtx.lineTo(0, r * 1.25);
+          targetCtx.lineTo(-r * 0.78, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
         case "nukeCore": {
           // Atomic Hazard & Apex Verdict Core Orb (dark frame + glowing hazard sectors)
           targetCtx.fillStyle = "#0f0704";
@@ -84634,8 +85649,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.font = `900 ${Math.round(15 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.textAlign = "center";
-      const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath");
-      const coreLabel = (oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : ((oneMinLevel === "magnet") ? "🦟 079-I 🧪" : ((oneMinLevel === "volcano") ? "🌋 35KM 🔥" : ((oneMinLevel === "hardmath") ? "Σ 2+7 ⚡" : "🌟 LÕI CHIẾN THẮNG 🌟")))))));
+      const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves");
+      const coreLabel = (oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : ((oneMinLevel === "magnet") ? "🦟 079-I 🧪" : ((oneMinLevel === "volcano") ? "🌋 35KM 🔥" : ((oneMinLevel === "hardmath") ? "Σ 2+7 ⚡" : ((oneMinLevel === "synth4waves") ? "🎛️ 4 WAVES ⚡" : "🌟 LÕI CHIẾN THẮNG 🌟"))))))));
       targetCtx.fillText(coreLabel, vc.x, vc.y - pulseR - 12 * uiScale);
       if (!isMinimalHud) {
         targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
@@ -84646,7 +85661,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
 
     // 14. 10 LED Stage Status Indicator Lamps (Bottom of Arena)
-    const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath");
+    const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves");
     const lampCount = 10;
     const lampGap = 5 * uiScale;
     const lampW = Math.min(46 * uiScale, (gw * 0.88) / lampCount - lampGap);
@@ -84655,7 +85670,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const startLampX = (gw - totalLampsW) / 2;
     const lampY = gh - (padY + 18 * uiScale);
     const STAGE_TAGS = lvlCfg.stageTags || ["H", "He", "C", "Ne", "O", "Si", "Fe", "1.44M☉", "COLLAPSE", "SUPERNOVA"];
-    const lvlBeatPulseVal = (oneMinLevel === "magnet") ? (oneMinMagnetBeatPulse || 0) : ((oneMinLevel === "volcano") ? (oneMinVolcanoBeatPulse || 0) : ((oneMinLevel === "hardmath") ? (oneMinMathBeatPulse || 0) : 0));
+    const lvlBeatPulseVal = (oneMinLevel === "magnet") ? (oneMinMagnetBeatPulse || 0) : ((oneMinLevel === "volcano") ? (oneMinVolcanoBeatPulse || 0) : ((oneMinLevel === "hardmath") ? (oneMinMathBeatPulse || 0) : ((oneMinLevel === "synth4waves") ? (oneMinSynthBeatPulse || 0) : 0)));
 
     targetCtx.save();
     for (let i = 0; i < lampCount; i++) {
@@ -84789,6 +85804,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     } else if (oneMinLevel === "hardmath") {
       targetCtx.fillStyle = isLightMath ? "#1d4ed8" : (stage.color || "#38bdf8");
       targetCtx.fillText(oneMinMathDoubleBoss ? "300 BPM · 2X" : "150 BPM", gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
+    } else if (oneMinLevel === "synth4waves") {
+      targetCtx.fillStyle = stage.color || "#22d3ee";
+      targetCtx.fillText(`🎛️ ${oneMinSynthKnob} · 145 BPM`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
     }
 
     targetCtx.restore();
