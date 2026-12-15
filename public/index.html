@@ -76432,9 +76432,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const diff = oneMinDifficulty || "normal";
     const sWarn = (diff === "easy") ? 0.66 : (diff === "insane" ? 0.34 : (diff === "hard" ? 0.42 : 0.52));
 
-    // Beat-jump telemetry updates
+    // Beat-jump telemetry updates matching every musical transition
     const patchNames = [
-      (oneMinPlayTime < 3.31 ? "ALL 4" : "1 WAVE"),
+      (oneMinPlayTime < 1.65 ? "ALL 4" : (oneMinPlayTime < 4.50 ? "1 WAVE" : "HARDER!")),
       (oneMinPlayTime < 9.93 ? "SINE" : "WOBBLE"),
       (oneMinPlayTime < 16.55 ? "TRIANGLE" : "16 STEPS"),
       (oneMinPlayTime < 23.17 ? "SQUARE" : "RANDOM"),
@@ -76442,33 +76442,42 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       "×9 ORGAN",
       "PITCH DROP",
       "2 OF 4",
-      (oneMinPlayTime < 52.97 ? "+ LASER" : (oneMinPlayTime < 56.28 ? "+ BRAAM" : "+ 8-BIT")),
+      (oneMinPlayTime < 52.97 ? "3 OF 4" : (oneMinPlayTime < 54.62 ? "+ LASER" : (oneMinPlayTime < 56.28 ? "+ BRAAM" : (oneMinPlayTime < 57.93 ? "+ 8-BIT" : "RISER!")))),
       "ALL 4!"
     ];
-    oneMinSynthKnob = patchNames[stageIdx] || "4 WAVES";
+    const nextKnob = patchNames[stageIdx] || "4 WAVES";
+    if (oneMinSynthKnob && oneMinSynthKnob !== nextKnob) {
+      oneMinSynthJumpFlash = 1.0;
+    }
+    oneMinSynthKnob = nextKnob;
     oneMinSynthActiveWaves = (stageIdx === 0 || stageIdx === 9) ? 4 : (stageIdx === 7 ? 2 : (stageIdx === 8 ? 3 : 1));
-    oneMinSynthLoad = Math.min(1.0, 0.22 + stageIdx * 0.08 + (beatStep % 8 === 0 ? 0.14 : 0));
+    const isBraamMoment = (stageIdx === 4 && oneMinPlayTime >= 29.79) || (stageIdx === 8 && oneMinPlayTime >= 54.62 && oneMinPlayTime < 56.28) || stageIdx === 9;
+    oneMinSynthLoad = isBraamMoment ? Math.min(1.0, 0.92 + (beatStep % 4 === 0 ? 0.08 : 0)) : Math.min(0.95, 0.24 + stageIdx * 0.072 + (beatStep % 8 === 0 ? 0.14 : 0));
 
     switch (stageIdx) {
-      case 0: { // 0.00-6.62s: INTRO (ALL 4 AT ONCE -> 1 WAVE)
-        if (beatStep === 2 || beatStep === 14) {
+      case 0: { // 0.00-6.62s: INTRO (ALL 4 -> 1 WAVE -> EACH ONE HITS HARDER)
+        const introWaveIdx = Math.floor(beatStep / 4) % 4;
+        const introShapes = ["sineOrb", "squarePulse", "triDart", "sawToothWave"];
+        const introColors = ["#22d3ee", "#60a5fa", "#34d399", "#fb923c"];
+        if (beatStep === 2 || beatStep === 14 || beatStep === 24) {
           pushSynthNode({
-            kind: "oscCore", x: cx, y: cy, radius: 22 * mapScale, maxRadius: 88 * mapScale,
-            burstCount: Math.max(4, Math.min(8, bCnt(5))), burstSpd: 145 * speedMult,
-            burstRadius: 13.0 * bulletSizeMult, burstShape: "sineOrb",
-            color: "#22d3ee", accent2: "#facc15", warnDur: sWarn, activeDur: 0.72
+            kind: "oscCore", x: cx, y: cy, radius: 22 * mapScale, maxRadius: 94 * mapScale,
+            burstCount: Math.max(4, Math.min(8, bCnt(5.2))), burstSpd: 152 * speedMult,
+            burstRadius: 13.0 * bulletSizeMult, burstShape: introShapes[introWaveIdx],
+            color: introColors[introWaveIdx], accent2: "#facc15", warnDur: sWarn, activeDur: 0.70
           });
         }
-        if (beatStep === 8 || beatStep === 20 || beatStep === 28) {
+        if (beatStep % 6 === 2) {
           const n = Math.max(2, Math.min(8, bCnt(4.2)));
           for (let i = 0; i < n; i++) {
             const fromLeft = (i % 2 === 0);
             const sy = arenaH * (0.12 + (i / Math.max(1, n - 1)) * 0.76);
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * 165 * speedMult, vy: 0,
-              radius: 13.5 * bulletSizeMult, color: "#22d3ee", glow: "#ffffff",
-              shape: "sineOrb", rot: 0, rotSpeed: 0, warnTimer: 0.18, warnMax: 0.18, spawnGrace: 0.14, life: 4.5
+              vx: (fromLeft ? 1 : -1) * 168 * speedMult, vy: 0,
+              radius: 13.5 * bulletSizeMult, color: introColors[i % 4], glow: "#ffffff",
+              shape: introShapes[i % 4], rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.5
             });
           }
         }
@@ -76478,24 +76487,41 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         const isWobble = (oneMinPlayTime >= 9.93 || beatStep >= 16);
         if (beatStep === 3 || beatStep === 17) {
           pushSynthBeam({
-            kind: "wobbleWave", x: 16 * mapScale, y: arenaH * (isWobble ? 0.65 : 0.35),
-            x2: arenaW - 16 * mapScale, y2: arenaH * (isWobble ? 0.65 : 0.35),
-            bandWidth: 16 * mapScale, amp: (isWobble ? 52 : 24) * mapScale, freq: isWobble ? 8.0 : 4.0,
-            color: "#06b6d4", accent2: "#a5f3fc", label: isWobble ? "⚠ UFO WOBBLE" : "⚠ SINE WAVE",
-            warnDur: sWarn, activeDur: 0.90
+            kind: "wobbleWave", x: 16 * mapScale, y: arenaH * (isWobble ? 0.30 : 0.36),
+            x2: arenaW - 16 * mapScale, y2: arenaH * (isWobble ? 0.30 : 0.36),
+            bandWidth: 16 * mapScale, amp: (isWobble ? 54 : 22) * mapScale, freq: isWobble ? 8.0 : 4.0,
+            color: "#06b6d4", accent2: "#a5f3fc", label: isWobble ? "⚠ UFO WOBBLE LFO" : "⚠ PURE SINE",
+            warnDur: sWarn, activeDur: 0.88
+          });
+          if (isWobble) {
+            pushSynthBeam({
+              kind: "wobbleWave", x: 16 * mapScale, y: arenaH * 0.70,
+              x2: arenaW - 16 * mapScale, y2: arenaH * 0.70,
+              bandWidth: 16 * mapScale, amp: 54 * mapScale, freq: 8.0,
+              color: "#22d3ee", accent2: "#ffffff", label: "",
+              warnDur: sWarn, activeDur: 0.88
+            });
+          }
+        }
+        if (beatStep === 18) {
+          pushSynthNode({
+            kind: "oscCore", x: cx, y: cy, radius: 22 * mapScale, maxRadius: 88 * mapScale,
+            burstCount: Math.max(4, Math.min(8, bCnt(5.0))), burstSpd: 150 * speedMult,
+            burstRadius: 13.0 * bulletSizeMult, burstShape: "sineOrb",
+            color: "#a5f3fc", accent2: "#06b6d4", warnDur: sWarn, activeDur: 0.68
           });
         }
-        if (beatStep % 6 === 2) {
+        if (beatStep % 5 === 2) {
           const wN = Math.max(2, Math.min(8, bCnt(4.4)));
           for (let i = 0; i < wN; i++) {
             const fromLeft = (i % 2 === 0);
-            const sy = arenaH * (0.08 + (i / Math.max(1, wN - 1)) * 0.84);
+            const sy = arenaH * (0.09 + (i / Math.max(1, wN - 1)) * 0.82);
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * 172 * speedMult, vy: 0,
+              vx: (fromLeft ? 1 : -1) * 172 * speedMult, vy: isWobble ? 0 : Math.sin(i * 1.4) * 26 * speedMult,
               radius: 13.8 * bulletSizeMult, color: isWobble ? "#a5f3fc" : "#22d3ee", glow: "#ffffff",
               shape: "sineOrb", rot: 0, rotSpeed: 0, warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.4,
-              isSynthCustom: isWobble, isWobbleLfo: isWobble, lfoAmp: 62 * speedMult, lfoFreq: 9.5, lfoPhase: i
+              isSynthCustom: isWobble, isWobbleLfo: isWobble, lfoAmp: 68 * speedMult, lfoFreq: 9.5, lfoPhase: i * 0.9
             });
           }
         }
@@ -76503,12 +76529,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       }
       case 2: { // 13.24-19.86s: TRIANGLE -> BEAT JUMP TO 16 STEPS (8-BIT BASS)
         const is16Step = (oneMinPlayTime >= 16.55 || beatStep >= 16);
-        if (beatStep === 16) oneMinSynthJumpFlash = 1.0;
-        if (is16Step && (beatStep === 18 || beatStep === 26)) {
+        if (is16Step && (beatStep === 17 || beatStep === 24)) {
+          const laneY = beatStep === 17 ? arenaH * 0.34 : arenaH * 0.66;
           pushSynthNode({
-            kind: "stepGate", x: cx, y: cy, w: arenaW * 0.72, h: 36 * mapScale,
+            kind: "stepGate", x: cx, y: laneY, w: arenaW * 0.70, h: 34 * mapScale,
             color: "#34d399", accent2: "#bbf7d0", label: "⚠ 16-STEP 8-BIT",
-            warnDur: sWarn, activeDur: 0.65
+            warnDur: sWarn, activeDur: 0.62
           });
         }
         if (beatStep % 5 === 1) {
@@ -76518,11 +76544,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const sx = arenaW * (0.08 + (i / Math.max(1, tN - 1)) * 0.84);
             oneMinBullets.push({
               x: sx, y: fromTop ? 16 * mapScale : arenaH - 16 * mapScale,
-              vx: 0, vy: (fromTop ? 1 : -1) * 182 * speedMult,
+              vx: is16Step ? 0 : ((i % 2 === 0 ? 1 : -1) * 44 * speedMult), vy: (fromTop ? 1 : -1) * 182 * speedMult,
               radius: 13.8 * bulletSizeMult, color: is16Step ? "#4ade80" : "#34d399", glow: "#ffffff",
               shape: is16Step ? "bitBlock" : "triDart", rot: fromTop ? Math.PI : 0, rotSpeed: 0,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.4,
-              isSynthCustom: is16Step, isQuantizedStep: is16Step, stepHold: 0.11, stepTimer: 0.05
+              isSynthCustom: is16Step, isQuantizedStep: is16Step, stepHold: 0.105, stepTimer: 0.05
             });
           }
         }
@@ -76530,12 +76556,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       }
       case 3: { // 19.86-26.48s: SQUARE -> BEAT JUMP TO RANDOM NOTES (MOVIE COMPUTER)
         const isRandom = (oneMinPlayTime >= 23.17 || beatStep >= 16);
-        if (beatStep === 16) oneMinSynthJumpFlash = 1.0;
         if (beatStep === 4 || beatStep === 18) {
           pushSynthNode({
-            kind: "vuPulse", x: cx + (beatStep === 4 ? -arenaW * 0.22 : arenaW * 0.22), y: cy,
-            radius: 24 * mapScale, maxRadius: 92 * mapScale,
-            burstCount: Math.max(3, Math.min(7, bCnt(4.5))), burstSpd: 162 * speedMult,
+            kind: "vuPulse", x: cx + (beatStep === 4 ? -arenaW * 0.24 : arenaW * 0.24), y: cy,
+            radius: 24 * mapScale, maxRadius: 94 * mapScale,
+            burstCount: Math.max(4, Math.min(8, bCnt(4.8))), burstSpd: 164 * speedMult,
             burstRadius: 13.4 * bulletSizeMult, burstShape: "squarePulse",
             color: "#60a5fa", accent2: "#e0f2fe", warnDur: sWarn, activeDur: 0.68
           });
@@ -76547,39 +76572,47 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const sy = arenaH * (0.08 + (i / Math.max(1, sqN - 1)) * 0.84);
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * 180 * speedMult, vy: 0,
+              vx: (fromLeft ? 1 : -1) * 182 * speedMult, vy: 0,
               radius: 13.8 * bulletSizeMult, color: isRandom ? "#93c5fd" : "#60a5fa", glow: "#ffffff",
               shape: "squarePulse", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.2,
-              isSynthCustom: isRandom, isRandomComputer: isRandom, randTimer: 0.36
+              isSynthCustom: isRandom, isRandomComputer: isRandom, randTimer: 0.38
             });
           }
         }
         break;
       }
-      case 4: { // 26.48-33.10s: SAW -> BEAT JUMP TO SLOW FILTER (THE TRAILER BRAAM)
+      case 4: { // 26.48-33.10s: SAW -> BEAT JUMP TO SLOW FILTER (55Hz TRAILER BRAAM)
         const isBraam = (oneMinPlayTime >= 29.79 || beatStep >= 16);
-        if (beatStep === 16) oneMinSynthJumpFlash = 1.0;
-        if (beatStep === 4 || beatStep === 17 || beatStep === 25) {
+        if (beatStep === 4 || beatStep === 12 || beatStep === 17 || beatStep === 25) {
+          const rowFrac = beatStep === 4 ? 0.26 : (beatStep === 12 ? 0.74 : (beatStep === 17 ? 0.50 : 0.30));
           pushSynthBeam({
             kind: isBraam ? "braamBar" : "filterWall",
-            x: 0, y: arenaH * (beatStep === 17 ? 0.50 : 0.28),
-            x2: arenaW, y2: arenaH * (beatStep === 17 ? 0.50 : 0.28),
-            bandWidth: (isBraam ? 34 : 20) * mapScale,
+            x: 0, y: arenaH * rowFrac,
+            x2: arenaW, y2: arenaH * rowFrac,
+            bandWidth: (isBraam ? 38 : 20) * mapScale,
             color: isBraam ? "#ef4444" : "#fb923c", accent2: "#fef08a",
             label: isBraam ? "⚠ 55Hz TRAILER BRAAM" : "⚠ SAW FILTER",
-            warnDur: sWarn + 0.06, activeDur: isBraam ? 0.78 : 0.56
+            warnDur: sWarn + 0.06, activeDur: isBraam ? 0.82 : 0.54
           });
         }
-        if (beatStep % 6 === 2) {
+        if (isBraam && beatStep === 18) {
+          pushSynthNode({
+            kind: "oscCore", x: cx, y: cy, radius: 26 * mapScale, maxRadius: 110 * mapScale,
+            burstCount: Math.max(5, Math.min(9, bCnt(5.5))), burstSpd: 148 * speedMult,
+            burstRadius: 14.5 * bulletSizeMult, burstShape: "sawToothWave",
+            color: "#ef4444", accent2: "#fef08a", warnDur: sWarn + 0.05, activeDur: 0.84
+          });
+        }
+        if (beatStep % 5 === 2) {
           const sawN = Math.max(2, Math.min(8, bCnt(4.4)));
           for (let i = 0; i < sawN; i++) {
             const fromTop = (i % 2 === 0);
             const sx = arenaW * (0.08 + (i / Math.max(1, sawN - 1)) * 0.84);
             oneMinBullets.push({
               x: sx, y: fromTop ? 16 * mapScale : arenaH - 16 * mapScale,
-              vx: (i % 2 === 0 ? 1 : -1) * 28 * speedMult, vy: (fromTop ? 1 : -1) * 185 * speedMult,
-              radius: 14.4 * bulletSizeMult, color: "#fb923c", glow: "#fef08a",
+              vx: (i % 2 === 0 ? 1 : -1) * 32 * speedMult, vy: (fromTop ? 1 : -1) * 185 * speedMult,
+              radius: 14.4 * bulletSizeMult, color: isBraam ? "#ef4444" : "#fb923c", glow: "#fef08a",
               shape: "sawToothWave", rot: fromTop ? Math.PI : 0, rotSpeed: 0,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.2
             });
@@ -76587,25 +76620,26 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 5: { // 33.10-39.72s: SINE x 9 = THE ORGAN (9 Harmonic Drawbar Pipes)
+      case 5: { // 33.10-39.72s: SINE x 9 = THE ORGAN (9 Harmonic Drawbar Pipes & Chords)
         if (beatStep === 2 || beatStep === 12 || beatStep === 22) {
           const pipeCount = 3;
+          const chordShift = (beatStep === 12) ? 0.08 : (beatStep === 22 ? -0.06 : 0);
           for (let p = 0; p < pipeCount; p++) {
-            const px = arenaW * (0.20 + p * 0.30 + ((beatStep % 10) * 0.01));
+            const px = arenaW * (0.22 + p * 0.28 + chordShift);
             pushSynthBeam({
               kind: "organPipe", x: px, y: arenaH, x2: px, y2: 14 * mapScale,
-              bandWidth: 20 * mapScale, color: "#4ade80", accent2: "#fde047",
+              bandWidth: 22 * mapScale, color: "#4ade80", accent2: "#fde047",
               label: p === 1 ? "⚠ SINE × 9 ORGAN" : "",
               warnDur: sWarn + 0.04, activeDur: 0.66
             });
           }
         }
         if (beatStep % 5 === 0) {
-          const oN = Math.max(3, Math.min(9, bCnt(4.6)));
+          const oN = Math.max(4, Math.min(9, bCnt(4.8)));
           for (let i = 0; i < oN; i++) {
             const a = (i * Math.PI * 2) / oN + beatStep * 0.25;
             oneMinBullets.push({
-              x: cx, y: cy, vx: Math.cos(a) * 165 * speedMult, vy: Math.sin(a) * 165 * speedMult,
+              x: cx, y: cy, vx: Math.cos(a) * 166 * speedMult, vy: Math.sin(a) * 166 * speedMult,
               radius: 13.8 * bulletSizeMult, color: (i % 2 === 0) ? "#4ade80" : "#fde047", glow: "#ffffff",
               shape: "organChord", rot: a + Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0
@@ -76614,11 +76648,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 6: { // 39.72-46.34s: SQUARE + PITCH DROP = THE LASER
-        if (beatStep % 6 === 2) {
-          const ly = arenaH * (0.20 + ((beatStep % 18) / 18) * 0.60);
+      case 6: { // 39.72-46.34s: SQUARE + PITCH DROP = THE LASER (880->784->698->659Hz sweeps)
+        if (beatStep % 5 === 2) {
+          const diag = (Math.floor(beatStep / 5) % 2 === 1);
+          const ly = arenaH * (0.20 + ((beatStep % 20) / 20) * 0.60);
           pushSynthBeam({
-            kind: "pitchLaser", x: 0, y: ly, x2: arenaW, y2: ly,
+            kind: "pitchLaser",
+            x: 0, y: diag ? arenaH * 0.18 : ly,
+            x2: arenaW, y2: diag ? arenaH * 0.82 : ly,
             bandWidth: Math.max(14, laserWidthBase * 1.05), color: "#facc15", accent2: "#22d3ee",
             label: "⚠ PITCH DROP LASER", warnDur: sWarn, activeDur: 0.42
           });
@@ -76630,23 +76667,33 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
             const sy = arenaH * (0.08 + (i / Math.max(1, lN - 1)) * 0.84);
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * 125 * speedMult, vy: 0,
+              vx: (fromLeft ? 1 : -1) * 128 * speedMult, vy: 0,
               radius: 13.6 * bulletSizeMult, color: "#facc15", glow: "#ffffff",
               shape: "fxPrism", rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0,
-              isSynthCustom: true, isPitchDropAccel: true, dropAccel: 1.15
+              isSynthCustom: true, isPitchDropAccel: true, dropAccel: 1.18
             });
           }
         }
         break;
       }
-      case 7: { // 46.34-49.65s: 2 OF 4 (SINE + TRIANGLE)
-        if (beatStep === 4 || beatStep === 18) {
-          const n2 = Math.max(3, Math.min(9, bCnt(5.0)));
+      case 7: { // 46.34-49.65s: 2 OF 4 (SINE + TRIANGLE COUNTER-HELIX DUET)
+        if (beatStep === 3 || beatStep === 14) {
+          pushSynthBeam({
+            kind: "wobbleWave", x: 16 * mapScale, y: arenaH * (beatStep === 3 ? 0.34 : 0.66),
+            x2: arenaW - 16 * mapScale, y2: arenaH * (beatStep === 3 ? 0.34 : 0.66),
+            bandWidth: 16 * mapScale, amp: 32 * mapScale, freq: 5.5,
+            color: "#2dd4bf", accent2: "#a7f3d0", label: "⚠ 2 OF 4 RESONANCE",
+            warnDur: sWarn, activeDur: 0.72
+          });
+        }
+        if (beatStep === 4 || beatStep === 12 || beatStep === 20) {
+          const n2 = Math.max(4, Math.min(10, bCnt(5.2)));
           for (let i = 0; i < n2; i++) {
-            const a = (i * Math.PI * 2) / n2 + beatStep * 0.3;
+            const dir = (i % 2 === 0) ? 1 : -1;
+            const a = (i * Math.PI * 2) / n2 + dir * beatStep * 0.28;
             oneMinBullets.push({
-              x: cx, y: cy, vx: Math.cos(a) * 172 * speedMult, vy: Math.sin(a) * 172 * speedMult,
+              x: cx, y: cy, vx: Math.cos(a) * 174 * speedMult, vy: Math.sin(a) * 174 * speedMult,
               radius: 14.0 * bulletSizeMult, color: (i % 2 === 0) ? "#22d3ee" : "#34d399", glow: "#ffffff",
               shape: (i % 2 === 0) ? "sineOrb" : "triDart", rot: a + Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.0
@@ -76655,31 +76702,33 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
-      case 8: { // 49.65-59.59s: 3 OF 4 + RAPID EFFECT BEAT JUMPS (+ LASER -> + BRAAM -> + 8-BIT)
-        const fxPhase = (oneMinPlayTime < 52.97) ? 0 : (oneMinPlayTime < 56.28 ? 1 : 2);
-        if (beatStep === 11 || beatStep === 21) oneMinSynthJumpFlash = 1.0;
-        if (beatStep === 2 || beatStep === 12 || beatStep === 22) {
-          if (fxPhase === 0) {
-            pushSynthBeam({ kind: "pitchLaser", x: 0, y: cy, x2: arenaW, y2: cy, bandWidth: 18 * mapScale, color: "#facc15", accent2: "#ffffff", label: "⚠ + THE LASER", warnDur: sWarn * 0.9, activeDur: 0.44 });
-          } else if (fxPhase === 1) {
-            pushSynthBeam({ kind: "braamBar", x: cx, y: 0, x2: cx, y2: arenaH, bandWidth: 32 * mapScale, color: "#ef4444", accent2: "#fef08a", label: "⚠ + TRAILER BRAAM", warnDur: sWarn * 0.9, activeDur: 0.62 });
+      case 8: { // 49.65-59.59s: 3 OF 4 + RAPID FX JUMPS (+ LASER -> + BRAAM -> + 8-BIT -> RISER)
+        const fxPhase = (oneMinPlayTime < 52.97) ? 0 : (oneMinPlayTime < 54.62 ? 1 : (oneMinPlayTime < 56.28 ? 2 : (oneMinPlayTime < 57.93 ? 3 : 4)));
+        if (beatStep === 2 || beatStep === 12 || beatStep === 20 || beatStep === 28) {
+          if (fxPhase === 1) {
+            pushSynthBeam({ kind: "pitchLaser", x: 0, y: arenaH * 0.28, x2: arenaW, y2: arenaH * 0.72, bandWidth: 18 * mapScale, color: "#facc15", accent2: "#ffffff", label: "⚠ + THE LASER", warnDur: sWarn * 0.85, activeDur: 0.44 });
+            pushSynthBeam({ kind: "pitchLaser", x: 0, y: arenaH * 0.72, x2: arenaW, y2: arenaH * 0.28, bandWidth: 18 * mapScale, color: "#22d3ee", accent2: "#ffffff", label: "", warnDur: sWarn * 0.85, activeDur: 0.44 });
+          } else if (fxPhase === 2) {
+            pushSynthBeam({ kind: "braamBar", x: cx, y: 0, x2: cx, y2: arenaH, bandWidth: 36 * mapScale, color: "#ef4444", accent2: "#fef08a", label: "⚠ + TRAILER BRAAM", warnDur: sWarn * 0.85, activeDur: 0.62 });
+          } else if (fxPhase === 3) {
+            pushSynthNode({ kind: "stepGate", x: cx, y: cy, w: arenaW * 0.78, h: 40 * mapScale, color: "#34d399", accent2: "#ffffff", label: "⚠ + 8-BIT BASS", warnDur: sWarn * 0.85, activeDur: 0.60 });
           } else {
-            pushSynthNode({ kind: "stepGate", x: cx, y: cy, w: arenaW * 0.78, h: 42 * mapScale, color: "#34d399", accent2: "#ffffff", label: "⚠ + 8-BIT BASS", warnDur: sWarn * 0.9, activeDur: 0.62 });
+            pushSynthBeam({ kind: "filterWall", x: 0, y: cy, x2: arenaW, y2: cy, bandWidth: 18 * mapScale, color: "#f43f5e", accent2: "#facc15", label: fxPhase === 4 ? "⚠ 1109Hz RISER" : "⚠ 3 OF 4", warnDur: sWarn * 0.85, activeDur: 0.48 });
           }
         }
         if (beatStep % 4 === 0) {
           const fxN = Math.max(3, Math.min(9, bCnt(4.8)));
-          const fxShp = fxPhase === 0 ? "fxPrism" : (fxPhase === 1 ? "sawToothWave" : "bitBlock");
+          const fxShp = fxPhase === 1 ? "fxPrism" : (fxPhase === 2 ? "sawToothWave" : (fxPhase === 3 ? "bitBlock" : "squarePulse"));
           for (let i = 0; i < fxN; i++) {
             const fromLeft = (i % 2 === 0);
             const sy = arenaH * (0.08 + (i / Math.max(1, fxN - 1)) * 0.84);
             oneMinBullets.push({
               x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * 186 * speedMult, vy: 0,
+              vx: (fromLeft ? 1 : -1) * (fxPhase === 4 ? 202 : 186) * speedMult, vy: 0,
               radius: 14.0 * bulletSizeMult, color: (i % 2 === 0) ? "#f43f5e" : "#facc15", glow: "#ffffff",
               shape: fxShp, rot: fromLeft ? Math.PI / 2 : -Math.PI / 2, rotSpeed: 0,
               warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
-              isSynthCustom: (fxPhase === 2), isQuantizedStep: (fxPhase === 2), stepHold: 0.10, stepTimer: 0.05
+              isSynthCustom: (fxPhase === 3), isQuantizedStep: (fxPhase === 3), stepHold: 0.095, stepTimer: 0.05
             });
           }
         }
@@ -76688,9 +76737,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       case 9: { // 59.59-63.40s: FINALE — ALL 4 AT ONCE OVERDRIVE!
         if (beatStep === 2 || beatStep === 14) {
           pushSynthBeam({
-            kind: "pitchLaser", x: 0, y: arenaH * 0.30, x2: arenaW, y2: arenaH * 0.70,
+            kind: "pitchLaser", x: 0, y: arenaH * 0.28, x2: arenaW, y2: arenaH * 0.72,
             bandWidth: 20 * mapScale, color: "#ef4444", accent2: "#22d3ee",
-            label: "⚠ ALL 4 OVERDRIVE", warnDur: sWarn * 0.88, activeDur: 0.56
+            label: "⚠ ALL 4 AT ONCE!", warnDur: sWarn * 0.86, activeDur: 0.56
+          });
+          pushSynthBeam({
+            kind: "pitchLaser", x: 0, y: arenaH * 0.72, x2: arenaW, y2: arenaH * 0.28,
+            bandWidth: 20 * mapScale, color: "#facc15", accent2: "#ffffff",
+            label: "", warnDur: sWarn * 0.86, activeDur: 0.56
           });
         }
         if (beatStep % 4 === 0) {
@@ -76735,11 +76789,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       return;
     }
     if (b.isRandomComputer) {
-      b.randTimer = (b.randTimer || 0.35) - dt;
+      b.randTimer = (b.randTimer || 0.38) - dt;
       if (b.randTimer <= 0) {
-        b.randTimer = 0.36;
+        b.randTimer = 0.38;
         const spd = Math.hypot(b.vx, b.vy);
-        const turn = ((Math.floor(b.x + b.y) % 2 === 0) ? 1 : -1) * (Math.PI / 4);
+        const turn = ((Math.floor(b.x + b.y) % 2 === 0) ? 1 : -1) * (Math.PI / 2);
         const a = Math.atan2(b.vy, b.vx) + turn;
         b.vx = Math.cos(a) * spd;
         b.vy = Math.sin(a) * spd;
@@ -83893,9 +83947,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.fillRect(startX + w * (boxW + gap), barY, boxW, boxH);
       }
 
-      // 4. Analog VU Load Meter Arc (bottom center above piano keys)
-      const vuX = cx, vuY = gh - 34 * uiScale, vuR = 32 * uiScale;
-      targetCtx.globalAlpha = 0.42;
+      // 4. Analog VU Load Meter + Rotary FX Knob Dial
+      const vuX = cx - 44 * uiScale, vuY = gh - 36 * uiScale, vuR = 30 * uiScale;
+      targetCtx.globalAlpha = 0.45;
       targetCtx.strokeStyle = oneMinSynthLoad > 0.78 ? "#ef4444" : "#facc15";
       targetCtx.lineWidth = 2.4 * uiScale;
       targetCtx.beginPath();
@@ -83909,29 +83963,53 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.lineTo(vuX + Math.cos(needleA) * vuR * 0.92, vuY + Math.sin(needleA) * vuR * 0.92);
       targetCtx.stroke();
 
-      // 5. Piano Keyboard Keys Strip along Bottom Edge (lighting up on 145 BPM beat!)
+      // Rotary FX Knob beside VU Meter (snaps angle per stage / beat jump!)
+      const knobX = cx + 52 * uiScale, knobY = gh - 42 * uiScale, knobR = 16 * uiScale;
+      const knobAngle = -Math.PI * 0.78 + (oneMinStageIdx / 9) * (Math.PI * 1.56) + (jf * 0.35);
+      targetCtx.globalAlpha = 0.50 + jf * 0.35;
+      targetCtx.fillStyle = "rgba(18, 24, 34, 0.78)";
+      targetCtx.beginPath();
+      targetCtx.arc(knobX, knobY, knobR, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.strokeStyle = stage.accent2 || "#facc15";
+      targetCtx.lineWidth = 2.0 * uiScale;
+      targetCtx.stroke();
+      targetCtx.beginPath();
+      targetCtx.moveTo(knobX, knobY);
+      targetCtx.lineTo(knobX + Math.cos(knobAngle) * knobR * 0.84, knobY + Math.sin(knobAngle) * knobR * 0.84);
+      targetCtx.stroke();
+
+      // 5. Realistic 2-Octave Piano Keyboard (White + Black Sharp Keys, lighting in Organ/Finale chords!)
       const keyCount = 14;
       const kw = (gw * 0.76) / keyCount;
       const kx0 = gw * 0.12;
-      const ky = gh - 16 * uiScale;
+      const ky = gh - 18 * uiScale;
       const activeKey = Math.abs(oneMinSynthBeatIdx) % keyCount;
+      const isChordMode = (oneMinStageIdx === 5 || oneMinStageIdx === 7 || oneMinStageIdx === 8 || oneMinStageIdx === 9);
       for (let k = 0; k < keyCount; k++) {
-        const isHit = (k === activeKey && oneMinState === "playing");
-        targetCtx.fillStyle = isHit ? stCol : "rgba(245, 240, 228, 0.14)";
-        targetCtx.globalAlpha = isHit ? 0.85 : 0.24;
-        targetCtx.fillRect(kx0 + k * kw + 1, ky, Math.max(4, kw - 2), 12 * uiScale);
+        const isHit = (oneMinState === "playing") && (k === activeKey || (isChordMode && ((k === (activeKey + 2) % keyCount) || (k === (activeKey + 4) % keyCount))));
+        targetCtx.fillStyle = isHit ? stCol : "rgba(245, 240, 228, 0.16)";
+        targetCtx.globalAlpha = isHit ? 0.86 : 0.25;
+        targetCtx.fillRect(kx0 + k * kw + 1, ky, Math.max(4, kw - 2), 14 * uiScale);
+      }
+      for (let k = 0; k < keyCount - 1; k++) {
+        if (k % 7 === 2 || k % 7 === 6) continue;
+        targetCtx.fillStyle = "rgba(10, 12, 18, 0.78)";
+        targetCtx.globalAlpha = 0.65;
+        targetCtx.fillRect(kx0 + (k + 0.68) * kw, ky, Math.max(3, kw * 0.56), 8.5 * uiScale);
       }
 
-      // 6. Organ x9 Harmonic Equalizer Bars in Stage 5
-      if (oneMinStageIdx === 5) {
+      // 6. Harmonic Equalizer Drawbars (Stage 5 Organ full + subtle in Stage 0/9)
+      if (oneMinStageIdx === 5 || oneMinStageIdx === 0 || oneMinStageIdx === 9) {
         const eqCount = 9;
         const eqW = 14 * uiScale;
         const eqSpan = gw * 0.70;
         for (let e = 0; e < eqCount; e++) {
           const ex = gw * 0.15 + (e / (eqCount - 1)) * eqSpan;
-          const eh = (24 + Math.abs(Math.sin(oneMinPlayTime * 6 + e * 0.8)) * 55 + bp * 26) * uiScale;
-          targetCtx.fillStyle = e % 2 === 0 ? "rgba(74, 222, 128, 0.14)" : "rgba(253, 224, 71, 0.12)";
-          targetCtx.globalAlpha = 1;
+          const amp = (oneMinStageIdx === 5 ? 58 : 30);
+          const eh = (20 + Math.abs(Math.sin(oneMinPlayTime * 6 + e * 0.8)) * amp + bp * 24) * uiScale;
+          targetCtx.fillStyle = e % 2 === 0 ? stCol : (stage.accent2 || "#fde047");
+          targetCtx.globalAlpha = (oneMinStageIdx === 5) ? 0.16 : 0.08;
           targetCtx.fillRect(ex - eqW * 0.5, gh - eh, eqW, eh);
         }
       }
