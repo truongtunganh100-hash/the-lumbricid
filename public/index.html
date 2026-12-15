@@ -1257,90 +1257,29 @@
         display: none !important;
       }
 
-      #panel-fastbeat .fastbeat-modal-card,
       #panel-onemin .onemin-modal-card {
         width: 96vw !important;
-        max-width: 460px !important;
+        max-width: 390px !important;
         max-height: 94vh !important;
         max-height: 94dvh !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch !important;
-        padding: 12px 10px 12px !important;
+        padding: 14px 12px 16px !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
-        gap: 7px !important;
+        gap: 8px !important;
         border-radius: 16px !important;
         background: rgba(14, 10, 24, 0.98) !important;
-        border: 2px solid #00e5ff !important;
-        box-shadow: 0 0 35px rgba(0, 229, 255, 0.38), inset 0 0 20px rgba(0, 0, 0, 0.85) !important;
-      }
-
-      #panel-onemin .onemin-modal-card {
-        max-width: 390px !important;
-        padding: 14px 12px 16px !important;
-        gap: 8px !important;
-        border-color: #ff3366 !important;
+        border: 2px solid #ff3366 !important;
         box-shadow: 0 0 35px rgba(255, 51, 102, 0.45), inset 0 0 20px rgba(0, 0, 0, 0.85) !important;
       }
 
       #panel-onemin .onemin-modal-card.level-alien {
         border-color: #00ffa3 !important;
         box-shadow: 0 0 35px rgba(0, 255, 163, 0.42), inset 0 0 20px rgba(0, 0, 0, 0.85) !important;
-      }
-
-      #panel-fastbeat .menu-section-label {
-        font-size: 13px !important;
-        letter-spacing: 1.2px !important;
-        text-align: center !important;
-      }
-
-      #panel-fastbeat .endless-desc {
-        font-size: 9.5px !important;
-        line-height: 1.25 !important;
-        margin: 0 !important;
-      }
-
-      #panel-fastbeat .fastbeat-level-grid {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 7px !important;
-        width: 100% !important;
-      }
-
-      #panel-fastbeat .fastbeat-level-card {
-        width: 100% !important;
-        min-height: 58px !important;
-        padding: 7px 6px !important;
-        border-radius: 11px !important;
-        gap: 4px !important;
-      }
-
-      #panel-fastbeat .fastbeat-level-card:last-child:nth-child(odd) {
-        grid-column: 1 / -1 !important;
-        min-height: 50px !important;
-      }
-
-      #panel-fastbeat .fastbeat-lvl-badge {
-        font-size: clamp(7px, 2vw, 8.5px) !important;
-        letter-spacing: 0.35px !important;
-        padding: 2px 6px !important;
-        white-space: nowrap !important;
-      }
-
-      #panel-fastbeat .fastbeat-lvl-title {
-        font-size: clamp(9.5px, 2.55vw, 11px) !important;
-        letter-spacing: 0.3px !important;
-        line-height: 1.18 !important;
-      }
-
-      #panel-fastbeat #btn-fastbeat-back {
-        min-height: 36px !important;
-        padding: 7px 14px !important;
-        font-size: 11px !important;
-        margin-top: 2px !important;
       }
 
       #panel-onemin .onemin-title {
@@ -2685,6 +2624,9 @@
       0% { transform: scale(0.92); }
       100% { transform: scale(1.18) rotate(6deg); }
     }
+    /* ===================================================================== */
+    /* FAST BEAT LEVEL SELECT HUB (DESKTOP + PORTRAIT + LANDSCAPE RESPONSIVE) */
+    /* ===================================================================== */
     #panel-fastbeat,
     #panel-onemin {
       position: fixed !important;
@@ -2696,9 +2638,9 @@
       max-width: 100vw !important;
       max-height: 100dvh !important;
       margin: 0 !important;
-      padding: 16px !important;
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
       box-sizing: border-box !important;
-      background: rgba(6, 4, 12, 0.90) !important;
+      background: rgba(5, 4, 14, 0.90) !important;
       backdrop-filter: blur(14px) saturate(180%) !important;
       -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
       display: flex !important;
@@ -2712,117 +2654,399 @@
       display: none !important;
     }
     #panel-fastbeat .fastbeat-modal-card {
-      width: 95vw;
-      max-width: 820px;
-      max-height: 92vh;
-      max-height: 92dvh;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      background: rgba(12, 10, 24, 0.98);
-      border: 2px solid #00e5ff !important;
-      box-shadow: 0 0 45px rgba(0, 229, 255, 0.38), inset 0 0 25px rgba(0, 0, 0, 0.85) !important;
-      border-radius: 18px !important;
-      padding: 16px 20px 18px;
+      width: min(94vw, 1140px);
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(0, 229, 255, 0.14), transparent 44%),
+        radial-gradient(circle at 88% 100%, rgba(250, 204, 21, 0.10), transparent 46%),
+        rgba(10, 10, 22, 0.98);
+      border: 2px solid rgba(0, 229, 255, 0.78) !important;
+      box-shadow: 0 0 48px rgba(0, 229, 255, 0.30), inset 0 0 28px rgba(0, 0, 0, 0.88) !important;
+      border-radius: 20px !important;
+      padding: 18px 22px 16px;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
+      align-items: stretch;
+      gap: 11px;
+    }
+    #panel-fastbeat .fastbeat-header {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+    #panel-fastbeat .fastbeat-title-row {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+    #panel-fastbeat .fastbeat-hub-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      color: #00e5ff;
+      text-shadow: 0 0 14px rgba(0, 229, 255, 0.65);
+    }
+    #panel-fastbeat .fastbeat-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      color: #fef08a;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.18);
+      white-space: nowrap;
+    }
+    #panel-fastbeat .fastbeat-summary-pill.all-mastered {
+      color: #160a02;
+      background: linear-gradient(90deg, #fde047 0%, #f472b6 36%, #22d3ee 72%, #fde047 100%);
+      background-size: 200% 100%;
+      border-color: #fde047;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.65);
+      animation: fastbeatPrismFlow 3s linear infinite;
+    }
+    #panel-fastbeat .fastbeat-filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+    }
+    #panel-fastbeat .fastbeat-filter-tab {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(226, 232, 240, 0.86);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      touch-action: manipulation;
+    }
+    #panel-fastbeat .fastbeat-filter-tab:hover {
+      border-color: rgba(0, 229, 255, 0.55);
+      background: rgba(0, 229, 255, 0.10);
+      color: #ffffff;
+    }
+    #panel-fastbeat .fastbeat-filter-tab.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(56, 189, 248, 0.16));
+      border-color: #00e5ff;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.28);
+    }
+    #panel-fastbeat .fastbeat-filter-tab[data-filter="mastered"].active {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.28), rgba(244, 114, 182, 0.22), rgba(34, 211, 238, 0.22));
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.36);
+    }
+    #panel-fastbeat .fb-tab-count {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      background: rgba(0, 0, 0, 0.45);
+      color: inherit;
+    }
+    #panel-fastbeat .fastbeat-scroll-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 4px 4px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #panel-fastbeat .fastbeat-scroll-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    #panel-fastbeat .fastbeat-scroll-body::-webkit-scrollbar-thumb {
+      background: rgba(0, 229, 255, 0.36);
+      border-radius: 999px;
+    }
+    #panel-fastbeat .fastbeat-cat-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    #panel-fastbeat .fastbeat-cat-section[hidden] {
+      display: none !important;
+    }
+    #panel-fastbeat .fastbeat-cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid #00e5ff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      color: #e2e8f0;
+    }
+    #panel-fastbeat #fastbeat-sec-inprogress .fastbeat-cat-header {
+      border-left-color: #fb923c;
+      color: #fed7aa;
+    }
+    #panel-fastbeat #fastbeat-sec-mastered .fastbeat-cat-header {
+      border-left-color: #fde047;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.14), rgba(244, 114, 182, 0.08), rgba(34, 211, 238, 0.08));
+      color: #fef08a;
+    }
+    #panel-fastbeat .fastbeat-sec-count {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
+      color: #ffffff;
+    }
+    #panel-fastbeat .fastbeat-empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.72);
+      border-radius: 14px;
+      border: 1px dashed rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.03);
     }
     #panel-fastbeat .fastbeat-level-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       width: 100%;
-      max-width: 780px;
     }
     #panel-fastbeat .fastbeat-level-card {
       position: relative;
+      overflow: hidden;
       touch-action: manipulation;
       width: 100%;
-      min-height: 78px;
-      padding: 10px 10px;
+      min-height: 112px;
+      padding: 11px 12px;
       border-radius: 14px;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-align: center;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 7px;
+      text-align: left;
       cursor: pointer;
       color: #ffffff !important;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
     #panel-fastbeat .fastbeat-level-card:hover {
-      transform: translateY(-2px) scale(1.02);
+      transform: translateY(-2px) scale(1.015);
     }
+    #panel-fastbeat .fastbeat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+    #panel-fastbeat .fastbeat-master-pill {
+      flex: 0 0 auto;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.80);
+      white-space: nowrap;
+    }
+    #panel-fastbeat .fastbeat-level-card.has-progress .fastbeat-master-pill {
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.15);
+    }
+    #panel-fastbeat .fastbeat-diff-stars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+    #panel-fastbeat .fb-star-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 3px 3px;
+      border-radius: 7px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(226, 232, 240, 0.52);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    #panel-fastbeat .fb-star-glyph {
+      font-size: 10px;
+      line-height: 1;
+    }
+    #panel-fastbeat .fb-star-chip[data-diff="easy"].cleared {
+      background: rgba(34, 197, 94, 0.24);
+      border-color: #4ade80;
+      color: #bbf7d0;
+      box-shadow: 0 0 9px rgba(74, 222, 128, 0.35);
+    }
+    #panel-fastbeat .fb-star-chip[data-diff="easy"].cleared .fb-star-glyph {
+      color: #4ade80;
+    }
+    #panel-fastbeat .fb-star-chip[data-diff="normal"].cleared {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+      color: #bae6fd;
+      box-shadow: 0 0 9px rgba(56, 189, 248, 0.35);
+    }
+    #panel-fastbeat .fb-star-chip[data-diff="normal"].cleared .fb-star-glyph {
+      color: #38bdf8;
+    }
+    #panel-fastbeat .fb-star-chip[data-diff="hard"].cleared {
+      background: rgba(245, 158, 11, 0.26);
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 9px rgba(251, 191, 36, 0.38);
+    }
+    #panel-fastbeat .fb-star-chip[data-diff="hard"].cleared .fb-star-glyph {
+      color: #fbbf24;
+    }
+    #panel-fastbeat .fb-star-chip[data-diff="insane"].cleared {
+      background: rgba(255, 23, 68, 0.28);
+      border-color: #ff4d6d;
+      color: #fecdd3;
+      box-shadow: 0 0 10px rgba(255, 23, 68, 0.45);
+    }
+    #panel-fastbeat .fb-star-chip[data-diff="insane"].cleared .fb-star-glyph {
+      color: #ff4d6d;
+    }
+
+    /* SPECIAL PRISMATIC GOLD-RAINBOW HIGHLIGHT WHEN ALL 4 DIFFICULTIES CLEARED */
+    @keyframes fastbeatPrismFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes fastbeatFoilSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      55%, 100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    #panel-fastbeat .fastbeat-level-card.is-mastered {
+      border: 2px solid #fde047 !important;
+      box-shadow:
+        0 0 0 1px rgba(250, 204, 21, 0.72),
+        0 0 24px rgba(250, 204, 21, 0.56),
+        0 0 38px rgba(244, 114, 182, 0.32),
+        inset 0 0 22px rgba(250, 204, 21, 0.18) !important;
+    }
+    #panel-fastbeat .fastbeat-level-card.is-mastered::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.24), rgba(56, 189, 248, 0.20), transparent);
+      pointer-events: none;
+      animation: fastbeatFoilSweep 3.4s ease-in-out infinite;
+    }
+    #panel-fastbeat .fastbeat-level-card.is-mastered .fastbeat-master-pill {
+      background: linear-gradient(90deg, #fde047 0%, #f472b6 48%, #22d3ee 100%);
+      background-size: 180% 100%;
+      border-color: #ffffff;
+      color: #120802;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.72);
+      animation: fastbeatPrismFlow 3s ease infinite;
+    }
+    #panel-fastbeat .fastbeat-level-card.is-mastered .fb-star-chip.cleared {
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+    }
+
     #panel-fastbeat #btn-fastbeat-level-star {
       background: linear-gradient(145deg, rgba(48, 10, 24, 0.95) 0%, rgba(190, 24, 93, 0.88) 100%) !important;
       border: 2px solid #ff3366 !important;
-      box-shadow: 0 0 22px rgba(255, 51, 102, 0.45) !important;
+      box-shadow: 0 0 18px rgba(255, 51, 102, 0.34) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-alien {
       background: linear-gradient(145deg, rgba(4, 34, 28, 0.95) 0%, rgba(0, 150, 136, 0.88) 100%) !important;
       border: 2px solid #00ffa3 !important;
-      box-shadow: 0 0 24px rgba(0, 255, 163, 0.45) !important;
+      box-shadow: 0 0 18px rgba(0, 255, 163, 0.34) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-zombie {
       background: linear-gradient(145deg, rgba(28, 6, 10, 0.96) 0%, rgba(168, 12, 36, 0.90) 60%, rgba(0, 160, 72, 0.72) 100%) !important;
       border: 2px solid #ff1744 !important;
-      box-shadow: 0 0 24px rgba(255, 23, 68, 0.50) !important;
+      box-shadow: 0 0 18px rgba(255, 23, 68, 0.38) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-plague {
       background: linear-gradient(145deg, rgba(14, 10, 14, 0.97) 0%, rgba(110, 14, 24, 0.92) 58%, rgba(180, 120, 12, 0.76) 100%) !important;
       border: 2px solid #facc15 !important;
-      box-shadow: 0 0 24px rgba(250, 204, 21, 0.45) !important;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.34) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-flight {
       background: linear-gradient(145deg, rgba(2, 8, 23, 0.98) 0%, rgba(12, 74, 110, 0.92) 56%, rgba(234, 88, 12, 0.78) 100%) !important;
       border: 2px solid #38bdf8 !important;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.48) !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.36) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-animals {
       background: linear-gradient(145deg, rgba(10, 7, 18, 0.98) 0%, rgba(88, 28, 135, 0.90) 52%, rgba(220, 38, 38, 0.84) 100%) !important;
       border: 2px solid #ef4444 !important;
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.50) !important;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.38) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-magnet {
       background: linear-gradient(145deg, rgba(6, 18, 22, 0.98) 0%, rgba(16, 108, 72, 0.90) 52%, rgba(163, 230, 53, 0.78) 100%) !important;
       border: 2px solid #a3e635 !important;
-      box-shadow: 0 0 24px rgba(163, 230, 53, 0.52) !important;
+      box-shadow: 0 0 18px rgba(163, 230, 53, 0.38) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-volcano {
       background: linear-gradient(145deg, rgba(22, 10, 6, 0.98) 0%, rgba(154, 42, 12, 0.92) 56%, rgba(251, 146, 60, 0.84) 100%) !important;
       border: 2px solid #f97316 !important;
-      box-shadow: 0 0 24px rgba(249, 115, 22, 0.52) !important;
+      box-shadow: 0 0 18px rgba(249, 115, 22, 0.38) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-hardmath {
       background: linear-gradient(145deg, rgba(14, 8, 28, 0.98) 0%, rgba(91, 33, 182, 0.92) 54%, rgba(56, 189, 248, 0.82) 100%) !important;
       border: 2px solid #38bdf8 !important;
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.52) !important;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.38) !important;
     }
     #panel-fastbeat #btn-fastbeat-level-synth4waves {
       background: linear-gradient(145deg, rgba(18, 12, 10, 0.98) 0%, rgba(15, 76, 92, 0.92) 52%, rgba(217, 119, 6, 0.82) 100%) !important;
       border: 2px solid #22d3ee !important;
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.48) !important;
-    }
-    @media (min-width: 640px) and (orientation: landscape) {
-      #panel-fastbeat .fastbeat-level-card:last-child:nth-child(3n + 1) {
-        grid-column: 1 / -1;
-        min-height: 54px;
-      }
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.38) !important;
     }
     #panel-fastbeat .fastbeat-lvl-badge {
       font-size: 9px;
       font-weight: 900;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
       padding: 2px 8px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     #panel-fastbeat #btn-fastbeat-level-alien .fastbeat-lvl-badge {
       background: linear-gradient(90deg, #00ffa3, #00e5ff);
@@ -2861,15 +3085,128 @@
       color: #061214;
     }
     #panel-fastbeat .fastbeat-lvl-title {
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.45px;
+      line-height: 1.24;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+    }
+    #panel-fastbeat .fastbeat-footer {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding-top: 2px;
+    }
+    #panel-fastbeat #btn-fastbeat-back {
+      min-width: 220px;
+      max-width: 340px;
+    }
+    #panel-onemin .onemin-level-progress-pill {
+      font-size: 10px;
       font-weight: 900;
       letter-spacing: 0.6px;
-      line-height: 1.2;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
     }
-    #panel-fastbeat .fastbeat-lvl-sub {
-      font-size: 9.5px;
-      opacity: 0.90;
-      line-height: 1.25;
+    #panel-onemin .onemin-level-progress-pill.is-mastered {
+      background: linear-gradient(90deg, #fde047 0%, #f472b6 50%, #22d3ee 100%);
+      border-color: #ffffff;
+      color: #120802;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+    }
+    #panel-onemin .diff-choice-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #panel-onemin .onemin-diff-clear-tag {
+      display: none;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.22);
+      border: 1px solid rgba(250, 204, 21, 0.75);
+      color: #fde047;
+    }
+    #panel-onemin .onemin-diff-clear-tag.is-cleared {
+      display: inline-block;
+    }
+    /* MOBILE PORTRAIT (PHONE & TABLET PORTRAIT) */
+    @media (orientation: portrait), (max-width: 639px) {
+      #panel-fastbeat {
+        padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+      }
+      #panel-fastbeat .fastbeat-modal-card {
+        width: 96vw;
+        max-width: 500px;
+        max-height: 94dvh;
+        padding: 12px 11px 11px;
+        border-radius: 16px !important;
+        gap: 8px;
+      }
+      #panel-fastbeat .fastbeat-hub-title {
+        font-size: 13px;
+        letter-spacing: 1px;
+      }
+      #panel-fastbeat .fastbeat-summary-pill {
+        font-size: 10px;
+        padding: 3px 9px;
+      }
+      #panel-fastbeat .fastbeat-filter-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+      }
+      #panel-fastbeat .fastbeat-filter-tab {
+        padding: 6px 6px;
+        font-size: 10px;
+      }
+      #panel-fastbeat .fastbeat-level-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      #panel-fastbeat .fastbeat-level-card {
+        min-height: 96px;
+        padding: 10px 11px;
+        gap: 6px;
+      }
+      #panel-fastbeat .fastbeat-lvl-badge {
+        font-size: 8.5px;
+        padding: 2px 7px;
+      }
+      #panel-fastbeat .fastbeat-lvl-title {
+        font-size: 12.5px;
+        line-height: 1.22;
+      }
+      #panel-fastbeat .fb-star-chip {
+        font-size: 9px;
+        padding: 3.5px 4px;
+      }
+      #panel-fastbeat #btn-fastbeat-back {
+        width: 100%;
+        min-width: 0;
+        min-height: 36px;
+        padding: 7px 12px;
+        font-size: 11px;
+      }
+    }
+    @media (orientation: portrait) and (min-width: 580px) {
+      #panel-fastbeat .fastbeat-modal-card {
+        max-width: 760px;
+      }
+      #panel-fastbeat .fastbeat-filter-tabs {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      #panel-fastbeat .fastbeat-level-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     #panel-onemin .onemin-modal-card {
       width: 95vw;
@@ -3053,64 +3390,102 @@
     @media (orientation: landscape) and (max-height: 560px),
            (orientation: landscape) and (max-width: 960px) {
       #panel-fastbeat {
-        padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+        padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
       }
 
       #panel-fastbeat .fastbeat-modal-card {
-        width: 96vw !important;
-        max-width: 880px !important;
+        width: 97vw !important;
+        max-width: 940px !important;
         max-height: 95dvh !important;
-        padding: 9px 12px 9px !important;
+        padding: 8px 12px 8px !important;
+        border-radius: 14px !important;
+        gap: 6px !important;
+      }
+
+      #panel-fastbeat .fastbeat-header {
         gap: 5px !important;
       }
 
-      #panel-fastbeat .menu-section-label {
+      #panel-fastbeat .fastbeat-hub-title {
         font-size: 12.5px !important;
-        letter-spacing: 1.4px !important;
+        letter-spacing: 1px !important;
       }
 
-      #panel-fastbeat .endless-desc {
-        font-size: 8.5px !important;
-        line-height: 1.18 !important;
-        max-width: none !important;
-        margin: 0 !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
+      #panel-fastbeat .fastbeat-summary-pill {
+        font-size: 9.5px !important;
+        padding: 2.5px 8px !important;
+      }
+
+      #panel-fastbeat .fastbeat-filter-tabs {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+
+      #panel-fastbeat .fastbeat-filter-tab {
+        padding: 4px 5px !important;
+        font-size: 9px !important;
+        border-radius: 8px !important;
+      }
+
+      #panel-fastbeat .fastbeat-scroll-body {
+        gap: 8px !important;
+      }
+
+      #panel-fastbeat .fastbeat-cat-header {
+        font-size: 9.5px !important;
+        padding: 3px 7px !important;
       }
 
       #panel-fastbeat .fastbeat-level-grid {
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 6px !important;
-        max-width: 100% !important;
       }
 
       #panel-fastbeat .fastbeat-level-card {
-        min-height: 52px !important;
-        padding: 6px 8px !important;
+        min-height: 78px !important;
+        padding: 7px 8px !important;
         border-radius: 10px !important;
-        gap: 3px !important;
+        gap: 4px !important;
       }
 
       #panel-fastbeat .fastbeat-lvl-badge {
-        font-size: clamp(7px, 1.35vw, 8.5px) !important;
-        letter-spacing: 0.4px !important;
-        padding: 1.5px 6px !important;
-        white-space: nowrap !important;
+        font-size: 7.5px !important;
+        letter-spacing: 0.35px !important;
+        padding: 1.5px 5.5px !important;
+      }
+
+      #panel-fastbeat .fastbeat-master-pill {
+        font-size: 8px !important;
+        padding: 1.5px 5px !important;
       }
 
       #panel-fastbeat .fastbeat-lvl-title {
-        font-size: clamp(9.5px, 1.55vw, 11px) !important;
-        letter-spacing: 0.3px !important;
+        font-size: clamp(9.5px, 1.45vw, 11px) !important;
+        letter-spacing: 0.25px !important;
         line-height: 1.15 !important;
       }
 
+      #panel-fastbeat .fb-star-chip {
+        font-size: 7.5px !important;
+        padding: 2px 2px !important;
+        gap: 2px !important;
+        border-radius: 5px !important;
+      }
+
+      #panel-fastbeat .fb-star-glyph {
+        font-size: 8.5px !important;
+      }
+
       #panel-fastbeat #btn-fastbeat-back {
-        min-height: 30px !important;
-        padding: 5px 14px !important;
-        font-size: 10px !important;
-        margin-top: 1px !important;
+        min-height: 29px !important;
+        padding: 4px 12px !important;
+        font-size: 9.5px !important;
+      }
+
+      @media (min-width: 740px) {
+        #panel-fastbeat .fastbeat-level-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
       }
 
       #panel-onemin .onemin-modal-card {
@@ -18337,67 +18712,196 @@
       
       <div id="panel-fastbeat" class="menu-panel" style="display: none;">
         <div class="fastbeat-modal-card">
-          <div class="menu-section-label slide-up-item" style="color: #00e5ff; font-weight: 900; font-size: 14px; letter-spacing: 2px; text-shadow: 0 0 14px rgba(0,229,255,0.75);">⚡ CHẾ ĐỘ FAST BEAT · CHỌN LEVEL ⚡</div>
-          <div class="endless-desc slide-up-item" style="font-size: 10px; max-width: 520px; line-height: 1.35; margin: 0 0 2px; text-align: center; color: #e0f7fa;">
-            Mỗi Level có nhịp nhạc, bối cảnh và cơ chế tấn công thiết kế riêng! Chọn Level để thiết lập độ khó và bản đồ:
+          <div class="fastbeat-header">
+            <div class="fastbeat-title-row slide-up-item">
+              <div class="menu-section-label fastbeat-hub-title">⚡ FAST BEAT · CHỌN LEVEL ⚡</div>
+              <div id="fastbeat-total-progress" class="fastbeat-summary-pill">★ 0/40 · 👑 0/10</div>
+            </div>
+            <div class="fastbeat-filter-tabs slide-up-item" role="tablist" aria-label="Phân mục Level Fast Beat">
+              <button id="btn-fb-tab-all" type="button" class="fastbeat-filter-tab active" data-filter="all">TẤT CẢ <span class="fb-tab-count" id="fb-cnt-all">10</span></button>
+              <button id="btn-fb-tab-unplayed" type="button" class="fastbeat-filter-tab" data-filter="unplayed">CHƯA PHÁ ĐẢO <span class="fb-tab-count" id="fb-cnt-unplayed">10</span></button>
+              <button id="btn-fb-tab-inprogress" type="button" class="fastbeat-filter-tab" data-filter="inprogress">ĐANG CÀY DỞ <span class="fb-tab-count" id="fb-cnt-inprogress">0</span></button>
+              <button id="btn-fb-tab-mastered" type="button" class="fastbeat-filter-tab" data-filter="mastered">ĐỦ 4★ <span class="fb-tab-count" id="fb-cnt-mastered">0</span></button>
+            </div>
           </div>
-          <div class="fastbeat-level-grid slide-up-item">
-            <button id="btn-fastbeat-level-star" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 01 · 67S · 130 BPM</span>
-              <span class="fastbeat-lvl-title">🌟 HOW A STAR EXPLODES</span>
-            </button>
-            <button id="btn-fastbeat-level-alien" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 02 · 67S · 143 BPM</span>
-              <span class="fastbeat-lvl-title">👽 HOW AN ALIEN INVASION STARTS</span>
-            </button>
-            <button id="btn-fastbeat-level-zombie" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 03 · 67S · 143 BPM</span>
-              <span class="fastbeat-lvl-title">🧟 HOW A ZOMBIE OUTBREAK STARTS</span>
-            </button>
-            <button id="btn-fastbeat-level-plague" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 04 · 80S · 120 BPM</span>
-              <span class="fastbeat-lvl-title">☠️ DEADLIEST PLAGUES IN HISTORY</span>
-            </button>
-            <button id="btn-fastbeat-level-flight" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 05 · 67S · 143 BPM</span>
-              <span class="fastbeat-lvl-title">✈️ HOW A PLANE CRASHES</span>
-            </button>
-            <button id="btn-fastbeat-level-animals" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 06 · 73.5S · 128 BPM</span>
-              <span class="fastbeat-lvl-title">🦈 DEADLIEST ANIMALS ON EARTH</span>
-            </button>
-            <button id="btn-fastbeat-level-magnet" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 07 · 63.8S · 128 BPM</span>
-              <span class="fastbeat-lvl-title">🦟 WHY MOSQUITOES PICK YOU</span>
-            </button>
-            <button id="btn-fastbeat-level-volcano" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 08 · 67S · 143 BPM</span>
-              <span class="fastbeat-lvl-title">🌋 HOW A VOLCANO ERUPTS</span>
-            </button>
-            <button id="btn-fastbeat-level-hardmath" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 09 · 64S · 150 BPM</span>
-              <span class="fastbeat-lvl-title">📐 MATH FUNCTIONS GO HARD</span>
-            </button>
-            <button id="btn-fastbeat-level-synth4waves" class="menu-btn fastbeat-level-card" type="button">
-              <span class="fastbeat-lvl-badge">LEVEL 10 · 63.4S · 145 BPM</span>
-              <span class="fastbeat-lvl-title">🎛️ HOW ELECTRONIC SOUND IS MADE</span>
-            </button>
+
+          <div class="fastbeat-scroll-body slide-up-item">
+            <div id="fastbeat-sec-inprogress" class="fastbeat-cat-section" hidden>
+              <div class="fastbeat-cat-header">
+                <span>🔥 ĐANG CÀY DỞ (1–3★)</span>
+                <span class="fastbeat-sec-count" id="fastbeat-sec-cnt-inprogress">0</span>
+              </div>
+              <div id="fastbeat-grid-inprogress" class="fastbeat-level-grid"></div>
+            </div>
+
+            <div id="fastbeat-sec-unplayed" class="fastbeat-cat-section">
+              <div class="fastbeat-cat-header">
+                <span>🆕 CHƯA PHÁ ĐẢO (0★)</span>
+                <span class="fastbeat-sec-count" id="fastbeat-sec-cnt-unplayed">10</span>
+              </div>
+              <div id="fastbeat-grid-unplayed" class="fastbeat-level-grid">
+                <button id="btn-fastbeat-level-star" class="menu-btn fastbeat-level-card" type="button" data-level="star">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 01 · 67S · 130 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="star">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">🌟 HOW A STAR EXPLODES</span>
+                  <div class="fastbeat-diff-stars" data-level="star">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-alien" class="menu-btn fastbeat-level-card" type="button" data-level="alien">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 02 · 67S · 143 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="alien">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">👽 HOW AN ALIEN INVASION STARTS</span>
+                  <div class="fastbeat-diff-stars" data-level="alien">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-zombie" class="menu-btn fastbeat-level-card" type="button" data-level="zombie">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 03 · 67S · 143 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="zombie">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">🧟 HOW A ZOMBIE OUTBREAK STARTS</span>
+                  <div class="fastbeat-diff-stars" data-level="zombie">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-plague" class="menu-btn fastbeat-level-card" type="button" data-level="plague">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 04 · 80S · 120 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="plague">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">☠️ DEADLIEST PLAGUES IN HISTORY</span>
+                  <div class="fastbeat-diff-stars" data-level="plague">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-flight" class="menu-btn fastbeat-level-card" type="button" data-level="flight">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 05 · 67S · 143 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="flight">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">✈️ HOW A PLANE CRASHES</span>
+                  <div class="fastbeat-diff-stars" data-level="flight">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-animals" class="menu-btn fastbeat-level-card" type="button" data-level="animals">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 06 · 73.5S · 128 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="animals">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">🦈 DEADLIEST ANIMALS ON EARTH</span>
+                  <div class="fastbeat-diff-stars" data-level="animals">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-magnet" class="menu-btn fastbeat-level-card" type="button" data-level="magnet">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 07 · 63.8S · 128 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="magnet">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">🦟 WHY MOSQUITOES PICK YOU</span>
+                  <div class="fastbeat-diff-stars" data-level="magnet">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-volcano" class="menu-btn fastbeat-level-card" type="button" data-level="volcano">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 08 · 67S · 143 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="volcano">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">🌋 HOW A VOLCANO ERUPTS</span>
+                  <div class="fastbeat-diff-stars" data-level="volcano">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-hardmath" class="menu-btn fastbeat-level-card" type="button" data-level="hardmath">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 09 · 64S · 150 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="hardmath">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">📐 MATH FUNCTIONS GO HARD</span>
+                  <div class="fastbeat-diff-stars" data-level="hardmath">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-synth4waves" class="menu-btn fastbeat-level-card" type="button" data-level="synth4waves">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 10 · 63.4S · 145 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="synth4waves">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">🎛️ HOW ELECTRONIC SOUND IS MADE</span>
+                  <div class="fastbeat-diff-stars" data-level="synth4waves">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div id="fastbeat-sec-mastered" class="fastbeat-cat-section" hidden>
+              <div class="fastbeat-cat-header">
+                <span>👑 ĐÃ HOÀN THÀNH ĐỦ (4/4★ · ÁNH KIM)</span>
+                <span class="fastbeat-sec-count" id="fastbeat-sec-cnt-mastered">0</span>
+              </div>
+              <div id="fastbeat-grid-mastered" class="fastbeat-level-grid"></div>
+            </div>
+
+            <div id="fastbeat-empty-state" class="fastbeat-empty-state" hidden>Chưa có Level nào trong mục này — hãy chinh phục các độ khó để tích sao ★!</div>
           </div>
-          <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI SẢNH CHÍNH</button>
+
+          <div class="fastbeat-footer">
+            <button id="btn-fastbeat-back" type="button" class="menu-btn back-btn slide-up-item">↩ QUAY LẠI SẢNH CHÍNH</button>
+          </div>
         </div>
       </div>
 
       <div id="panel-onemin" class="menu-panel" style="display: none;">
         <div id="onemin-modal-card" class="onemin-modal-card">
           <div id="onemin-selected-badge" class="onemin-selected-badge slide-up-item">FAST BEAT · LEVEL 01</div>
+          <div id="onemin-level-progress-pill" class="onemin-level-progress-pill slide-up-item">☆ 0/4 ĐỘ KHÓ</div>
           <div id="onemin-panel-title" class="menu-section-label slide-up-item onemin-title" style="color: #ff3366; font-weight: 900; font-size: 14px; letter-spacing: 2px; text-shadow: 0 0 14px #ff3366;">🌟 HOW A STAR EXPLODES 🌟</div>
           <div class="diff-map-columns">
             <div class="diff-column">
               <div class="menu-section-label slide-up-item">CHỌN ĐỘ KHÓ</div>
-              <button id="btn-onemin-easy" class="menu-btn diff-choice-btn slide-up-item">DỄ (5 HP)</button>
-              <button id="btn-onemin-normal" class="menu-btn diff-choice-btn slide-up-item active-setting">TRUNG BÌNH (4 HP)</button>
-              <button id="btn-onemin-hard" class="menu-btn diff-choice-btn slide-up-item">KHÓ (3 HP)</button>
-              <button id="btn-onemin-insane" class="menu-btn diff-choice-btn slide-up-item" style="color: #ff1744; border-color: #ff1744; font-weight: 900;">INSANE (1 HP · 1-HIT KO)</button>
+              <button id="btn-onemin-easy" class="menu-btn diff-choice-btn slide-up-item"><span>DỄ (5 HP)</span><span id="tag-onemin-clear-easy" class="onemin-diff-clear-tag">★ ĐÃ QUA</span></button>
+              <button id="btn-onemin-normal" class="menu-btn diff-choice-btn slide-up-item active-setting"><span>TRUNG BÌNH (4 HP)</span><span id="tag-onemin-clear-normal" class="onemin-diff-clear-tag">★ ĐÃ QUA</span></button>
+              <button id="btn-onemin-hard" class="menu-btn diff-choice-btn slide-up-item"><span>KHÓ (3 HP)</span><span id="tag-onemin-clear-hard" class="onemin-diff-clear-tag">★ ĐÃ QUA</span></button>
+              <button id="btn-onemin-insane" class="menu-btn diff-choice-btn slide-up-item" style="color: #ff1744; border-color: #ff1744; font-weight: 900;"><span>INSANE (1 HP · 1-HIT KO)</span><span id="tag-onemin-clear-insane" class="onemin-diff-clear-tag">★ ĐÃ QUA</span></button>
             </div>
             <div class="map-column">
               <div class="menu-section-label slide-up-item">ĐỘ RỘNG BẢN ĐỒ</div>
@@ -19961,6 +20465,9 @@
         if (typeof startSkinPreviewLoop === "function") startSkinPreviewLoop();
       } else {
         if (typeof stopSkinPreviewLoop === "function") stopSkinPreviewLoop();
+      }
+      if (targetPanel === panelFastBeat && typeof refreshFastBeatProgressUI === "function") {
+        refreshFastBeatProgressUI();
       }
     }
 
@@ -67703,15 +68210,181 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     return oneMinAudio;
   }
 
-  // Fast Beat Level Selection Persistence
+  // Fast Beat Level Selection & Difficulty Star Progress Persistence
+  const ONEMIN_LEVEL_ORDER = ["star", "alien", "zombie", "plague", "flight", "animals", "magnet", "volcano", "hardmath", "synth4waves"];
+  const ONEMIN_DIFF_KEYS = ["easy", "normal", "hard", "insane"];
   const ONEMIN_LEVEL_STORAGE_KEY = "fastBeatLevelChoice";
+  const ONEMIN_PROGRESS_STORAGE_KEY = "fastBeatLevelClearsV1";
   let pendingOneMinLevelChoice = "star";
+  let fastBeatCategoryFilter = "all"; // "all" | "unplayed" | "inprogress" | "mastered"
+  let oneMinLevelClears = {};
   try {
     const savedLvl = localStorage.getItem(ONEMIN_LEVEL_STORAGE_KEY);
     if (savedLvl && ONE_MIN_LEVEL_CONFIGS[savedLvl]) {
       pendingOneMinLevelChoice = savedLvl;
     }
+    const rawClears = localStorage.getItem(ONEMIN_PROGRESS_STORAGE_KEY);
+    if (rawClears) {
+      const parsed = JSON.parse(rawClears);
+      if (parsed && typeof parsed === "object") oneMinLevelClears = parsed;
+    }
   } catch (_) {}
+
+  function saveOneMinProgress() {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(ONEMIN_PROGRESS_STORAGE_KEY, JSON.stringify(oneMinLevelClears));
+      }
+    } catch (_) {}
+  }
+
+  function getOneMinLevelClearedDiffs(levelId) {
+    const rec = (oneMinLevelClears && oneMinLevelClears[levelId]) || {};
+    const status = {
+      easy: !!rec.easy,
+      normal: !!rec.normal,
+      hard: !!rec.hard,
+      insane: !!rec.insane
+    };
+    const count = ONEMIN_DIFF_KEYS.reduce((acc, k) => acc + (status[k] ? 1 : 0), 0);
+    return {
+      ...status,
+      count,
+      isMastered: count === 4,
+      category: count === 4 ? "mastered" : (count > 0 ? "inprogress" : "unplayed")
+    };
+  }
+
+  function recordOneMinLevelClear(levelId, diff) {
+    if (!ONE_MIN_LEVEL_CONFIGS[levelId]) return false;
+    if (!ONEMIN_DIFF_KEYS.includes(diff)) diff = "normal";
+    if (!oneMinLevelClears[levelId] || typeof oneMinLevelClears[levelId] !== "object") {
+      oneMinLevelClears[levelId] = {};
+    }
+    oneMinLevelClears[levelId][diff] = true;
+    saveOneMinProgress();
+    refreshFastBeatProgressUI();
+    return true;
+  }
+
+  function setFastBeatCategoryFilter(filterKey) {
+    if (!["all", "unplayed", "inprogress", "mastered"].includes(filterKey)) filterKey = "all";
+    fastBeatCategoryFilter = filterKey;
+    refreshFastBeatProgressUI();
+  }
+
+  function refreshFastBeatProgressUI() {
+    const counts = { all: ONEMIN_LEVEL_ORDER.length, unplayed: 0, inprogress: 0, mastered: 0 };
+    let totalStars = 0;
+
+    const secMap = {
+      inprogress: document.getElementById("fastbeat-sec-inprogress"),
+      unplayed: document.getElementById("fastbeat-sec-unplayed"),
+      mastered: document.getElementById("fastbeat-sec-mastered")
+    };
+    const gridMap = {
+      inprogress: document.getElementById("fastbeat-grid-inprogress"),
+      unplayed: document.getElementById("fastbeat-grid-unplayed"),
+      mastered: document.getElementById("fastbeat-grid-mastered")
+    };
+
+    ONEMIN_LEVEL_ORDER.forEach(lvl => {
+      const info = getOneMinLevelClearedDiffs(lvl);
+      counts[info.category]++;
+      totalStars += info.count;
+
+      const card = document.getElementById("btn-fastbeat-level-" + lvl);
+      if (card) {
+        if (card.classList) {
+          card.classList.toggle("has-progress", info.count > 0 && !info.isMastered);
+          card.classList.toggle("is-mastered", info.isMastered);
+        }
+        if (typeof card.querySelector === "function") {
+          const pill = card.querySelector(".fastbeat-master-pill");
+          if (pill) {
+            pill.textContent = info.isMastered ? "👑 4/4 ★" : (info.count > 0 ? `★ ${info.count}/4` : "☆ 0/4");
+          }
+          if (typeof card.querySelectorAll === "function") {
+            card.querySelectorAll(".fb-star-chip").forEach(chip => {
+              const d = chip.getAttribute ? chip.getAttribute("data-diff") : null;
+              if (!d) return;
+              const cleared = !!info[d];
+              if (chip.classList) chip.classList.toggle("cleared", cleared);
+              const glyph = chip.querySelector ? chip.querySelector(".fb-star-glyph") : null;
+              if (glyph) glyph.textContent = cleared ? "★" : "☆";
+            });
+          }
+        }
+        const targetGrid = gridMap[info.category];
+        if (targetGrid && typeof targetGrid.appendChild === "function") {
+          targetGrid.appendChild(card);
+        }
+      }
+    });
+
+    const summaryEl = document.getElementById("fastbeat-total-progress");
+    if (summaryEl) {
+      summaryEl.textContent = `★ ${totalStars}/40 · 👑 ${counts.mastered}/10`;
+      if (summaryEl.classList) summaryEl.classList.toggle("all-mastered", counts.mastered === 10);
+    }
+
+    const tabCountIds = {
+      all: "fb-cnt-all",
+      unplayed: "fb-cnt-unplayed",
+      inprogress: "fb-cnt-inprogress",
+      mastered: "fb-cnt-mastered"
+    };
+    Object.keys(tabCountIds).forEach(k => {
+      const el = document.getElementById(tabCountIds[k]);
+      if (el) el.textContent = String(counts[k]);
+      const tabBtn = document.getElementById("btn-fb-tab-" + k);
+      if (tabBtn && tabBtn.classList) tabBtn.classList.toggle("active", fastBeatCategoryFilter === k);
+    });
+
+    let visibleSections = 0;
+    ["inprogress", "unplayed", "mastered"].forEach(cat => {
+      const cntEl = document.getElementById("fastbeat-sec-cnt-" + cat);
+      if (cntEl) cntEl.textContent = String(counts[cat]);
+      const sec = secMap[cat];
+      if (sec) {
+        const shouldShow = (fastBeatCategoryFilter === "all")
+          ? (counts[cat] > 0)
+          : (fastBeatCategoryFilter === cat && counts[cat] > 0);
+        sec.hidden = !shouldShow;
+        if (shouldShow) visibleSections++;
+      }
+    });
+
+    const emptyEl = document.getElementById("fastbeat-empty-state");
+    if (emptyEl) {
+      emptyEl.hidden = visibleSections > 0;
+    }
+
+    // Update active level difficulty tags inside #panel-onemin too
+    const activeInfo = getOneMinLevelClearedDiffs(pendingOneMinLevelChoice || "star");
+    const setupPill = document.getElementById("onemin-level-progress-pill");
+    if (setupPill) {
+      setupPill.textContent = activeInfo.isMastered
+        ? "👑 ĐÃ HOÀN THÀNH ĐỦ 4/4 ĐỘ KHÓ ★"
+        : (activeInfo.count > 0 ? `★ ĐÃ PHÁ ĐẢO ${activeInfo.count}/4 ĐỘ KHÓ` : "☆ CHƯA PHÁ ĐẢO ĐỘ KHÓ NÀO");
+      if (setupPill.classList) setupPill.classList.toggle("is-mastered", activeInfo.isMastered);
+    }
+    ONEMIN_DIFF_KEYS.forEach(d => {
+      const tag = document.getElementById("tag-onemin-clear-" + d);
+      if (tag && tag.classList) tag.classList.toggle("is-cleared", !!activeInfo[d]);
+    });
+  }
+
+  ["all", "unplayed", "inprogress", "mastered"].forEach(cat => {
+    const tabEl = document.getElementById("btn-fb-tab-" + cat);
+    if (tabEl) {
+      tabEl.addEventListener("click", () => {
+        initAudio();
+        playSound("click");
+        setFastBeatCategoryFilter(cat);
+      });
+    }
+  });
 
   function selectOneMinLevelChoice(levelId) {
     if (!ONE_MIN_LEVEL_CONFIGS[levelId]) levelId = "star";
@@ -67745,7 +68418,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       descEl.textContent = cfg.desc;
       descEl.style.color = (levelId === "alien") ? "#d9fff0" : ((levelId === "zombie") ? "#ffd6dc" : ((levelId === "plague") ? "#fef9c3" : ((levelId === "flight") ? "#bae6fd" : ((levelId === "animals") ? "#fecaca" : ((levelId === "magnet") ? "#d9f99d" : ((levelId === "volcano") ? "#fed7aa" : ((levelId === "hardmath") ? "#e0f2fe" : "#fce4ec")))))));
     }
+    refreshFastBeatProgressUI();
   }
+
+  // Initial hydrate on load
+  refreshFastBeatProgressUI();
 
   // Fast Beat Map Size Configurations
   const ONEMIN_MAP_SIZE_STORAGE_KEY = "oneMinMapSizeSetting";
@@ -68125,6 +68802,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinState === "victory") return;
     oneMinState = "victory";
     wasOneMinMode = true;
+    recordOneMinLevelClear(oneMinLevel || "star", oneMinDifficulty || "normal");
     if (oneMinAudio) {
       try { oneMinAudio.pause(); } catch (_) {}
     }
