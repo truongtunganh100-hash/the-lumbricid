@@ -2,7 +2,7 @@ import math
 import os
 import bpy
 import bmesh
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 
 OUT_DIR = r"c:\Users\Administrator\Downloads\the Lumbricid expeditional world\blender_character"
 TEX_PATH = os.path.join(OUT_DIR, "textures", "face_atlas.png")
@@ -48,8 +48,8 @@ def link_obj(obj, col):
 
 def make_ao_material(
     name, rgb255, shadow_rgb255=None, ao_dist=0.10, ao_strength=0.65,
-    roughness=0.86, specular=0.10, metallic=0.0, emission_strength=0.0,
-    z_grad_range=None, z_grad_rgb255=None
+    roughness=0.88, specular=0.05, metallic=0.0, emission_strength=0.0,
+    z_grad_range=None, z_grad_rgb255=None, cel_shading=True, rim_strength=0.14
 ):
     mat = bpy.data.materials.new(name=name)
     nt = mat.node_tree
@@ -76,20 +76,20 @@ def make_ao_material(
     lit_socket = None
     if z_grad_range is not None and z_grad_rgb255 is not None:
         geom = nodes.new("ShaderNodeNewGeometry")
-        geom.location = (-950, 260)
+        geom.location = (-1050, 260)
         sep = nodes.new("ShaderNodeSeparateXYZ")
-        sep.location = (-760, 260)
+        sep.location = (-860, 260)
         links.new(geom.outputs["Position"], sep.inputs["Vector"])
 
         map_r = nodes.new("ShaderNodeMapRange")
-        map_r.location = (-560, 260)
+        map_r.location = (-660, 260)
         map_r.inputs["From Min"].default_value = z_grad_range[0]
         map_r.inputs["From Max"].default_value = z_grad_range[1]
         links.new(sep.outputs["Z"], map_r.inputs["Value"])
 
         mix_grad = nodes.new("ShaderNodeMix")
         mix_grad.data_type = 'RGBA'
-        mix_grad.location = (-360, 200)
+        mix_grad.location = (-460, 200)
         mix_grad.inputs["A"].default_value = srgb_to_linear(z_grad_rgb255)
         mix_grad.inputs["B"].default_value = lin
         links.new(map_r.outputs["Result"], mix_grad.inputs["Factor"])
@@ -98,28 +98,95 @@ def make_ao_material(
     ao = nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 8
     ao.only_local = True
-    ao.location = (-560, -40)
+    ao.location = (-860, -40)
     ao.inputs["Distance"].default_value = ao_dist
 
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.location = (-360, -40)
-    ramp.color_ramp.elements[0].position = 1.0 - ao_strength
-    ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    ramp.color_ramp.elements[1].position = 1.0
-    ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
-    links.new(ao.outputs["AO"], ramp.inputs["Fac"])
+    ramp_ao = nodes.new("ShaderNodeValToRGB")
+    ramp_ao.location = (-640, -40)
+    ramp_ao.color_ramp.elements[0].position = max(0.0, 1.0 - ao_strength)
+    ramp_ao.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp_ao.color_ramp.elements[1].position = 1.0
+    ramp_ao.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    links.new(ao.outputs["AO"], ramp_ao.inputs["Fac"])
 
-    mix_ao = nodes.new("ShaderNodeMix")
-    mix_ao.data_type = 'RGBA'
-    mix_ao.location = (-140, 80)
-    mix_ao.inputs["A"].default_value = srgb_to_linear(shadow_rgb255)
+    shadow_lin = srgb_to_linear(shadow_rgb255)
+    mix_glb = nodes.new("ShaderNodeMix")
+    mix_glb.data_type = 'RGBA'
+    mix_glb.location = (-380, 140)
+    mix_glb.inputs["A"].default_value = shadow_lin
     if lit_socket is not None:
-        links.new(lit_socket, mix_ao.inputs["B"])
+        links.new(lit_socket, mix_glb.inputs["B"])
     else:
-        mix_ao.inputs["B"].default_value = lin
-    links.new(ramp.outputs["Color"], mix_ao.inputs["Factor"])
+        mix_glb.inputs["B"].default_value = lin
+    links.new(ramp_ao.outputs["Color"], mix_glb.inputs["Factor"])
+    links.new(mix_glb.outputs["Result"], bsdf.inputs["Base Color"])
 
-    links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
+    if not cel_shading:
+        return mat
+
+    # Stylized 2D WuWa Anime Cel + Cool Crevice AO + Crisp Fresnel Rim (via Emission on Principled BSDF!)
+    diff = nodes.new("ShaderNodeBsdfDiffuse")
+    diff.location = (-1050, -300)
+    diff.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    diff.inputs["Roughness"].default_value = 1.0
+
+    s2r = nodes.new("ShaderNodeShaderToRGB")
+    s2r.location = (-860, -300)
+    links.new(diff.outputs["BSDF"], s2r.inputs["Shader"])
+
+    bw = nodes.new("ShaderNodeRGBToBW")
+    bw.location = (-680, -300)
+    links.new(s2r.outputs["Color"], bw.inputs["Color"])
+
+    # Combine key directional light + local AO before crisp-soft 2-band WuWa cel ramp
+    mul_ao = nodes.new("ShaderNodeMath")
+    mul_ao.operation = 'MULTIPLY'
+    mul_ao.location = (-460, -240)
+    links.new(bw.outputs["Val"], mul_ao.inputs[0])
+    links.new(ramp_ao.outputs["Color"], mul_ao.inputs[1])
+
+    ramp_cel = nodes.new("ShaderNodeValToRGB")
+    ramp_cel.location = (-280, -240)
+    ramp_cel.color_ramp.elements[0].position = 0.20
+    ramp_cel.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp_cel.color_ramp.elements[1].position = 0.34
+    ramp_cel.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    links.new(mul_ao.outputs["Value"], ramp_cel.inputs["Fac"])
+
+    mix_cel = nodes.new("ShaderNodeMix")
+    mix_cel.data_type = 'RGBA'
+    mix_cel.location = (-40, -140)
+    mix_cel.inputs["A"].default_value = shadow_lin
+    if lit_socket is not None:
+        links.new(lit_socket, mix_cel.inputs["B"])
+    else:
+        mix_cel.inputs["B"].default_value = lin
+    links.new(ramp_cel.outputs["Color"], mix_cel.inputs["Factor"])
+
+    if rim_strength > 0.0:
+        lw = nodes.new("ShaderNodeLayerWeight")
+        lw.location = (-460, -480)
+        lw.inputs["Blend"].default_value = 0.35
+
+        ramp_rim = nodes.new("ShaderNodeValToRGB")
+        ramp_rim.location = (-260, -480)
+        ramp_rim.color_ramp.elements[0].position = 0.62
+        ramp_rim.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+        ramp_rim.color_ramp.elements[1].position = 0.78
+        ramp_rim.color_ramp.elements[1].color = (rim_strength, rim_strength, rim_strength, 1.0)
+        links.new(lw.outputs["Facing"], ramp_rim.inputs["Fac"])
+
+        mix_rim = nodes.new("ShaderNodeMix")
+        mix_rim.data_type = 'RGBA'
+        mix_rim.location = (160, -200)
+        mix_rim.inputs["B"].default_value = srgb_to_linear((244, 240, 255))
+        links.new(mix_cel.outputs["Result"], mix_rim.inputs["A"])
+        links.new(ramp_rim.outputs["Color"], mix_rim.inputs["Factor"])
+        links.new(mix_rim.outputs["Result"], bsdf.inputs["Emission Color"])
+    else:
+        links.new(mix_cel.outputs["Result"], bsdf.inputs["Emission Color"])
+
+    bsdf.inputs["Emission Strength"].default_value = 0.56
     return mat
 
 
@@ -130,10 +197,10 @@ def create_face_material(rig_obj):
     links = nt.links
 
     bsdf = nodes.get("Principled BSDF")
-    skin_lin = srgb_to_linear((248, 226, 230))
+    skin_lin = srgb_to_linear((250, 234, 241))
     mat.diffuse_color = skin_lin
-    bsdf.inputs["Roughness"].default_value = 0.88
-    bsdf.inputs["Specular IOR Level"].default_value = 0.06
+    bsdf.inputs["Roughness"].default_value = 0.94
+    bsdf.inputs["Specular IOR Level"].default_value = 0.02
 
     img = bpy.data.images.load(TEX_PATH, check_existing=True)
     img.colorspace_settings.name = "sRGB"
@@ -210,31 +277,63 @@ def create_face_material(rig_obj):
     links.new(vec_add.outputs["Vector"], tex_node.inputs["Vector"])
     links.new(tex_node.outputs["Color"], bsdf.inputs["Base Color"])
 
+    # Clean 2D anime face shading: preserve hair-cast brow AO while removing harsh low-poly cheek triangle creases!
+    ao = nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 8
+    ao.only_local = False
+    ao.location = (180, -220)
+    ao.inputs["Distance"].default_value = 0.08
+
+    ramp_ao = nodes.new("ShaderNodeValToRGB")
+    ramp_ao.location = (360, -220)
+    ramp_ao.color_ramp.elements[0].position = 0.45
+    ramp_ao.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp_ao.color_ramp.elements[1].position = 0.92
+    ramp_ao.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    links.new(ao.outputs["AO"], ramp_ao.inputs["Fac"])
+
+    tint_shadow = nodes.new("ShaderNodeMix")
+    tint_shadow.data_type = 'RGBA'
+    tint_shadow.blend_type = 'MULTIPLY'
+    tint_shadow.location = (580, -80)
+    tint_shadow.inputs["Factor"].default_value = 1.0
+    tint_shadow.inputs["B"].default_value = srgb_to_linear((224, 198, 222))
+    links.new(tex_node.outputs["Color"], tint_shadow.inputs["A"])
+
+    mix_face = nodes.new("ShaderNodeMix")
+    mix_face.data_type = 'RGBA'
+    mix_face.location = (760, 40)
+    links.new(ramp_ao.outputs["Color"], mix_face.inputs["Factor"])
+    links.new(tint_shadow.outputs["Result"], mix_face.inputs["A"])
+    links.new(tex_node.outputs["Color"], mix_face.inputs["B"])
+
+    links.new(mix_face.outputs["Result"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 0.64
     return mat
 
 
 def create_materials(rig_obj):
     return {
         "face": create_face_material(rig_obj),
-        "skin": make_ao_material("Mat_Skin", (247, 224, 232), shadow_rgb255=(228, 192, 206), ao_dist=0.07, ao_strength=0.52, roughness=0.88, specular=0.06),
+        "skin": make_ao_material("Mat_Skin", (248, 228, 236), shadow_rgb255=(224, 194, 214), ao_dist=0.08, ao_strength=0.56, roughness=0.90, specular=0.04, rim_strength=0.08),
         "hair": make_ao_material(
-            "Mat_Hair_White", (236, 230, 248), shadow_rgb255=(182, 170, 212),
-            ao_dist=0.14, ao_strength=0.70, roughness=0.86, specular=0.07,
-            z_grad_range=(1.12, 1.38), z_grad_rgb255=(214, 204, 238)
+            "Mat_Hair_White", (246, 243, 255), shadow_rgb255=(198, 190, 226),
+            ao_dist=0.12, ao_strength=0.64, roughness=0.88, specular=0.05,
+            z_grad_range=(1.12, 1.38), z_grad_rgb255=(226, 220, 248), rim_strength=0.14
         ),
-        "ear": make_ao_material("Mat_Dark_Ear", (54, 48, 66), shadow_rgb255=(32, 27, 42), ao_dist=0.09, ao_strength=0.60, roughness=0.86, specular=0.12),
-        "accent": make_ao_material("Mat_Dark_Accent", (36, 30, 44), roughness=0.76, specular=0.18),
-        "gold": make_ao_material("Mat_Gold_Star", (234, 192, 76), roughness=0.34, specular=0.50, metallic=0.55),
-        "outfit": make_ao_material("Mat_Outfit_Dark", (56, 48, 68), shadow_rgb255=(32, 27, 42), ao_dist=0.10, ao_strength=0.70, roughness=0.85, specular=0.11),
-        "white_trim": make_ao_material("Mat_White_Trim", (238, 233, 248), shadow_rgb255=(196, 186, 218), ao_dist=0.08, ao_strength=0.60, roughness=0.80, specular=0.11),
-        "glove": make_ao_material("Mat_Gloves", (44, 38, 52), shadow_rgb255=(26, 22, 34), ao_dist=0.05, ao_strength=0.50, roughness=0.84, specular=0.12),
-        "tights": make_ao_material("Mat_Tights", (78, 66, 90), shadow_rgb255=(50, 42, 62), ao_dist=0.08, ao_strength=0.56, roughness=0.82, specular=0.14),
-        "boot_white": make_ao_material("Mat_Boot_White", (236, 231, 248), shadow_rgb255=(190, 180, 214), ao_dist=0.09, ao_strength=0.66, roughness=0.78, specular=0.13),
-        "boot_sole": make_ao_material("Mat_Boot_Sole", (42, 36, 52), shadow_rgb255=(24, 20, 32), ao_dist=0.06, ao_strength=0.50, roughness=0.84, specular=0.14),
-        "fx_pink": make_ao_material("Mat_FX_Pink", (246, 172, 194), roughness=0.5, emission_strength=0.35),
-        "fx_red": make_ao_material("Mat_FX_Red", (236, 74, 90), roughness=0.5, emission_strength=0.35),
-        "fx_white": make_ao_material("Mat_FX_White", (250, 250, 255), roughness=0.4, emission_strength=0.45),
-        "fx_blue": make_ao_material("Mat_FX_Blue", (176, 206, 248), roughness=0.4, emission_strength=0.35),
+        "ear": make_ao_material("Mat_Dark_Ear", (54, 48, 68), shadow_rgb255=(30, 25, 42), ao_dist=0.09, ao_strength=0.62, roughness=0.88, specular=0.08, rim_strength=0.15),
+        "accent": make_ao_material("Mat_Dark_Accent", (36, 30, 46), shadow_rgb255=(22, 18, 30), roughness=0.80, specular=0.10, rim_strength=0.10),
+        "gold": make_ao_material("Mat_Gold_Star", (238, 194, 78), shadow_rgb255=(192, 144, 44), roughness=0.34, specular=0.45, metallic=0.50, rim_strength=0.18),
+        "outfit": make_ao_material("Mat_Outfit_Dark", (58, 50, 72), shadow_rgb255=(34, 28, 46), ao_dist=0.11, ao_strength=0.70, roughness=0.86, specular=0.08, rim_strength=0.14),
+        "white_trim": make_ao_material("Mat_White_Trim", (246, 243, 255), shadow_rgb255=(198, 190, 224), ao_dist=0.08, ao_strength=0.60, roughness=0.82, specular=0.08, rim_strength=0.12),
+        "glove": make_ao_material("Mat_Gloves", (44, 38, 54), shadow_rgb255=(24, 20, 34), ao_dist=0.05, ao_strength=0.50, roughness=0.86, specular=0.08, rim_strength=0.13),
+        "tights": make_ao_material("Mat_Tights", (80, 68, 94), shadow_rgb255=(50, 42, 64), ao_dist=0.08, ao_strength=0.58, roughness=0.84, specular=0.10, rim_strength=0.13),
+        "boot_white": make_ao_material("Mat_Boot_White", (246, 243, 255), shadow_rgb255=(196, 188, 222), ao_dist=0.09, ao_strength=0.66, roughness=0.80, specular=0.10, rim_strength=0.12),
+        "boot_sole": make_ao_material("Mat_Boot_Sole", (42, 36, 52), shadow_rgb255=(22, 18, 32), ao_dist=0.06, ao_strength=0.50, roughness=0.86, specular=0.10, rim_strength=0.10),
+        "fx_pink": make_ao_material("Mat_FX_Pink", (246, 170, 194), roughness=0.5, emission_strength=0.45),
+        "fx_red": make_ao_material("Mat_FX_Red", (238, 72, 90), roughness=0.5, emission_strength=0.45),
+        "fx_white": make_ao_material("Mat_FX_White", (248, 248, 254), roughness=0.4, emission_strength=0.55),
+        "fx_blue": make_ao_material("Mat_FX_Blue", (176, 206, 248), roughness=0.4, emission_strength=0.45),
     }
 
 
@@ -357,36 +456,34 @@ def add_tube_segment(bm, p0, p1, radius, mat_idx=0, segs=4):
 
 def build_head(mats, col):
     bm = bmesh.new()
-    # Chiseled low-poly chibi head: flat planes (smooth=False), sleek tapered chin tucked cleanly inside cheek locks
+    # Clean 2D planar square-chibi head: unbroken flat front face canvas (Z=1.186..1.388, zero horizontal seams across eyes/cheeks!)
+    # Tuck forehead dome cleanly inside front bangs so ZERO pink head corners poke through near hairclip!
     specs = [
-        (1.156, -0.012, 0.066, 0.052, 0.18),
-        (1.168, -0.012, 0.098, 0.074, 0.17),
-        (1.186, -0.012, 0.120, 0.090, 0.14),
-        (1.216, -0.010, 0.132, 0.100, 0.13),
-        (1.266, -0.008, 0.134, 0.104, 0.13),
-        (1.324, -0.004, 0.126, 0.100, 0.13),
-        (1.378,  0.000, 0.112, 0.092, 0.14),
-        (1.416,  0.002, 0.088, 0.078, 0.15),
-        (1.432,  0.002, 0.056, 0.052, 0.15),
+        (1.158, -0.012, 0.072, 0.056, 0.14),
+        (1.170, -0.012, 0.106, 0.080, 0.12),
+        (1.186, -0.012, 0.124, 0.092, 0.10),
+        (1.374,  0.002, 0.106, 0.080, 0.12),
+        (1.412,  0.006, 0.080, 0.066, 0.12),
+        (1.428,  0.008, 0.052, 0.046, 0.12),
     ]
     rings = []
     for (z, cy, rx, ry, ch) in specs:
         pts = box_ring(0.0, cy, z, rx, ry, chamfer=ch)
         if z < 1.192:
-            pts = [(x, y, vz + 0.006 * min(1.0, abs(x) / 0.112)) for (x, y, vz) in pts]
+            pts = [(x, y, vz + 0.005 * min(1.0, abs(x) / 0.112)) for (x, y, vz) in pts]
         rings.append(pts)
     build_loft_rings(bm, rings, closed_bottom=True, closed_top=True)
 
     uv_layer = bm.loops.layers.uv.new("UVMap")
     for face in bm.faces:
         center = face.calc_center_median()
-        is_front = (center.y < -0.058 and abs(center.x) < 0.142 and 1.150 <= center.z <= 1.405)
+        is_front = (center.y < -0.054 and abs(center.x) < 0.140 and 1.152 <= center.z <= 1.402)
         for loop in face.loops:
             if is_front:
                 co = loop.vert.co
-                # Crisp 1:1 planar UV box (0.214m x 0.214m) framing chunky pixel eyes + low blush + centered mouth
-                u_loc = max(0.02, min(0.98, 0.5 + co.x / 0.214))
-                v_loc = max(0.02, min(0.98, (co.z - 1.148) / 0.214))
+                # Wider planar UV framing (0.228m x 0.222m) so WuWa eyes & blush fill the 2D face cleanly
+                u_loc = max(0.02, min(0.98, 0.5 + co.x / 0.228))
+                v_loc = max(0.02, min(0.98, (co.z - 1.148) / 0.222))
                 loop[uv_layer].uv = (0.25 * u_loc, 0.50 + 0.50 * v_loc)
             else:
                 loop[uv_layer].uv = (0.01, 0.98)
@@ -457,14 +554,17 @@ def build_choker_and_pendant(mats, col):
     return create_mesh_obj("Geo_Choker_Pendant", bm, [mats["accent"], mats["gold"]], col, smooth=False)
 
 
-def add_hair_wedge(bm, path_pts, widths, thicknesses, ridge_bias=0.60, flat_front=False):
+def add_boxy_hair_slab(bm, path_pts, widths, thicknesses, taper_tip=0.24, out_bias=0.68):
+    """Flat-front & flat-back 2D rectilinear hair card (eliminates diamond zebra ridges; crisp 2D boxy corners!)."""
     m = len(path_pts)
     rings = []
+    tip_side = Vector((1.0, 0.0, 0.0))
+    tip_norm = Vector((0.0, -1.0, 0.0))
     for i in range(m - 1):
         p = Vector(path_pts[i])
         p_next = Vector(path_pts[i + 1])
         tangent = (p_next - p).normalized()
-        outward = Vector((p.x, p.y, (p.z - 1.35) * 0.25))
+        outward = Vector((p.x, p.y, (p.z - 1.35) * 0.22))
         if outward.length < 1e-4:
             outward = Vector((0.0, -1.0, 0.0))
         outward.normalize()
@@ -473,16 +573,28 @@ def add_hair_wedge(bm, path_pts, widths, thicknesses, ridge_bias=0.60, flat_fron
             side = Vector((1.0, 0.0, 0.0))
         side.normalize()
         normal = side.cross(tangent).normalized()
+        tip_side, tip_norm = side, normal
 
         w = widths[i] * 0.5
-        t_out = thicknesses[i] * ridge_bias
-        t_in = thicknesses[i] * (1.0 - ridge_bias)
+        t_out = thicknesses[i] * out_bias
+        t_in = thicknesses[i] * (1.0 - out_bias)
 
-        v_l = bm.verts.new(p - side * w)
-        v_out = bm.verts.new(p + normal * (t_out * (0.14 if flat_front else 1.0)))
-        v_r = bm.verts.new(p + side * w)
-        v_in = bm.verts.new(p - normal * t_in)
-        rings.append([v_l, v_out, v_r, v_in])
+        v_fl = bm.verts.new(p - side * w + normal * t_out)
+        v_fr = bm.verts.new(p + side * w + normal * t_out)
+        v_br = bm.verts.new(p + side * w - normal * t_in)
+        v_bl = bm.verts.new(p - side * w - normal * t_in)
+        rings.append([v_fl, v_fr, v_br, v_bl])
+
+    p_end = Vector(path_pts[-1])
+    w_tip = widths[-1] * 0.5 * taper_tip
+    t_tip_out = max(0.002, thicknesses[-1] * 0.26)
+    t_tip_in = max(0.002, thicknesses[-1] * 0.20)
+    rings.append([
+        bm.verts.new(p_end - tip_side * w_tip + tip_norm * t_tip_out),
+        bm.verts.new(p_end + tip_side * w_tip + tip_norm * t_tip_out),
+        bm.verts.new(p_end + tip_side * w_tip - tip_norm * t_tip_in),
+        bm.verts.new(p_end - tip_side * w_tip - tip_norm * t_tip_in),
+    ])
 
     for i in range(len(rings) - 1):
         r0, r1 = rings[i], rings[i + 1]
@@ -491,25 +603,20 @@ def add_hair_wedge(bm, path_pts, widths, thicknesses, ridge_bias=0.60, flat_fron
             bm.faces.new((r0[k], r0[nk], r1[nk], r1[k]))
 
     bm.faces.new(list(reversed(rings[0])))
-
-    tip_v = bm.verts.new(Vector(path_pts[-1]))
-    rl = rings[-1]
-    for k in range(4):
-        nk = (k + 1) % 4
-        bm.faces.new((rl[k], rl[nk], tip_v))
+    bm.faces.new(rings[-1])
 
 
 def build_hair(mats, col):
     bm = bmesh.new()
 
-    # 1. Compact Squared Flat-Topped Crown Shell (tight Y-depth matching ref side silhouette, no forehead visor)
+    # 1. Stepped Boxy Flat-Topped 2D Crown Block (clean crisp roofline, zero protruding slab stubs!)
     cap_specs = [
-        (1.170, 0.044, 0.168, 0.128, 0.14),
-        (1.240, 0.042, 0.180, 0.136, 0.14),
-        (1.315, 0.032, 0.172, 0.132, 0.14),
-        (1.384, 0.022, 0.148, 0.118, 0.13),
-        (1.424, 0.014, 0.126, 0.104, 0.13),
-        (1.444, 0.010, 0.104, 0.088, 0.12),
+        (1.170, 0.044, 0.168, 0.126, 0.10),
+        (1.240, 0.042, 0.180, 0.134, 0.10),
+        (1.315, 0.032, 0.174, 0.130, 0.09),
+        (1.384, 0.022, 0.150, 0.118, 0.09),
+        (1.424, 0.014, 0.130, 0.106, 0.08),
+        (1.448, 0.010, 0.114, 0.094, 0.08),
     ]
     cap_rings = []
     for (z, cy, rx, ry, ch) in cap_specs:
@@ -522,139 +629,137 @@ def build_hair(mats, col):
         cap_rings.append(fixed)
     build_loft_rings(bm, cap_rings, closed_bottom=True, closed_top=True)
 
-    # 2. Broad Angular Front Bangs arcing cleanly from crown center + Wide Framing Cheek Locks
-    add_hair_wedge(
+    # 2. Broad Overlapping Flat 2D Anime Bangs tucked neatly INSIDE top crown roof (zero top shark fins!)
+    add_boxy_hair_slab(
         bm,
-        [(0.002, -0.030, 1.442), (0.003, -0.115, 1.354), (0.004, -0.116, 1.296), (-0.002, -0.113, 1.250)],
-        [0.108, 0.088, 0.036], [0.020, 0.015, 0.008], ridge_bias=0.50, flat_front=True
+        [(0.004, -0.056, 1.412), (0.005, -0.112, 1.354), (0.006, -0.114, 1.300), (0.000, -0.110, 1.252)],
+        [0.126, 0.088, 0.044], [0.013, 0.011, 0.007], taper_tip=0.16
     )
-    add_hair_wedge(
+    add_boxy_hair_slab(
         bm,
-        [(-0.024, -0.028, 1.440), (-0.022, -0.113, 1.352), (-0.018, -0.112, 1.298), (-0.014, -0.110, 1.262)],
-        [0.074, 0.060, 0.028], [0.018, 0.013, 0.007], ridge_bias=0.52, flat_front=True
+        [(-0.028, -0.054, 1.410), (-0.026, -0.110, 1.352), (-0.022, -0.110, 1.302), (-0.018, -0.107, 1.266)],
+        [0.108, 0.074, 0.036], [0.013, 0.011, 0.007], taper_tip=0.18
     )
     for s in (-1.0, 1.0):
-        # Inner brow bangs arcing from top crown
-        add_hair_wedge(
+        # Wide overlapping inner brow bangs forming continuous clean hair curtain across brow
+        add_boxy_hair_slab(
             bm,
-            [(s * 0.038, -0.030, 1.440), (s * 0.046, -0.114, 1.354), (s * 0.050, -0.113, 1.300), (s * 0.054, -0.110, 1.266)],
-            [0.098, 0.084, 0.038], [0.019, 0.014, 0.007], ridge_bias=0.52, flat_front=True
+            [(s * 0.046, -0.054, 1.410), (s * 0.052, -0.111, 1.354), (s * 0.056, -0.110, 1.306), (s * 0.058, -0.106, 1.268)],
+            [0.122, 0.088, 0.048], [0.013, 0.011, 0.007], taper_tip=0.20
         )
-        # Wide outer brow blocks framing top-outer corner smoothly
-        add_hair_wedge(
+        # Wide boxy outer temple slabs sealing top-outer corners seamlessly inside cap roof
+        add_boxy_hair_slab(
             bm,
-            [(s * 0.072, -0.032, 1.436), (s * 0.088, -0.108, 1.348), (s * 0.096, -0.106, 1.290), (s * 0.100, -0.102, 1.250)],
-            [0.098, 0.082, 0.042], [0.019, 0.014, 0.008], ridge_bias=0.54, flat_front=True
+            [(s * 0.080, -0.050, 1.408), (s * 0.094, -0.104, 1.346), (s * 0.102, -0.102, 1.292), (s * 0.104, -0.097, 1.250)],
+            [0.118, 0.086, 0.050], [0.014, 0.012, 0.008], taper_tip=0.26
         )
-        # Crisp squared bob cheek locks cradling cheeks cleanly
-        add_hair_wedge(
+        # Wide square-chisel cheek curtains framing outer cheeks & jawline down to Z=1.128!
+        add_boxy_hair_slab(
             bm,
-            [(s * 0.096, -0.034, 1.430), (s * 0.118, -0.100, 1.326), (s * 0.124, -0.098, 1.248), (s * 0.116, -0.090, 1.168)],
-            [0.094, 0.082, 0.048], [0.019, 0.015, 0.009], ridge_bias=0.56, flat_front=True
+            [(s * 0.102, -0.038, 1.404), (s * 0.124, -0.094, 1.324), (s * 0.130, -0.090, 1.242), (s * 0.124, -0.082, 1.132)],
+            [0.106, 0.084, 0.058], [0.016, 0.014, 0.009], taper_tip=0.40
         )
-        add_hair_wedge(
+        add_boxy_hair_slab(
             bm,
             [
-                (s * 0.098, -0.028, 1.424),
-                (s * 0.134, -0.086, 1.312),
-                (s * 0.146, -0.084, 1.224),
-                (s * 0.140, -0.074, 1.170),
-                (s * 0.120, -0.060, 1.136),
+                (s * 0.104, -0.018, 1.414),
+                (s * 0.138, -0.078, 1.312),
+                (s * 0.152, -0.072, 1.220),
+                (s * 0.144, -0.064, 1.164),
+                (s * 0.126, -0.052, 1.124),
             ],
-            [0.102, 0.098, 0.082, 0.048], [0.026, 0.022, 0.018, 0.011], ridge_bias=0.62, flat_front=False
+            [0.104, 0.092, 0.076, 0.052], [0.022, 0.018, 0.015, 0.010], taper_tip=0.42
         )
-        # Lower forward cheek lock cradling outer jaw cleanly down to Z=1.125
-        add_hair_wedge(
+        # Boxy chiseled bottom-cheek lock cupping cheek blush edge cleanly
+        add_boxy_hair_slab(
             bm,
             [
-                (s * 0.112, -0.032, 1.292),
-                (s * 0.138, -0.062, 1.216),
-                (s * 0.124, -0.064, 1.162),
-                (s * 0.102, -0.056, 1.122),
+                (s * 0.114, -0.024, 1.292),
+                (s * 0.142, -0.054, 1.216),
+                (s * 0.130, -0.056, 1.160),
+                (s * 0.112, -0.050, 1.122),
             ],
-            [0.068, 0.058, 0.034], [0.020, 0.016, 0.010], ridge_bias=0.60, flat_front=False
+            [0.068, 0.058, 0.042], [0.017, 0.013, 0.009], taper_tip=0.46
         )
 
-    # 3. Layered A-Frame Cheek Spikes angled smoothly outward & downward (sleeker upper cheek, fuller jaw!)
+    # 3. Bold Boxy-2D Flared A-Frame Side Wing Clumps (chunky flat anime spikes!)
     for s in (-1.0, 1.0):
-        add_hair_wedge(
+        add_boxy_hair_slab(
             bm,
             [
-                (s * 0.094, -0.016, 1.390),
-                (s * 0.158, -0.010, 1.312),
-                (s * 0.194, -0.006, 1.264),
-                (s * 0.212,  0.000, 1.242),
+                (s * 0.096, -0.012, 1.388),
+                (s * 0.160, -0.006, 1.308),
+                (s * 0.198, -0.002, 1.260),
+                (s * 0.214,  0.004, 1.236),
             ],
-            [0.104, 0.090, 0.052], [0.032, 0.026, 0.015], ridge_bias=0.66, flat_front=False
+            [0.098, 0.084, 0.054], [0.024, 0.020, 0.012], taper_tip=0.20
         )
-        add_hair_wedge(
+        add_boxy_hair_slab(
             bm,
             [
-                (s * 0.110,  0.004, 1.346),
-                (s * 0.178,  0.010, 1.258),
-                (s * 0.212,  0.014, 1.206),
-                (s * 0.228,  0.016, 1.182),
+                (s * 0.112,  0.008, 1.344),
+                (s * 0.180,  0.012, 1.254),
+                (s * 0.214,  0.016, 1.202),
+                (s * 0.228,  0.018, 1.176),
             ],
-            [0.114, 0.096, 0.056], [0.036, 0.030, 0.017], ridge_bias=0.66, flat_front=False
+            [0.108, 0.092, 0.058], [0.026, 0.022, 0.013], taper_tip=0.20
         )
-        add_hair_wedge(
+        add_boxy_hair_slab(
             bm,
             [
-                (s * 0.114,  0.024, 1.300),
-                (s * 0.168,  0.028, 1.214),
-                (s * 0.194,  0.030, 1.158),
+                (s * 0.116,  0.026, 1.298),
+                (s * 0.170,  0.030, 1.210),
+                (s * 0.194,  0.032, 1.154),
                 (s * 0.200,  0.030, 1.116),
             ],
-            [0.112, 0.094, 0.056], [0.036, 0.028, 0.016], ridge_bias=0.65, flat_front=False
+            [0.108, 0.090, 0.058], [0.026, 0.020, 0.013], taper_tip=0.24
         )
 
-    # 4. Compact Steeply-Dropping Layered Shaggy Back Bob (Y_max ~ +0.185 matching Ref side profile!)
-    add_hair_wedge(
+    # 4. Smoothly Tucked Layered Boxy Back Bob Plates (seamless crown roots tucked below Z=1.402!)
+    add_boxy_hair_slab(
         bm,
-        [(0.0, 0.048, 1.430), (0.0, 0.132, 1.344), (0.0, 0.168, 1.264), (0.0, 0.166, 1.174)],
-        [0.138, 0.142, 0.088], [0.052, 0.044, 0.024], ridge_bias=0.70, flat_front=False
+        [(0.0, 0.054, 1.400), (0.0, 0.128, 1.340), (0.0, 0.164, 1.262), (0.0, 0.162, 1.174)],
+        [0.158, 0.146, 0.092], [0.032, 0.028, 0.018], taper_tip=0.26
     )
-    # Upper/Mid back radiating spiky locks (compact +Y drape, stepped tips!)
     for idx, deg in enumerate([-96, -68, -40, -16, 16, 40, 68, 96]):
         a = math.radians(deg)
         sx, sy = math.sin(a), math.cos(a)
         y_bias = 0.022 + 0.012 * max(0.0, sy)
-        flare = 0.164 + 0.010 * (1.0 - abs(deg) / 100.0)
-        tip_z = 1.220 + (0.022 if idx % 2 == 0 else -0.016)
-        add_hair_wedge(
+        flare = 0.162 + 0.010 * (1.0 - abs(deg) / 100.0)
+        tip_z = 1.218 + (0.022 if idx % 2 == 0 else -0.016)
+        add_boxy_hair_slab(
             bm,
             [
-                (sx * 0.086, sy * 0.074 + 0.016, 1.424),
-                (sx * 0.138, sy * 0.122 + y_bias, 1.338),
-                (sx * 0.164, sy * 0.148 + y_bias, 1.268),
+                (sx * 0.088, sy * 0.076 + 0.014, 1.398),
+                (sx * 0.138, sy * 0.120 + y_bias, 1.334),
+                (sx * 0.164, sy * 0.146 + y_bias, 1.266),
                 (sx * (flare + 0.018 * abs(sx)), sy * flare + y_bias * 1.05, tip_z),
             ],
-            [0.114, 0.100, 0.058], [0.038, 0.030, 0.018], ridge_bias=0.68, flat_front=False
+            [0.124, 0.102, 0.058], [0.024, 0.020, 0.013], taper_tip=0.22
         )
 
-    # Lower staggered V-notch nape curtain (longer outer flared points Z=1.112, inner V-nape Z=1.150!)
     lower_specs = [
-        (-112, 1.118, 0.184), (-84, 1.110, 0.178), (-54, 1.124, 0.166), (-26, 1.148, 0.156),
+        (-112, 1.116, 0.184), (-84, 1.110, 0.178), (-54, 1.124, 0.166), (-26, 1.148, 0.156),
         (0,    1.132, 0.158),
-        (26,   1.148, 0.156), (54,  1.124, 0.166), (84,  1.110, 0.178), (112, 1.118, 0.184),
+        (26,   1.148, 0.156), (54,  1.124, 0.166), (84,  1.110, 0.178), (112, 1.116, 0.184),
     ]
     for deg, tip_z, flare in lower_specs:
         a = math.radians(deg)
         sx, sy = math.sin(a), math.cos(a)
         y_bias = 0.020 + 0.010 * max(0.0, sy)
-        add_hair_wedge(
+        add_boxy_hair_slab(
             bm,
             [
-                (sx * 0.108, sy * 0.096 + y_bias * 0.7, 1.326),
-                (sx * 0.146, sy * 0.126 + y_bias, 1.246),
-                (sx * 0.166, sy * 0.142 + y_bias, 1.186),
+                (sx * 0.108, sy * 0.094 + y_bias * 0.7, 1.324),
+                (sx * 0.146, sy * 0.124 + y_bias, 1.246),
+                (sx * 0.166, sy * 0.140 + y_bias, 1.186),
                 (sx * flare, sy * (flare * 0.88) + y_bias * 0.9, tip_z),
             ],
-            [0.102, 0.088, 0.050], [0.034, 0.028, 0.015], ridge_bias=0.68, flat_front=False
+            [0.110, 0.090, 0.052], [0.024, 0.020, 0.012], taper_tip=0.24
         )
 
-    # 5. Crisp Compact Crescent Ahoge atop Z=1.448 crown (high crown ratio matching Ref!)
-    add_hair_wedge(
+    # 5. Crisp Flat-Ribbon Crescent Ahoge atop Z=1.448 crown
+    add_boxy_hair_slab(
         bm,
         [
             ( 0.004, 0.012, 1.446),
@@ -663,7 +768,7 @@ def build_hair(mats, col):
             (-0.002, 0.008, 1.504),
             ( 0.026, 0.008, 1.492),
         ],
-        [0.040, 0.038, 0.028, 0.014], [0.016, 0.014, 0.011, 0.006], ridge_bias=0.52, flat_front=True
+        [0.036, 0.034, 0.024, 0.012], [0.012, 0.010, 0.008, 0.005], taper_tip=0.18
     )
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -881,20 +986,20 @@ def build_outfit_top(mats, col):
         bm.faces.new((v_in_bot[i], v_in_bot[ni], v_in_top[ni], v_in_top[i])).material_index = 0
         bm.faces.new((v_out[-1][i], v_out[-1][ni], v_in_bot[ni], v_in_bot[i])).material_index = 0
 
-    # 3. Squared-Off Puffed Bishop Sleeves tucked cleanly UNDER outer sailor collar rim at shoulder root
+    # 3. Squared-Off Puffed Bishop Sleeves (gentle natural gravity drape + crisp 2D angular corners!)
     for s in (-1.0, 1.0):
         sleeve_stations = [
-            (0.126, 0.996, 0.004, 0.036, 0.034, 0.17, 0),
-            (0.176, 0.992, 0.004, 0.042, 0.038, 0.17, 0),
-            (0.228, 0.990, 0.005, 0.048, 0.044, 0.18, 0),
-            (0.284, 0.990, 0.006, 0.062, 0.068, 0.19, 0),
-            (0.336, 0.992, 0.007, 0.064, 0.072, 0.19, 0),
-            (0.372, 0.996, 0.005, 0.052, 0.058, 0.18, 0),
-            (0.382, 0.996, 0.004, 0.038, 0.040, 0.16, 0),
-            (0.388, 0.996, 0.003, 0.040, 0.042, 0.15, 0),
-            (0.398, 0.996, 0.003, 0.034, 0.034, 0.15, 1),  # purely radial white cuff band!
-            (0.404, 0.996, 0.002, 0.034, 0.034, 0.15, 0),
-            (0.408, 0.996, 0.002, 0.025, 0.025, 0.15, 0),
+            (0.126, 0.996, 0.004, 0.036, 0.034, 0.14, 0),
+            (0.176, 0.991, 0.004, 0.042, 0.038, 0.14, 0),
+            (0.228, 0.986, 0.005, 0.049, 0.045, 0.14, 0),
+            (0.284, 0.980, 0.006, 0.064, 0.068, 0.15, 0),
+            (0.336, 0.978, 0.007, 0.066, 0.072, 0.15, 0),
+            (0.372, 0.984, 0.005, 0.052, 0.058, 0.14, 0),
+            (0.382, 0.986, 0.004, 0.038, 0.040, 0.12, 0),
+            (0.388, 0.986, 0.003, 0.040, 0.042, 0.11, 0),
+            (0.398, 0.986, 0.003, 0.034, 0.034, 0.11, 1),  # purely radial white cuff band!
+            (0.404, 0.986, 0.002, 0.034, 0.034, 0.11, 0),
+            (0.408, 0.986, 0.002, 0.025, 0.025, 0.11, 0),
         ]
         s_rings = []
         for (xd, zc, yc, ry, rz, ch, _) in sleeve_stations:
@@ -910,7 +1015,7 @@ def build_outfit_top(mats, col):
                 verts = (r0[k], r0[nk], r1[nk], r1[k]) if s > 0 else (r0[k], r1[k], r1[nk], r0[nk])
                 bm.faces.new(verts).material_index = mat_idx
 
-        c_end = bm.verts.new(Vector((s * 0.408, 0.002, 0.996)))
+        c_end = bm.verts.new(Vector((s * 0.408, 0.002, 0.986)))
         rl = s_rings[-1]
         for k in range(n_s):
             nk = (k + 1) % n_s
@@ -998,11 +1103,11 @@ def build_gloved_hands(mats, col):
     bm = bmesh.new()
     for s in (-1.0, 1.0):
         stations = [
-            (0.410, 0.002, 0.996, 0.021, 0.015, 0.22),
-            (0.432, 0.001, 0.996, 0.024, 0.017, 0.22),
-            (0.458, 0.000, 0.995, 0.024, 0.016, 0.22),
-            (0.480, 0.000, 0.994, 0.018, 0.012, 0.22),
-            (0.494, 0.000, 0.994, 0.010, 0.007, 0.22),
+            (0.410, 0.002, 0.986, 0.021, 0.015, 0.16),
+            (0.432, 0.001, 0.986, 0.024, 0.017, 0.16),
+            (0.458, 0.000, 0.985, 0.024, 0.016, 0.16),
+            (0.480, 0.000, 0.984, 0.018, 0.012, 0.16),
+            (0.494, 0.000, 0.984, 0.010, 0.007, 0.16),
         ]
         vr = []
         for (xd, yc, zc, ry, rz, ch) in stations:
@@ -1014,14 +1119,14 @@ def build_gloved_hands(mats, col):
             for k in range(n):
                 nk = (k + 1) % n
                 bm.faces.new((r0[k], r0[nk], r1[nk], r1[k]) if s > 0 else (r0[k], r1[k], r1[nk], r0[nk]))
-        c_tip = bm.verts.new(Vector((s * 0.500, 0.000, 0.994)))
+        c_tip = bm.verts.new(Vector((s * 0.500, 0.000, 0.984)))
         rl = vr[-1]
         for k in range(n):
             nk = (k + 1) % n
             bm.faces.new((rl[k], rl[nk], c_tip) if s > 0 else (rl[nk], rl[k], c_tip))
 
-        add_tube_segment(bm, (s * 0.428, -0.013, 0.998), (s * 0.448, -0.022, 1.007), 0.0072, mat_idx=0, segs=4)
-        add_tube_segment(bm, (s * 0.448, -0.022, 1.007), (s * 0.460, -0.025, 1.012), 0.0056, mat_idx=0, segs=4)
+        add_tube_segment(bm, (s * 0.428, -0.013, 0.988), (s * 0.448, -0.022, 0.997), 0.0072, mat_idx=0, segs=4)
+        add_tube_segment(bm, (s * 0.448, -0.022, 0.997), (s * 0.460, -0.025, 1.002), 0.0056, mat_idx=0, segs=4)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return create_mesh_obj("Geo_Hands", bm, mats["glove"], col, smooth=False)
@@ -1098,26 +1203,26 @@ def build_skirt_and_shorts(mats, col):
 
 def build_legs_tights(mats, col):
     bm = bmesh.new()
-    # Low-poly angular chamfered-octagon legs tucked cleanly up into shorts (Z=0.685 -> Z=0.178)
+    # Sleek stylized anime low-poly legs: clean shapely S-curve (fixes harsh side-view knee zig-zag!)
     for s in (-1.0, 1.0):
         stations = [
-            (0.685, s * 0.080, -0.002, 0.058, 0.064, 0.28),
-            (0.610, s * 0.080, -0.006, 0.057, 0.063, 0.28),
-            (0.530, s * 0.081, -0.008, 0.047, 0.054, 0.28),
-            (0.466, s * 0.083, -0.010, 0.039, 0.048, 0.28),
-            (0.424, s * 0.093,  0.004, 0.043, 0.050, 0.28),
-            (0.392, s * 0.100,  0.012, 0.046, 0.051, 0.28),
-            (0.312, s * 0.107,  0.020, 0.040, 0.043, 0.28),
-            (0.242, s * 0.112,  0.020, 0.038, 0.040, 0.28),
-            (0.178, s * 0.114,  0.020, 0.036, 0.038, 0.28),
+            (0.685, s * 0.080,  0.000, 0.058, 0.064, 0.24),
+            (0.600, s * 0.081, -0.002, 0.055, 0.060, 0.24),
+            (0.515, s * 0.083, -0.004, 0.044, 0.050, 0.24),
+            (0.456, s * 0.086, -0.003, 0.038, 0.044, 0.24),
+            (0.406, s * 0.095,  0.006, 0.043, 0.049, 0.24),
+            (0.360, s * 0.102,  0.014, 0.044, 0.049, 0.24),
+            (0.286, s * 0.109,  0.016, 0.038, 0.041, 0.24),
+            (0.228, s * 0.113,  0.016, 0.036, 0.038, 0.24),
+            (0.178, s * 0.114,  0.016, 0.035, 0.037, 0.24),
         ]
         rings = [box_ring(cx, cy, z, rx, ry, chamfer=ch) for (z, cx, cy, rx, ry, ch) in stations]
         build_loft_rings(bm, rings, closed_bottom=True, closed_top=True)
     return create_mesh_obj("Geo_Legs_Tights", bm, mats["tights"], col, smooth=False)
 
 
-def boot_box_ring(cx, y_front, y_back, half_w, z, chamfer=0.14):
-    """Squared-off boxy boot footprint (flat front toe, flat sides, flat heel, crisp chamfer corners)."""
+def boot_box_ring(cx, y_front, y_back, half_w, z, chamfer=0.08):
+    """Squared-off 2D boxy boot footprint (flat front toe, flat sides, flat heel, sharp chamfer corners)."""
     cy = 0.5 * (y_front + y_back)
     ry = 0.5 * (y_back - y_front)
     return box_ring(cx, cy, z, half_w, ry, chamfer=chamfer)
@@ -1125,61 +1230,69 @@ def boot_box_ring(cx, y_front, y_back, half_w, z, chamfer=0.14):
 
 def build_boots(mats, col):
     bm = bmesh.new()
-    # Chunky boxy square-toed white platform boots centered cleanly under legs (cuff top Z=0.236)
+    # Sleek crisp boxy square-toed platform boots + recessed dark tongue strip behind laces (chamfer=0.08!)
     for s in (-1.0, 1.0):
         cx = s * 0.114
 
-        # 1. Square Platform Sole with heel arch cutout (Z=0.000 .. 0.052)
+        # 1. Square Platform Sole with distinct heel lug step (Z=0.000 .. 0.052)
         fore_rings = [
-            boot_box_ring(cx, -0.148, -0.004, 0.068, 0.000, chamfer=0.09),
-            boot_box_ring(cx, -0.152, -0.004, 0.072, 0.017, chamfer=0.09),
+            boot_box_ring(cx, -0.146, -0.006, 0.064, 0.000, chamfer=0.08),
+            boot_box_ring(cx, -0.150, -0.006, 0.067, 0.018, chamfer=0.08),
         ]
         build_loft_rings(bm, fore_rings, closed_bottom=True, closed_top=False, mat_index=1)
 
         heel_rings = [
-            boot_box_ring(cx, 0.028, 0.112, 0.066, 0.000, chamfer=0.09),
-            boot_box_ring(cx, 0.026, 0.114, 0.068, 0.017, chamfer=0.09),
+            boot_box_ring(cx, 0.028, 0.108, 0.062, 0.000, chamfer=0.08),
+            boot_box_ring(cx, 0.026, 0.110, 0.064, 0.018, chamfer=0.08),
         ]
         build_loft_rings(bm, heel_rings, closed_bottom=True, closed_top=False, mat_index=1)
 
         mid_sole_rings = [
-            boot_box_ring(cx, -0.152, 0.114, 0.072, 0.014, chamfer=0.09),
-            boot_box_ring(cx, -0.154, 0.116, 0.074, 0.046, chamfer=0.09),
-            boot_box_ring(cx, -0.150, 0.112, 0.072, 0.052, chamfer=0.09),
+            boot_box_ring(cx, -0.150, 0.110, 0.067, 0.015, chamfer=0.08),
+            boot_box_ring(cx, -0.152, 0.112, 0.069, 0.046, chamfer=0.08),
+            boot_box_ring(cx, -0.148, 0.108, 0.067, 0.052, chamfer=0.08),
         ]
         build_loft_rings(bm, mid_sole_rings, closed_bottom=True, closed_top=True, mat_index=1)
 
-        # 2. Boxy High-Wall White Toe Box & Vamp
+        # 2. Boxy Sharp-Cornered White Toe Box & Vamp
         upper_rings = [
-            boot_box_ring(cx, -0.144, 0.106, 0.067, 0.050, chamfer=0.09),
-            boot_box_ring(cx, -0.142, 0.104, 0.066, 0.108, chamfer=0.09),
-            boot_box_ring(cx, -0.128, 0.098, 0.062, 0.124, chamfer=0.09),
-            boot_box_ring(cx, -0.054, 0.088, 0.054, 0.148, chamfer=0.10),
-            boot_box_ring(cx, -0.040, 0.082, 0.052, 0.194, chamfer=0.10),
+            boot_box_ring(cx, -0.142, 0.102, 0.062, 0.050, chamfer=0.08),
+            boot_box_ring(cx, -0.140, 0.100, 0.061, 0.108, chamfer=0.08),
+            boot_box_ring(cx, -0.126, 0.094, 0.058, 0.124, chamfer=0.08),
+            boot_box_ring(cx, -0.056, 0.084, 0.051, 0.148, chamfer=0.08),
+            boot_box_ring(cx, -0.042, 0.078, 0.049, 0.194, chamfer=0.08),
         ]
         build_loft_rings(bm, upper_rings, closed_bottom=True, closed_top=True, mat_index=0)
 
-        # 3. Two Chunky Folded White Cuffs (compact height Z=0.156..0.236 matching ref!)
+        # Flush recessed dark front tongue panel tucked cleanly BEHIND criss-cross laces (y_front matches vamp slope!)
+        tongue_rings = [
+            boot_box_ring(cx, -0.086, -0.068, 0.022, 0.124, chamfer=0.05),
+            boot_box_ring(cx, -0.072, -0.054, 0.022, 0.144, chamfer=0.05),
+            boot_box_ring(cx, -0.052, -0.036, 0.022, 0.172, chamfer=0.05),
+        ]
+        build_loft_rings(bm, tongue_rings, closed_bottom=True, closed_top=True, mat_index=2)
+
+        # 3. Two Chunky Folded White Cuffs (Z=0.156..0.236, crisp boxy corners!)
         cuff1_rings = [
-            boot_box_ring(cx, -0.042, 0.084, 0.056, 0.156, chamfer=0.09),
-            boot_box_ring(cx, -0.052, 0.090, 0.063, 0.162, chamfer=0.09),
-            boot_box_ring(cx, -0.050, 0.088, 0.062, 0.196, chamfer=0.09),
-            boot_box_ring(cx, -0.038, 0.078, 0.052, 0.200, chamfer=0.09),
+            boot_box_ring(cx, -0.044, 0.080, 0.053, 0.156, chamfer=0.08),
+            boot_box_ring(cx, -0.054, 0.086, 0.059, 0.162, chamfer=0.08),
+            boot_box_ring(cx, -0.052, 0.084, 0.058, 0.196, chamfer=0.08),
+            boot_box_ring(cx, -0.040, 0.074, 0.050, 0.200, chamfer=0.08),
         ]
         build_loft_rings(bm, cuff1_rings, closed_bottom=True, closed_top=True, mat_index=0)
 
         cuff2_rings = [
-            boot_box_ring(cx, -0.038, 0.080, 0.054, 0.196, chamfer=0.09),
-            boot_box_ring(cx, -0.050, 0.090, 0.064, 0.202, chamfer=0.09),
-            boot_box_ring(cx, -0.050, 0.090, 0.064, 0.236, chamfer=0.09),
-            boot_box_ring(cx, -0.026, 0.068, 0.044, 0.238, chamfer=0.09),
-            boot_box_ring(cx, -0.022, 0.064, 0.040, 0.210, chamfer=0.09),
+            boot_box_ring(cx, -0.040, 0.076, 0.051, 0.196, chamfer=0.08),
+            boot_box_ring(cx, -0.052, 0.086, 0.060, 0.202, chamfer=0.08),
+            boot_box_ring(cx, -0.052, 0.086, 0.060, 0.236, chamfer=0.08),
+            boot_box_ring(cx, -0.028, 0.064, 0.042, 0.238, chamfer=0.08),
+            boot_box_ring(cx, -0.024, 0.060, 0.038, 0.210, chamfer=0.08),
         ]
         build_loft_rings(bm, cuff2_rings, closed_bottom=True, closed_top=False, mat_index=0)
 
         # 4. Crisp Eyelets + Criss-Cross Laces + Bow
         eyelet_z = [0.128, 0.142, 0.156, 0.170]
-        eyelet_y = [-0.084, -0.070, -0.058, -0.050]
+        eyelet_y = [-0.088, -0.074, -0.062, -0.053]
         for z_e, y_e in zip(eyelet_z, eyelet_y):
             for es in (-1.0, 1.0):
                 m_e = Matrix.Translation((cx + es * 0.026, y_e, z_e)) @ Matrix.Diagonal((0.004, 0.004, 0.004, 1.0))
@@ -1335,14 +1448,14 @@ def create_armature(col):
     for side, s in (("L", 1.0), ("R", -1.0)):
         add_bone(f"Ear_{side}", (s * 0.088, 0.018, 1.414), (s * 0.205, 0.105, 1.270), parent=head)
 
-        sh = add_bone(f"Shoulder_{side}", (s * 0.04, 0.004, 1.058), (s * 0.146, 0.004, 1.018), parent=chest)
-        ua = add_bone(f"UpperArm_{side}", (s * 0.146, 0.004, 1.018), (s * 0.286, 0.005, 0.994), parent=sh, connect=True)
-        fa = add_bone(f"Forearm_{side}", (s * 0.286, 0.005, 0.994), (s * 0.412, 0.002, 0.996), parent=ua, connect=True)
-        ha = add_bone(f"Hand_{side}", (s * 0.412, 0.002, 0.996), (s * 0.498, 0.0, 0.994), parent=fa, connect=True)
-        add_bone(f"Thumb_{side}", (s * 0.428, -0.013, 0.998), (s * 0.460, -0.025, 1.012), parent=ha)
+        sh = add_bone(f"Shoulder_{side}", (s * 0.04, 0.004, 1.058), (s * 0.146, 0.004, 0.996), parent=chest)
+        ua = add_bone(f"UpperArm_{side}", (s * 0.146, 0.004, 0.996), (s * 0.286, 0.005, 0.980), parent=sh, connect=True)
+        fa = add_bone(f"Forearm_{side}", (s * 0.286, 0.005, 0.980), (s * 0.410, 0.002, 0.986), parent=ua, connect=True)
+        ha = add_bone(f"Hand_{side}", (s * 0.410, 0.002, 0.986), (s * 0.498, 0.0, 0.984), parent=fa, connect=True)
+        add_bone(f"Thumb_{side}", (s * 0.428, -0.013, 0.988), (s * 0.460, -0.025, 1.002), parent=ha)
 
-        th = add_bone(f"Thigh_{side}", (s * 0.080, 0.000, 0.725), (s * 0.083, -0.010, 0.466), parent=hips)
-        sn = add_bone(f"Shin_{side}", (s * 0.083, -0.010, 0.466), (s * 0.114, 0.020, 0.220), parent=th, connect=True)
+        th = add_bone(f"Thigh_{side}", (s * 0.080, 0.000, 0.725), (s * 0.086, -0.003, 0.456), parent=hips)
+        sn = add_bone(f"Shin_{side}", (s * 0.086, -0.003, 0.456), (s * 0.114, 0.016, 0.220), parent=th, connect=True)
         ft = add_bone(f"Foot_{side}", (s * 0.114, 0.020, 0.220), (s * 0.114, -0.048, 0.046), parent=sn, connect=True)
         add_bone(f"Toe_{side}", (s * 0.114, -0.048, 0.046), (s * 0.114, -0.148, 0.022), parent=ft, connect=True)
 
@@ -1400,7 +1513,7 @@ def bind_meshes_to_rig(arm_obj, objs):
 
     def hand_weights(co):
         side = "L" if co.x >= 0 else "R"
-        if 0.424 <= abs(co.x) <= 0.472 and co.y < -0.014 and co.z > 0.996:
+        if 0.424 <= abs(co.x) <= 0.472 and co.y < -0.014 and co.z > 0.986:
             return {f"Thumb_{side}": 1.0}
         return {f"Hand_{side}": 1.0}
 
@@ -1471,7 +1584,7 @@ def setup_studio_and_cameras(col):
     bg_lit = nodes.new("ShaderNodeBackground")
     bg_lit.location = (-100, -60)
     bg_lit.inputs["Color"].default_value = srgb_to_linear((216, 211, 234))
-    bg_lit.inputs["Strength"].default_value = 0.62
+    bg_lit.inputs["Strength"].default_value = 0.14
 
     mix_sh = nodes.new("ShaderNodeMixShader")
     mix_sh.location = (160, 40)
@@ -1485,9 +1598,19 @@ def setup_studio_and_cameras(col):
 
     bm_fl = bmesh.new()
     bmesh.ops.create_cone(bm_fl, cap_ends=True, cap_tris=False, segments=32, radius1=0.72, radius2=0.72, depth=0.004)
-    fl_mat = make_ao_material("Mat_Studio_Pedestal", (184, 182, 206), roughness=0.98, specular=0.01)
+    fl_mat = make_ao_material("Mat_Studio_Pedestal", (184, 182, 206), roughness=0.98, specular=0.01, emission_strength=0.45, cel_shading=False)
     floor = create_mesh_obj("Studio_Floor", bm_fl, fl_mat, col, smooth=True)
     floor.location = (0, 0, -0.002)
+
+    # Crisp directional WuWa cel key sun + gentle lavender fill/rim (balanced for 0.56 cel emission without clipping!)
+    sun_d = bpy.data.lights.new(name="Light_Key", type='SUN')
+    sun_d.energy = 0.85
+    sun_d.angle = math.radians(8.0)
+    sun_d.color = srgb_to_linear((255, 250, 252))[:3]
+    sun_o = bpy.data.objects.new("Light_Key", sun_d)
+    sun_o.location = (1.6, -2.6, 2.3)
+    sun_o.rotation_euler = (Vector((0, 0, 0.85)) - sun_o.location).to_track_quat('-Z', 'Y').to_euler()
+    link_obj(sun_o, col)
 
     def add_area_light(name, loc, target, energy, size, color255=(255, 255, 255)):
         ld = bpy.data.lights.new(name=name, type='AREA')
@@ -1501,31 +1624,102 @@ def setup_studio_and_cameras(col):
         link_obj(lo, col)
         return lo
 
-    add_area_light("Light_Key", (1.6, -2.6, 2.3), (0, 0, 0.85), energy=72.0, size=3.0, color255=(255, 250, 252))
-    add_area_light("Light_Fill", (-1.8, -2.2, 1.4), (0, 0, 0.85), energy=46.0, size=3.4, color255=(232, 234, 255))
-    add_area_light("Light_Rim", (0.2, 2.3, 2.0), (0, 0, 0.90), energy=44.0, size=2.6, color255=(244, 240, 255))
+    add_area_light("Light_Fill", (-1.8, -2.2, 1.4), (0, 0, 0.85), energy=10.0, size=3.4, color255=(232, 234, 255))
+    add_area_light("Light_Rim", (0.2, 2.3, 2.0), (0, 0, 0.90), energy=16.0, size=2.4, color255=(244, 240, 255))
 
     cam_data = bpy.data.cameras.new("Cam_Hero")
-    cam_data.lens = 55.0
+    cam_data.lens = 58.0
     cam_obj = bpy.data.objects.new("Cam_Hero", cam_data)
-    cam_obj.location = (1.35, -2.55, 1.02)
-    direction = Vector((0.0, 0.0, 0.82)) - cam_obj.location
+    cam_obj.location = (1.28, -2.42, 0.98)
+    direction = Vector((0.0, 0.0, 0.80)) - cam_obj.location
     cam_obj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
     link_obj(cam_obj, col)
     scene.camera = cam_obj
     return cam_obj
 
 
+def create_dual_pose_keyframes(arm_obj):
+    """Frame 1 = Rest Turnaround T-Pose; Frame 2 = Relaxed Natural WuWa Showcase Pose (no stiffness!)."""
+    scene = bpy.context.scene
+    scene.frame_start = 1
+    scene.frame_end = 2
+
+    def rotate_bone_world(bone_name, axis_vec, deg):
+        pb = arm_obj.pose.bones.get(bone_name)
+        if pb is None:
+            return
+        pb.rotation_mode = 'QUATERNION'
+        local_axis = pb.bone.matrix_local.to_3x3().inverted() @ Vector(axis_vec).normalized()
+        q = Quaternion(local_axis.normalized(), math.radians(deg))
+        pb.rotation_quaternion = q @ pb.rotation_quaternion
+
+    # Frame 1: exact zeroed rest pose
+    scene.frame_set(1)
+    for pb in arm_obj.pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+        pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
+        pb.location = Vector((0.0, 0.0, 0.0))
+        pb.keyframe_insert(data_path="rotation_quaternion", frame=1)
+        pb.keyframe_insert(data_path="location", frame=1)
+
+    # Frame 2: Natural relaxed stylized game showcase pose
+    scene.frame_set(2)
+    rotate_bone_world("Hips", (0, 0, 1), -4.0)
+    rotate_bone_world("Chest", (0, 0, 1), 6.0)
+    rotate_bone_world("Chest", (1, 0, 0), 2.5)
+    rotate_bone_world("Head", (0, 0, 1), -6.0)
+    rotate_bone_world("Head", (0, 1, 0), -4.5)
+    rotate_bone_world("Ear_L", (0, 1, 0), 5.0)
+    rotate_bone_world("Ear_R", (0, 1, 0), -6.0)
+    rotate_bone_world("Ahoge", (0, 1, 0), 7.0)
+
+    # Graceful A-pose arm drop (~32 deg down + gentle forward elbow bend & hand relax)
+    rotate_bone_world("Shoulder_L", (0, 1, 0), 7.0)
+    rotate_bone_world("UpperArm_L", (0, 1, 0), 25.0)
+    rotate_bone_world("UpperArm_L", (0, 0, 1), -5.0)
+    rotate_bone_world("Forearm_L", (0, 0, 1), -14.0)
+    rotate_bone_world("Forearm_L", (0, 1, 0), 6.0)
+    rotate_bone_world("Hand_L", (0, 1, 0), -6.0)
+
+    rotate_bone_world("Shoulder_R", (0, 1, 0), -7.0)
+    rotate_bone_world("UpperArm_R", (0, 1, 0), -25.0)
+    rotate_bone_world("UpperArm_R", (0, 0, 1), 5.0)
+    rotate_bone_world("Forearm_R", (0, 0, 1), 14.0)
+    rotate_bone_world("Forearm_R", (0, 1, 0), -6.0)
+    rotate_bone_world("Hand_R", (0, 1, 0), 6.0)
+
+    # Subtle natural contrapposto stance (keeps feet flat cleanly near floor)
+    rotate_bone_world("Thigh_L", (0, 1, 0), 2.5)
+    rotate_bone_world("Thigh_L", (1, 0, 0), 3.0)
+    rotate_bone_world("Shin_L", (1, 0, 0), -5.0)
+    rotate_bone_world("Foot_L", (1, 0, 0), 2.0)
+
+    rotate_bone_world("Thigh_R", (0, 1, 0), -3.0)
+    rotate_bone_world("Thigh_R", (1, 0, 0), -5.0)
+    rotate_bone_world("Shin_R", (1, 0, 0), 7.0)
+    rotate_bone_world("Foot_R", (1, 0, 0), -2.0)
+
+    for pb in arm_obj.pose.bones:
+        pb.keyframe_insert(data_path="rotation_quaternion", frame=2)
+        pb.keyframe_insert(data_path="location", frame=2)
+
+
 def render_verification(arm_obj, hero_cam, studio_col):
     scene = bpy.context.scene
     scene.render.image_settings.file_format = 'PNG'
 
+    # Render Hero in Natural WuWa Frame 2 Pose!
+    scene.frame_set(2)
+    bpy.context.view_layer.update()
     scene.camera = hero_cam
     scene.render.resolution_x = 900
     scene.render.resolution_y = 1100
     scene.render.filepath = os.path.join(SCRATCH_DIR, "verify_hero.png")
     bpy.ops.render.render(write_still=True)
 
+    # Render 4-view turnaround + 8 facial expressions cleanly at Frame 1 (Rest T-Pose)
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
     ortho_data = bpy.data.cameras.new("Cam_Ortho")
     ortho_data.type = 'ORTHO'
     ortho_data.ortho_scale = 1.72
@@ -1619,14 +1813,16 @@ def main():
     }
 
     bind_meshes_to_rig(arm_obj, objs)
+    create_dual_pose_keyframes(arm_obj)
     hero_cam = setup_studio_and_cameras(studio_col)
 
     bpy.ops.file.pack_all()
     render_verification(arm_obj, hero_cam, studio_col)
     set_viewport_shading()
 
-    bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
-
+    # Export glTF in Frame 1 Rest T-Pose
+    bpy.context.scene.frame_set(1)
+    bpy.context.view_layer.update()
     bpy.ops.object.select_all(action='DESELECT')
     arm_obj.select_set(True)
     for k, v in objs.items():
@@ -1639,6 +1835,11 @@ def main():
         export_apply=False,
         export_animations=False,
     )
+
+    # Save .blend on Frame 2 (relaxed WuWa Hero Pose; scrub to Frame 1 for exact T-Pose!)
+    bpy.context.scene.frame_set(2)
+    bpy.context.view_layer.update()
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
     print("SUCCESS: Saved", BLEND_PATH, "and", GLB_PATH)
 
 
