@@ -216,21 +216,21 @@ def create_face_material(rig_obj):
 def create_materials(rig_obj):
     return {
         "face": create_face_material(rig_obj),
-        "skin": make_ao_material("Mat_Skin", (248, 226, 230), shadow_rgb255=(232, 198, 206), ao_dist=0.07, ao_strength=0.52, roughness=0.88, specular=0.06),
+        "skin": make_ao_material("Mat_Skin", (247, 224, 232), shadow_rgb255=(228, 192, 206), ao_dist=0.07, ao_strength=0.52, roughness=0.88, specular=0.06),
         "hair": make_ao_material(
-            "Mat_Hair_White", (244, 240, 252), shadow_rgb255=(194, 184, 220),
-            ao_dist=0.14, ao_strength=0.68, roughness=0.86, specular=0.08,
-            z_grad_range=(1.17, 1.38), z_grad_rgb255=(224, 216, 242)
+            "Mat_Hair_White", (236, 230, 248), shadow_rgb255=(182, 170, 212),
+            ao_dist=0.14, ao_strength=0.70, roughness=0.86, specular=0.07,
+            z_grad_range=(1.12, 1.38), z_grad_rgb255=(214, 204, 238)
         ),
-        "ear": make_ao_material("Mat_Dark_Ear", (56, 50, 68), shadow_rgb255=(34, 29, 44), ao_dist=0.09, ao_strength=0.60, roughness=0.86, specular=0.12),
+        "ear": make_ao_material("Mat_Dark_Ear", (54, 48, 66), shadow_rgb255=(32, 27, 42), ao_dist=0.09, ao_strength=0.60, roughness=0.86, specular=0.12),
         "accent": make_ao_material("Mat_Dark_Accent", (36, 30, 44), roughness=0.76, specular=0.18),
         "gold": make_ao_material("Mat_Gold_Star", (234, 192, 76), roughness=0.34, specular=0.50, metallic=0.55),
-        "outfit": make_ao_material("Mat_Outfit_Dark", (58, 51, 70), shadow_rgb255=(34, 29, 44), ao_dist=0.10, ao_strength=0.68, roughness=0.85, specular=0.12),
-        "white_trim": make_ao_material("Mat_White_Trim", (242, 238, 250), shadow_rgb255=(202, 194, 222), ao_dist=0.08, ao_strength=0.58, roughness=0.80, specular=0.12),
-        "glove": make_ao_material("Mat_Gloves", (44, 38, 52), shadow_rgb255=(28, 24, 36), ao_dist=0.05, ao_strength=0.50, roughness=0.84, specular=0.12),
-        "tights": make_ao_material("Mat_Tights", (82, 70, 92), shadow_rgb255=(54, 46, 64), ao_dist=0.08, ao_strength=0.55, roughness=0.82, specular=0.14),
-        "boot_white": make_ao_material("Mat_Boot_White", (242, 238, 250), shadow_rgb255=(196, 188, 218), ao_dist=0.09, ao_strength=0.65, roughness=0.78, specular=0.14),
-        "boot_sole": make_ao_material("Mat_Boot_Sole", (44, 38, 54), shadow_rgb255=(26, 22, 34), ao_dist=0.06, ao_strength=0.50, roughness=0.84, specular=0.14),
+        "outfit": make_ao_material("Mat_Outfit_Dark", (56, 48, 68), shadow_rgb255=(32, 27, 42), ao_dist=0.10, ao_strength=0.70, roughness=0.85, specular=0.11),
+        "white_trim": make_ao_material("Mat_White_Trim", (238, 233, 248), shadow_rgb255=(196, 186, 218), ao_dist=0.08, ao_strength=0.60, roughness=0.80, specular=0.11),
+        "glove": make_ao_material("Mat_Gloves", (44, 38, 52), shadow_rgb255=(26, 22, 34), ao_dist=0.05, ao_strength=0.50, roughness=0.84, specular=0.12),
+        "tights": make_ao_material("Mat_Tights", (78, 66, 90), shadow_rgb255=(50, 42, 62), ao_dist=0.08, ao_strength=0.56, roughness=0.82, specular=0.14),
+        "boot_white": make_ao_material("Mat_Boot_White", (236, 231, 248), shadow_rgb255=(190, 180, 214), ao_dist=0.09, ao_strength=0.66, roughness=0.78, specular=0.13),
+        "boot_sole": make_ao_material("Mat_Boot_Sole", (42, 36, 52), shadow_rgb255=(24, 20, 32), ao_dist=0.06, ao_strength=0.50, roughness=0.84, specular=0.14),
         "fx_pink": make_ao_material("Mat_FX_Pink", (246, 172, 194), roughness=0.5, emission_strength=0.35),
         "fx_red": make_ao_material("Mat_FX_Red", (236, 74, 90), roughness=0.5, emission_strength=0.35),
         "fx_white": make_ao_material("Mat_FX_White", (250, 250, 255), roughness=0.4, emission_strength=0.45),
@@ -396,16 +396,16 @@ def build_head(mats, col):
 
 def build_body_skin(mats, col):
     bm = bmesh.new()
-    # Compact neck (choker Z~1.142) + sloped collarbone shoulders kept tucked inside collar envelope
+    # Lowered bare upper-chest/collarbone & compact neck supporting choker cleanly
     specs = [
-        (0.980, 0.004, 0.114, 0.044, 0.30),
-        (1.028, 0.005, 0.130, 0.046, 0.30),
-        (1.068, 0.005, 0.144, 0.048, 0.30),
-        (1.092, 0.006, 0.118, 0.046, 0.30),
-        (1.116, 0.007, 0.060, 0.040, 0.28),
-        (1.138, 0.008, 0.044, 0.036, 0.28),
-        (1.162, 0.008, 0.043, 0.035, 0.28),
-        (1.182, 0.004, 0.044, 0.036, 0.28),
+        (0.960, 0.004, 0.110, 0.044, 0.30),
+        (1.008, 0.005, 0.128, 0.046, 0.30),
+        (1.050, 0.005, 0.138, 0.048, 0.30),
+        (1.084, 0.006, 0.110, 0.046, 0.30),
+        (1.112, 0.007, 0.056, 0.040, 0.28),
+        (1.136, 0.008, 0.043, 0.036, 0.28),
+        (1.160, 0.008, 0.042, 0.035, 0.28),
+        (1.180, 0.004, 0.044, 0.036, 0.28),
     ]
     rings = [box_ring(0.0, cy, z, rx, ry, chamfer=ch) for (z, cy, rx, ry, ch) in specs]
     build_loft_rings(bm, rings, closed_bottom=True, closed_top=True)
@@ -415,32 +415,32 @@ def build_body_skin(mats, col):
 
 def build_choker_and_pendant(mats, col):
     bm = bmesh.new()
-    # Snug compact choker tucked high below chin (Z=1.132..1.154)
+    # Snug compact choker tucked high below chin (Z=1.130..1.154)
     specs = [
-        (1.130, 0.008, 0.046, 0.0385, 0.28),
-        (1.132, 0.008, 0.049, 0.0415, 0.28),
-        (1.154, 0.008, 0.049, 0.0415, 0.28),
-        (1.156, 0.008, 0.046, 0.0385, 0.28),
+        (1.128, 0.008, 0.045, 0.0385, 0.28),
+        (1.130, 0.008, 0.048, 0.0415, 0.28),
+        (1.154, 0.008, 0.048, 0.0415, 0.28),
+        (1.156, 0.008, 0.045, 0.0385, 0.28),
     ]
     rings = [box_ring(0.0, cy, z, rx, ry, chamfer=ch) for (z, cy, rx, ry, ch) in specs]
     build_loft_rings(bm, rings, closed_bottom=False, closed_top=False, mat_index=0)
 
     # Tiny front clasp ring
-    m_ring = Matrix.Translation((0.0, -0.046, 1.129)) @ Matrix.Diagonal((0.0042, 0.0032, 0.0042, 1.0))
+    m_ring = Matrix.Translation((0.0, -0.045, 1.127)) @ Matrix.Diagonal((0.0042, 0.0032, 0.0042, 1.0))
     bmesh.ops.create_cube(bm, size=2.0, matrix=m_ring)
 
     def add_star(scale_xy, depth_y, y_center, mat_idx, in_scale=1.0):
-        # Bold wider diamond-proportioned 4-point star with thick black outline border matching closeup!
-        cx, cz = 0.0, 1.110
+        # Clean diamond 4-point star pendant tucked above lowered off-shoulder neckline
+        cx, cz = 0.0, 1.106
         pts_2d = []
-        r_out_x, r_out_z = 0.018 * scale_xy, 0.019 * scale_xy
-        r_in = 0.0062 * scale_xy * in_scale
+        r_out_x, r_out_z = 0.0175 * scale_xy, 0.0185 * scale_xy
+        r_in = 0.0060 * scale_xy * in_scale
         for i in range(8):
             ang = i * math.pi / 4.0
             rx, rz = (r_out_x, r_out_z) if i % 2 == 0 else (r_in, r_in)
             pts_2d.append((cx + rx * math.sin(ang), cz + rz * math.cos(ang)))
         def tilt_y(pz):
-            return y_center - (1.129 - pz) * 0.24
+            return y_center - (1.126 - pz) * 0.24
 
         front_verts = [bm.verts.new((px, tilt_y(pz) - depth_y * 0.5, pz)) for (px, pz) in pts_2d]
         back_verts = [bm.verts.new((px, tilt_y(pz) + depth_y * 0.5, pz)) for (px, pz) in pts_2d]
@@ -451,8 +451,8 @@ def build_choker_and_pendant(mats, col):
             ni = (i + 1) % n
             bm.faces.new((front_verts[i], back_verts[i], back_verts[ni], front_verts[ni])).material_index = mat_idx
 
-    add_star(1.36, 0.0044, -0.0525, 0, in_scale=1.18)  # chunky visible black border rim
-    add_star(0.90, 0.0062, -0.0535, 1, in_scale=0.95)  # crisp bright warm-gold center star
+    add_star(1.36, 0.0044, -0.0520, 0, in_scale=1.18)
+    add_star(0.90, 0.0062, -0.0530, 1, in_scale=0.95)
 
     return create_mesh_obj("Geo_Choker_Pendant", bm, [mats["accent"], mats["gold"]], col, smooth=False)
 
@@ -502,158 +502,170 @@ def add_hair_wedge(bm, path_pts, widths, thicknesses, ridge_bias=0.60, flat_fron
 def build_hair(mats, col):
     bm = bmesh.new()
 
-    # 1. Shorter, Wide-Base A-Frame Fluffy Bob Crown (Z=1.452 top -> wide diagonal cheeks matching Top Row!)
+    # 1. Lush Back-Swept Crown Shell (4-view hull + ScalpField-safe clearance around entire skull!)
     cap_specs = [
-        (1.190, 0.032, 0.188, 0.136, 0.18),
-        (1.260, 0.026, 0.192, 0.140, 0.18),
-        (1.330, 0.018, 0.168, 0.128, 0.18),
-        (1.392, 0.012, 0.134, 0.108, 0.18),
-        (1.434, 0.008, 0.104, 0.090, 0.16),
-        (1.452, 0.006, 0.080, 0.074, 0.14),
+        (1.170, 0.058, 0.172, 0.148, 0.20),
+        (1.240, 0.056, 0.186, 0.162, 0.20),
+        (1.315, 0.044, 0.172, 0.156, 0.20),
+        (1.384, 0.028, 0.142, 0.132, 0.20),
+        (1.428, 0.016, 0.112, 0.106, 0.18),
+        (1.448, 0.010, 0.084, 0.080, 0.16),
     ]
     cap_rings = []
     for (z, cy, rx, ry, ch) in cap_specs:
         pts = box_ring(0.0, cy, z, rx, ry, chamfer=ch)
         fixed = []
         for (x, y, vz) in pts:
-            if y < -0.025 and vz < 1.405:
-                y = -0.025 - max(0.0, (vz - 1.190) * 0.20)
+            if y < -0.026 and vz < 1.404:
+                y = -0.026 - max(0.0, (vz - 1.170) * 0.20)
             fixed.append((x, y, vz))
         cap_rings.append(fixed)
     build_loft_rings(bm, cap_rings, closed_bottom=True, closed_top=True)
 
-    # 2. Full Feathery Layered Front Bangs: kiss upper brows/forehead cleanly & frame outer cheeks tightly
+    # 2. Feathery Layered Front Bangs: wispy arched V-spikes kissing brow top without straight vertical icicles
     add_hair_wedge(
         bm,
-        [(0.000, -0.068, 1.448), (0.000, -0.119, 1.352), (0.001, -0.119, 1.288), (0.001, -0.116, 1.236)],
-        [0.106, 0.088, 0.038], [0.018, 0.015, 0.009], ridge_bias=0.50, flat_front=True
+        [(0.002, -0.068, 1.448), (0.003, -0.119, 1.352), (0.004, -0.120, 1.292), (-0.002, -0.116, 1.244)],
+        [0.096, 0.080, 0.032], [0.018, 0.015, 0.008], ridge_bias=0.50, flat_front=True
     )
-    for s in (-1.0, 1.0):
-        # Broad inner brow bangs draping gently down over top edge of brows (Z=1.252)
-        add_hair_wedge(
-            bm,
-            [(s * 0.036, -0.066, 1.446), (s * 0.044, -0.115, 1.350), (s * 0.044, -0.114, 1.288), (s * 0.040, -0.111, 1.252)],
-            [0.098, 0.084, 0.044], [0.017, 0.014, 0.008], ridge_bias=0.52, flat_front=True
-        )
-        # Wide mid-temple bangs bridging seamlessly down to brow outer ridge (Z=1.250)
-        add_hair_wedge(
-            bm,
-            [(s * 0.064, -0.062, 1.442), (s * 0.078, -0.110, 1.344), (s * 0.082, -0.108, 1.284), (s * 0.080, -0.105, 1.248)],
-            [0.096, 0.082, 0.046], [0.017, 0.014, 0.008], ridge_bias=0.54, flat_front=True
-        )
-        # Outer temple bangs framing right outside outer eye wing (|x| >= 0.084) down to Z=1.216
-        add_hair_wedge(
-            bm,
-            [(s * 0.080, -0.056, 1.436), (s * 0.106, -0.102, 1.332), (s * 0.112, -0.100, 1.268), (s * 0.102, -0.094, 1.216)],
-            [0.090, 0.078, 0.046], [0.018, 0.015, 0.009], ridge_bias=0.56, flat_front=True
-        )
-        # Snug A-line cheek-framing side locks hugging right alongside outer blush (inner edge ~0.080)
-        add_hair_wedge(
-            bm,
-            [
-                (s * 0.084, -0.046, 1.430),
-                (s * 0.120, -0.090, 1.318),
-                (s * 0.128, -0.092, 1.236),
-                (s * 0.114, -0.084, 1.178),
-                (s * 0.090, -0.072, 1.150),
-            ],
-            [0.090, 0.086, 0.070, 0.036], [0.024, 0.020, 0.016, 0.010], ridge_bias=0.62, flat_front=False
-        )
-        # Secondary diagonal lower cheek lock
-        add_hair_wedge(
-            bm,
-            [
-                (s * 0.110, -0.040, 1.290),
-                (s * 0.132, -0.068, 1.220),
-                (s * 0.114, -0.072, 1.174),
-                (s * 0.090, -0.066, 1.152),
-            ],
-            [0.060, 0.052, 0.032], [0.018, 0.015, 0.009], ridge_bias=0.60, flat_front=False
-        )
-
-    # 3. Bold 3-Tier Fluffy Outward A-Frame Cheek Spikes sticking cleanly sideways!
-    for s in (-1.0, 1.0):
-        add_hair_wedge(
-            bm,
-            [
-                (s * 0.090, -0.024, 1.394),
-                (s * 0.162, -0.022, 1.320),
-                (s * 0.208, -0.016, 1.280),
-                (s * 0.226, -0.010, 1.262),
-            ],
-            [0.106, 0.092, 0.052], [0.034, 0.028, 0.016], ridge_bias=0.66, flat_front=False
-        )
-        add_hair_wedge(
-            bm,
-            [
-                (s * 0.108, -0.004, 1.352),
-                (s * 0.186,  0.000, 1.270),
-                (s * 0.228,  0.004, 1.226),
-                (s * 0.246,  0.006, 1.204),
-            ],
-            [0.114, 0.096, 0.056], [0.036, 0.030, 0.018], ridge_bias=0.66, flat_front=False
-        )
-        add_hair_wedge(
-            bm,
-            [
-                (s * 0.112,  0.024, 1.310),
-                (s * 0.174,  0.028, 1.228),
-                (s * 0.200,  0.030, 1.178),
-                (s * 0.208,  0.028, 1.144),
-            ],
-            [0.108, 0.090, 0.054], [0.036, 0.028, 0.016], ridge_bias=0.65, flat_front=False
-        )
-
-    # 4. Crisp Angular Back Bob Layers
     add_hair_wedge(
         bm,
-        [(0.0, 0.078, 1.426), (0.0, 0.152, 1.324), (0.0, 0.182, 1.242), (0.0, 0.170, 1.146)],
-        [0.128, 0.136, 0.084], [0.054, 0.046, 0.024], ridge_bias=0.70, flat_front=False
+        [(-0.024, -0.066, 1.446), (-0.022, -0.116, 1.350), (-0.018, -0.115, 1.294), (-0.014, -0.112, 1.256)],
+        [0.066, 0.054, 0.024], [0.016, 0.013, 0.007], ridge_bias=0.52, flat_front=True
     )
-
-    for idx, deg in enumerate([-98, -68, -36, 36, 68, 98]):
-        a = math.radians(deg)
-        sx, sy = math.sin(a), math.cos(a)
-        flare = 0.208 + 0.014 * (1 - abs(deg) / 100.0)
-        tip_z = 1.216 + (0.016 if idx % 2 == 0 else -0.014)
+    for s in (-1.0, 1.0):
+        # Inner brow bangs fanned slightly outward across top eyebrow curve (Z=1.262 -> airy brow visibility!)
+        add_hair_wedge(
+            bm,
+            [(s * 0.036, -0.066, 1.446), (s * 0.044, -0.116, 1.352), (s * 0.048, -0.115, 1.296), (s * 0.052, -0.111, 1.262)],
+            [0.092, 0.076, 0.034], [0.017, 0.014, 0.007], ridge_bias=0.52, flat_front=True
+        )
+        # Wide mid-temple bangs sweeping diagonally over outer brow wing (Z=1.252)
+        add_hair_wedge(
+            bm,
+            [(s * 0.066, -0.062, 1.440), (s * 0.084, -0.110, 1.346), (s * 0.092, -0.108, 1.288), (s * 0.094, -0.103, 1.250)],
+            [0.090, 0.076, 0.038], [0.017, 0.014, 0.008], ridge_bias=0.54, flat_front=True
+        )
+        # Outer temple bangs framing outside eye wing & flaring outward subtly around cheek blush (Z=1.198)
+        add_hair_wedge(
+            bm,
+            [(s * 0.086, -0.054, 1.434), (s * 0.114, -0.102, 1.330), (s * 0.120, -0.100, 1.264), (s * 0.116, -0.092, 1.198)],
+            [0.088, 0.076, 0.044], [0.018, 0.015, 0.009], ridge_bias=0.56, flat_front=True
+        )
+        # Wide A-line cheek-framing side locks hugging cheeks & flaring gently outward at jaw tips (Z=1.124)
         add_hair_wedge(
             bm,
             [
-                (sx * 0.084, sy * 0.076 + 0.012, 1.428),
-                (sx * 0.154, sy * 0.142 + 0.016, 1.340),
-                (sx * 0.194, sy * 0.182 + 0.018, 1.268),
-                (sx * flare, sy * (flare + 0.018), tip_z),
+                (s * 0.088, -0.042, 1.428),
+                (s * 0.128, -0.092, 1.314),
+                (s * 0.144, -0.092, 1.228),
+                (s * 0.136, -0.082, 1.168),
+                (s * 0.114, -0.066, 1.124),
             ],
-            [0.114, 0.102, 0.058], [0.042, 0.034, 0.018], ridge_bias=0.68, flat_front=False
+            [0.096, 0.092, 0.076, 0.042], [0.026, 0.022, 0.018, 0.011], ridge_bias=0.62, flat_front=False
         )
-
-    for idx, deg in enumerate([-112, -82, -52, -24, 24, 52, 82, 112]):
-        a = math.radians(deg)
-        sx, sy = math.sin(a), math.cos(a)
-        tip_z = 1.144 + (0.018 if idx % 2 == 1 else 0.0)
-        flare = 0.178 + 0.012 * (idx % 2)
+        # Lower forward cheek lock cradling outer jaw blush corner cleanly
         add_hair_wedge(
             bm,
             [
-                (sx * 0.116, sy * 0.108 + 0.016, 1.328),
-                (sx * 0.158, sy * 0.148 + 0.018, 1.246),
-                (sx * 0.180, sy * 0.170 + 0.018, 1.190),
-                (sx * flare, sy * flare + 0.018, tip_z),
+                (s * 0.114, -0.036, 1.292),
+                (s * 0.142, -0.068, 1.216),
+                (s * 0.122, -0.072, 1.166),
+                (s * 0.096, -0.064, 1.132),
             ],
-            [0.104, 0.090, 0.052], [0.038, 0.030, 0.016], ridge_bias=0.68, flat_front=False
+            [0.064, 0.056, 0.032], [0.020, 0.016, 0.010], ridge_bias=0.60, flat_front=False
         )
 
-    # 5. Bold Chunky Crescent Ahoge atop Z=1.450 crown (sweeping upward-left -> right!)
+    # 3. Bold 3-Tier Fluffy Outward A-Frame Cheek Spikes (wide flaring lower bob silhouette)
+    for s in (-1.0, 1.0):
+        add_hair_wedge(
+            bm,
+            [
+                (s * 0.094, -0.020, 1.392),
+                (s * 0.168, -0.014, 1.316),
+                (s * 0.214, -0.008, 1.274),
+                (s * 0.236, -0.002, 1.254),
+            ],
+            [0.106, 0.092, 0.054], [0.034, 0.028, 0.016], ridge_bias=0.66, flat_front=False
+        )
+        add_hair_wedge(
+            bm,
+            [
+                (s * 0.110,  0.004, 1.350),
+                (s * 0.192,  0.010, 1.266),
+                (s * 0.234,  0.016, 1.218),
+                (s * 0.252,  0.020, 1.196),
+            ],
+            [0.116, 0.098, 0.058], [0.038, 0.032, 0.018], ridge_bias=0.66, flat_front=False
+        )
+        add_hair_wedge(
+            bm,
+            [
+                (s * 0.114,  0.032, 1.308),
+                (s * 0.180,  0.042, 1.224),
+                (s * 0.210,  0.046, 1.168),
+                (s * 0.216,  0.044, 1.128),
+            ],
+            [0.112, 0.094, 0.056], [0.038, 0.030, 0.018], ridge_bias=0.65, flat_front=False
+        )
+
+    # 4. Rich Back-Swept Layered Shaggy Bob (deep +Y=0.245m volume & staggered V-spiky nape tips!)
+    # Upper central back crown sweep arcing far backward (+Y=0.244)
+    add_hair_wedge(
+        bm,
+        [(0.0, 0.064, 1.428), (0.0, 0.184, 1.340), (0.0, 0.242, 1.262), (0.0, 0.228, 1.174)],
+        [0.148, 0.156, 0.096], [0.060, 0.052, 0.028], ridge_bias=0.72, flat_front=False
+    )
+    # Upper/Mid back radiating spiky locks (deep +Y protrusion for authentic side-profile!)
+    for idx, deg in enumerate([-96, -68, -40, -16, 16, 40, 68, 96]):
+        a = math.radians(deg)
+        sx, sy = math.sin(a), math.cos(a)
+        y_bias = 0.036 + 0.024 * max(0.0, sy)
+        flare = 0.214 + 0.016 * (1.0 - abs(deg) / 100.0)
+        tip_z = 1.216 + (0.020 if idx % 2 == 0 else -0.016)
+        add_hair_wedge(
+            bm,
+            [
+                (sx * 0.088, sy * 0.082 + 0.020, 1.424),
+                (sx * 0.160, sy * 0.156 + y_bias, 1.336),
+                (sx * 0.204, sy * 0.202 + y_bias, 1.268),
+                (sx * flare, sy * flare + y_bias * 1.05, tip_z),
+            ],
+            [0.118, 0.106, 0.062], [0.044, 0.036, 0.020], ridge_bias=0.68, flat_front=False
+        )
+
+    # Lower staggered V-notch nape curtain (longer outer corners Z=1.106, crisp inner V-points Z=1.142..1.164!)
+    lower_specs = [
+        (-112, 1.118, 0.194), (-84, 1.110, 0.200), (-54, 1.124, 0.202), (-26, 1.150, 0.196),
+        (0,    1.132, 0.198),
+        (26,   1.150, 0.196), (54,  1.124, 0.202), (84,  1.110, 0.200), (112, 1.118, 0.194),
+    ]
+    for deg, tip_z, flare in lower_specs:
+        a = math.radians(deg)
+        sx, sy = math.sin(a), math.cos(a)
+        y_bias = 0.032 + 0.022 * max(0.0, sy)
+        add_hair_wedge(
+            bm,
+            [
+                (sx * 0.116, sy * 0.114 + y_bias * 0.7, 1.326),
+                (sx * 0.164, sy * 0.162 + y_bias, 1.244),
+                (sx * 0.188, sy * 0.188 + y_bias, 1.186),
+                (sx * flare, sy * flare + y_bias * 0.9, tip_z),
+            ],
+            [0.104, 0.090, 0.052], [0.038, 0.032, 0.017], ridge_bias=0.68, flat_front=False
+        )
+
+    # 5. Crisp Crescent Ahoge atop Z=1.448 crown
     add_hair_wedge(
         bm,
         [
-            ( 0.004, 0.006, 1.450),
-            (-0.022, 0.004, 1.484),
-            (-0.038, 0.002, 1.512),
-            (-0.002, 0.002, 1.532),
-            ( 0.034, 0.002, 1.518),
+            ( 0.004, 0.010, 1.448),
+            (-0.020, 0.008, 1.482),
+            (-0.034, 0.006, 1.508),
+            (-0.002, 0.006, 1.524),
+            ( 0.030, 0.006, 1.512),
         ],
-        [0.044, 0.044, 0.034, 0.016], [0.018, 0.016, 0.013, 0.008], ridge_bias=0.52, flat_front=True
+        [0.042, 0.042, 0.032, 0.015], [0.017, 0.015, 0.012, 0.007], ridge_bias=0.52, flat_front=True
     )
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -662,23 +674,24 @@ def build_hair(mats, col):
 
 def build_puppy_ears(mats, col):
     bm = bmesh.new()
+    # Bold flared trapezoid puppy ears flaring steadily out-and-down (no C-curl headphone curve!)
     for s in (-1.0, 1.0):
         spine = [
-            (s * 0.092, -0.002, 1.422),
-            (s * 0.150,  0.016, 1.388),
-            (s * 0.198,  0.036, 1.340),
-            (s * 0.224,  0.050, 1.298),
-            (s * 0.204,  0.056, 1.276),
+            (s * 0.098,  0.002, 1.422),
+            (s * 0.156,  0.022, 1.386),
+            (s * 0.206,  0.048, 1.338),
+            (s * 0.234,  0.068, 1.296),
+            (s * 0.214,  0.074, 1.278),
         ]
         radii = [
-            (0.025, 0.038),
-            (0.036, 0.054),
-            (0.044, 0.068),
-            (0.038, 0.058),
-            (0.020, 0.034),
+            (0.024, 0.030),
+            (0.038, 0.042),
+            (0.046, 0.048),
+            (0.042, 0.044),
+            (0.026, 0.028),
         ]
         rings = []
-        c = 0.20
+        c = 0.15
         for idx, (pt, (rx, ry)) in enumerate(zip(spine, radii)):
             p = Vector(pt)
             p_next = Vector(spine[min(idx + 1, len(spine) - 1)])
@@ -701,29 +714,29 @@ def build_puppy_ears(mats, col):
 
 def build_hairclip(mats, col):
     bm = bmesh.new()
-    # Two TRUE X crosses (+45° & -45° at BOTH offset ends!) angled down-right along left temple beside ear!
-    center = Vector((0.098, -0.086, 1.408))
+    # Two sharp miniature X crosses angled down-right above left temple
+    center = Vector((0.096, -0.092, 1.404))
     n_dir = Vector((0.52, -0.74, 0.42)).normalized()
     u_dir = Vector((0.0, 0.0, 1.0)).cross(n_dir).normalized()
     v_dir = n_dir.cross(u_dir).normalized()
 
-    spine_ang = math.radians(-26.0)
+    spine_ang = math.radians(-28.0)
     s_u = u_dir * math.cos(spine_ang) + v_dir * math.sin(spine_ang)
     s_v = -u_dir * math.sin(spine_ang) + v_dir * math.cos(spine_ang)
 
     bars = [
-        (0.0,   0.000, 0.026, 0.0024),
-        (50.0,  0.010, 0.013, 0.0024),
-        (-50.0, 0.010, 0.013, 0.0024),
-        (50.0, -0.010, 0.013, 0.0024),
-        (-50.0,-0.010, 0.013, 0.0024),
+        (0.0,   0.000, 0.021, 0.0019),
+        (50.0,  0.009, 0.011, 0.0019),
+        (-50.0, 0.009, 0.011, 0.0019),
+        (50.0, -0.009, 0.011, 0.0019),
+        (-50.0,-0.009, 0.011, 0.0019),
     ]
     for ang_deg, off_s, L, W in bars:
         a = math.radians(ang_deg)
         axis_a = s_u * math.cos(a) + s_v * math.sin(a)
         axis_b = -s_u * math.sin(a) + s_v * math.cos(a)
         c_pos = center + s_u * off_s
-        T = 0.0046
+        T = 0.0038
         mat_local = Matrix((
             (axis_a.x * L, axis_b.x * W, n_dir.x * T, c_pos.x),
             (axis_a.y * L, axis_b.y * W, n_dir.y * T, c_pos.y),
@@ -760,13 +773,13 @@ def build_outfit_top(mats, col):
         return x, y, vz
 
     upper_specs = [
-        (1.072, 0.004, 0.146, 0.056, 0.055, 0.000),
-        (1.032, 0.004, 0.142, 0.074, 0.066, 0.000),
-        (0.992, 0.002, 0.132, 0.084, 0.068, 0.000),
-        (0.942, 0.002, 0.118, 0.073, 0.066, 0.000),
-        (0.892, 0.003, 0.110, 0.068, 0.064, 0.000),
-        (0.860, 0.004, 0.132, 0.084, 0.084, 0.005),
-        (0.824, 0.004, 0.158, 0.100, 0.104, 0.012),  # crisp inverted-V slit apex
+        (1.046, 0.004, 0.136, 0.056, 0.056, 0.000),
+        (1.006, 0.004, 0.132, 0.072, 0.066, 0.000),
+        (0.968, 0.002, 0.120, 0.080, 0.068, 0.000),
+        (0.918, 0.002, 0.104, 0.070, 0.066, 0.000),
+        (0.874, 0.003, 0.098, 0.066, 0.064, 0.000),
+        (0.842, 0.004, 0.130, 0.084, 0.084, 0.005),
+        (0.806, 0.004, 0.162, 0.102, 0.106, 0.012),  # crisp inverted-V slit apex
     ]
     upper_rings = []
     for (z, cy, rx, ry_f, ry_b, famp) in upper_specs:
@@ -778,10 +791,10 @@ def build_outfit_top(mats, col):
     build_loft_rings(bm, upper_rings, closed_bottom=False, closed_top=True, mat_index=0)
 
     slit_specs = [
-        (0.824, 0.004, 0.158, 0.100, 0.104, 0.012, 0.0000),
-        (0.798, 0.004, 0.173, 0.110, 0.116, 0.017, 0.0115),
-        (0.774, 0.004, 0.185, 0.118, 0.125, 0.020, 0.0215),
-        (0.754, 0.004, 0.194, 0.123, 0.131, 0.022, 0.0295),
+        (0.806, 0.004, 0.162, 0.102, 0.106, 0.012, 0.0000),
+        (0.780, 0.004, 0.180, 0.114, 0.118, 0.017, 0.0120),
+        (0.758, 0.004, 0.194, 0.122, 0.128, 0.020, 0.0220),
+        (0.738, 0.004, 0.204, 0.128, 0.134, 0.022, 0.0300),
     ]
     s_outer, s_inner = [], []
     apex_pts = [upper_rings[-1][i % n_arc] for i in range(n_arc + 1)]
@@ -834,15 +847,15 @@ def build_outfit_top(mats, col):
             ry_b = (0.054 + 0.040 * (u ** 0.90)) + radial_bias
             ry = ry_b if sy >= 0.0 else ry_f
 
-            z_front_curve = 1.088 - 0.046 * (1.0 - (u_x ** 1.00))
-            z_back_curve  = 1.088 - 0.072 * (1.0 - (u_x ** 1.70))
+            z_front_curve = 1.072 - 0.046 * (1.0 - (u_x ** 1.00))
+            z_back_curve  = 1.072 - 0.072 * (1.0 - (u_x ** 1.70))
             z_top = z_front_curve * (1.0 - w_back) + z_back_curve * w_back
 
-            # Deep ~6.4cm capelet band vertically so bow sits neatly INSIDE front collar band!
-            drop_front = 0.062 - 0.006 * (1.0 - u_x)
-            drop_back  = 0.056
+            # Deep ~6.6cm capelet band vertically housing crisp white bow & twin stripe trim
+            drop_front = 0.064 - 0.006 * (1.0 - u_x)
+            drop_back  = 0.058
             drop = drop_front * (1.0 - w_back) + drop_back * w_back
-            shoulder_tuck = 0.008 * (u_x ** 2.2) * (u ** 1.1)
+            shoulder_tuck = 0.010 * (u_x ** 2.2) * (u ** 1.1)
             vz = z_top - drop * u - shoulder_tuck
             pts.append((rx * sx, 0.004 + ry * sy, vz))
         return pts
@@ -871,21 +884,20 @@ def build_outfit_top(mats, col):
         bm.faces.new((v_in_bot[i], v_in_bot[ni], v_in_top[ni], v_in_top[i])).material_index = 0
         bm.faces.new((v_out[-1][i], v_out[-1][ni], v_in_bot[ni], v_in_bot[i])).material_index = 0
 
-    # 3. Balanced Rounded-Faceted Bishop Sleeves (aligned cleanly under capelet collar!) + Dark Cuff + Wristband
+    # 3. Sloped Cloth-Draped Bishop Sleeves + Radial White Wrist Piping (no side-facing bullseye hole!)
     for s in (-1.0, 1.0):
         sleeve_stations = [
-            (0.130, 1.022, 0.004, 0.048, 0.046, 0.24, 0),
-            (0.180, 1.016, 0.004, 0.056, 0.052, 0.24, 0),
-            (0.228, 1.008, 0.005, 0.060, 0.056, 0.24, 0),
-            (0.278, 1.004, 0.006, 0.074, 0.074, 0.26, 0),
-            (0.330, 1.002, 0.008, 0.080, 0.082, 0.26, 0),
-            (0.366, 1.004, 0.006, 0.068, 0.070, 0.26, 0),
-            (0.378, 1.006, 0.004, 0.044, 0.045, 0.24, 0),
-            (0.384, 1.008, 0.003, 0.052, 0.053, 0.22, 0),
-            (0.402, 1.008, 0.003, 0.052, 0.053, 0.22, 0),
-            (0.404, 1.008, 0.002, 0.029, 0.029, 0.22, 1),
-            (0.411, 1.008, 0.002, 0.028, 0.028, 0.22, 0),
-            (0.411, 1.008, 0.002, 0.021, 0.021, 0.22, 0),
+            (0.126, 0.998, 0.004, 0.042, 0.044, 0.26, 0),
+            (0.176, 0.988, 0.004, 0.050, 0.052, 0.26, 0),
+            (0.228, 0.976, 0.005, 0.056, 0.062, 0.28, 0),
+            (0.284, 0.968, 0.006, 0.066, 0.082, 0.28, 0),
+            (0.336, 0.966, 0.008, 0.070, 0.088, 0.28, 0),
+            (0.372, 0.968, 0.006, 0.058, 0.070, 0.28, 0),
+            (0.382, 0.972, 0.004, 0.038, 0.042, 0.26, 0),
+            (0.388, 0.974, 0.003, 0.040, 0.044, 0.24, 0),
+            (0.398, 0.974, 0.003, 0.033, 0.034, 0.24, 1),  # purely radial white cuff band!
+            (0.404, 0.974, 0.002, 0.033, 0.034, 0.24, 0),  # step inward stays dark charcoal
+            (0.408, 0.974, 0.002, 0.025, 0.025, 0.24, 0),
         ]
         s_rings = []
         for (xd, zc, yc, ry, rz, ch, _) in sleeve_stations:
@@ -901,7 +913,7 @@ def build_outfit_top(mats, col):
                 verts = (r0[k], r0[nk], r1[nk], r1[k]) if s > 0 else (r0[k], r1[k], r1[nk], r0[nk])
                 bm.faces.new(verts).material_index = mat_idx
 
-        c_end = bm.verts.new(Vector((s * 0.411, 0.002, 1.008)))
+        c_end = bm.verts.new(Vector((s * 0.408, 0.002, 0.974)))
         rl = s_rings[-1]
         for k in range(n_s):
             nk = (k + 1) % n_s
@@ -914,23 +926,21 @@ def build_outfit_top(mats, col):
 
 def build_chest_bow(mats, col):
     bm = bmesh.new()
-    # Horizontal-topped trapezoid bow nested squarely INSIDE the front sailor collar apron!
-    knot_mat = Matrix.Translation((0.0, -0.104, 1.024)) @ Matrix.Diagonal((0.014, 0.009, 0.012, 1.0))
+    # Fuller puffed rounded-top white bow tucked snugly at center collar edge matching Ref closeup!
+    knot_mat = Matrix.Translation((0.0, -0.105, 1.012)) @ Matrix.Diagonal((0.015, 0.010, 0.013, 1.0))
     bmesh.ops.create_cube(bm, size=2.0, matrix=knot_mat)
 
     for s in (-1.0, 1.0):
-        # Straight/gently-horizontal top edge (z_top ~1.044) & fuller trapezoidal fan bottom (z_bot ~1.000)
         stations = [
-            (0.010, -0.104, 1.024, 0.006, 0.009),
-            (0.040, -0.109, 1.024, 0.009, 0.020),
-            (0.068, -0.104, 1.022, 0.009, 0.023),
-            (0.082, -0.097, 1.019, 0.006, 0.020),
+            (0.011, -0.105, 1.012, 0.007, 0.011),
+            (0.042, -0.111, 1.012, 0.011, 0.024),
+            (0.072, -0.105, 1.009, 0.011, 0.026),
+            (0.088, -0.098, 1.005, 0.007, 0.022),
         ]
         vr = []
         for (xd, yc, zc, ry, rz) in stations:
-            # Bias top edge straight horizontal near 1.044 while flaring bottom outward cleanly
-            z_top = 1.033 + rz * 0.48
-            z_bot = zc - rz * 1.15
+            z_top = 1.022 + rz * 0.45
+            z_bot = zc - rz * 1.12
             z_mid = 0.5 * (z_top + z_bot)
             pts = [
                 (s * xd, yc - ry * 0.85, z_bot),
@@ -947,17 +957,17 @@ def build_chest_bow(mats, col):
             for k in range(n_loop):
                 nk = (k + 1) % n_loop
                 bm.faces.new((r0[k], r0[nk], r1[nk], r1[k]) if s > 0 else (r0[k], r1[k], r1[nk], r0[nk]))
-        c_end = bm.verts.new(Vector((s * 0.082, -0.097, 1.018)))
+        c_end = bm.verts.new(Vector((s * 0.088, -0.098, 1.004)))
         rl = vr[-1]
         for k in range(n_loop):
             nk = (k + 1) % n_loop
             bm.faces.new((rl[k], rl[nk], c_end) if s > 0 else (rl[nk], rl[k], c_end))
 
-        # Broad flat splayed ribbon tails ending cleanly above waist (Z=0.916 > 0.892)
+        # Chunkier fuller splayed ribbon tails
         tail_pts = [
-            (0.013, -0.102, 1.014, 0.010, 0.0040),
-            (0.029, -0.105, 0.966, 0.016, 0.0040),
-            (0.046, -0.094, 0.916, 0.019, 0.0035),
+            (0.014, -0.103, 1.002, 0.012, 0.0045),
+            (0.028, -0.106, 0.954, 0.018, 0.0045),
+            (0.040, -0.095, 0.904, 0.022, 0.0040),
         ]
         tr = []
         for idx, (xd, yc, zc, w, t) in enumerate(tail_pts):
@@ -991,11 +1001,11 @@ def build_gloved_hands(mats, col):
     bm = bmesh.new()
     for s in (-1.0, 1.0):
         stations = [
-            (0.408, 0.002, 1.008, 0.021, 0.015, 0.22),
-            (0.428, 0.001, 1.008, 0.024, 0.017, 0.22),
-            (0.452, 0.000, 1.007, 0.024, 0.016, 0.22),
-            (0.474, 0.000, 1.006, 0.018, 0.012, 0.22),
-            (0.488, 0.000, 1.006, 0.010, 0.007, 0.22),
+            (0.410, 0.002, 0.974, 0.021, 0.015, 0.22),
+            (0.432, 0.001, 0.974, 0.024, 0.017, 0.22),
+            (0.458, 0.000, 0.973, 0.024, 0.016, 0.22),
+            (0.480, 0.000, 0.972, 0.018, 0.012, 0.22),
+            (0.494, 0.000, 0.972, 0.010, 0.007, 0.22),
         ]
         vr = []
         for (xd, yc, zc, ry, rz, ch) in stations:
@@ -1007,14 +1017,14 @@ def build_gloved_hands(mats, col):
             for k in range(n):
                 nk = (k + 1) % n
                 bm.faces.new((r0[k], r0[nk], r1[nk], r1[k]) if s > 0 else (r0[k], r1[k], r1[nk], r0[nk]))
-        c_tip = bm.verts.new(Vector((s * 0.494, 0.000, 1.006)))
+        c_tip = bm.verts.new(Vector((s * 0.500, 0.000, 0.972)))
         rl = vr[-1]
         for k in range(n):
             nk = (k + 1) % n
             bm.faces.new((rl[k], rl[nk], c_tip) if s > 0 else (rl[nk], rl[k], c_tip))
 
-        add_tube_segment(bm, (s * 0.424, -0.013, 1.010), (s * 0.444, -0.022, 1.019), 0.0072, mat_idx=0, segs=4)
-        add_tube_segment(bm, (s * 0.444, -0.022, 1.019), (s * 0.456, -0.025, 1.024), 0.0056, mat_idx=0, segs=4)
+        add_tube_segment(bm, (s * 0.428, -0.013, 0.976), (s * 0.448, -0.022, 0.985), 0.0072, mat_idx=0, segs=4)
+        add_tube_segment(bm, (s * 0.448, -0.022, 0.985), (s * 0.460, -0.025, 0.990), 0.0056, mat_idx=0, segs=4)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return create_mesh_obj("Geo_Hands", bm, mats["glove"], col, smooth=False)
@@ -1023,34 +1033,34 @@ def build_gloved_hands(mats, col):
 def build_skirt_and_shorts(mats, col):
     bm = bmesh.new()
 
-    # 1. Chunky Box-Octagon Shorts aligned to lowered chibi waist/hips (cuffs down to Z=0.658)
+    # 1. Chunky Box-Octagon Shorts aligned to lowered waist/hips (cuffs down to Z=0.648)
     pelvis_specs = [
-        (0.824, 0.006, 0.114, 0.072, 0.24),
-        (0.778, 0.006, 0.132, 0.078, 0.24),
-        (0.742, 0.006, 0.132, 0.080, 0.24),
+        (0.808, 0.006, 0.114, 0.072, 0.24),
+        (0.764, 0.006, 0.132, 0.078, 0.24),
+        (0.728, 0.006, 0.132, 0.080, 0.24),
     ]
     p_rings = [box_ring(0.0, cy, z, rx, ry, chamfer=ch) for (z, cy, rx, ry, ch) in pelvis_specs]
     build_loft_rings(bm, p_rings, closed_bottom=True, closed_top=True)
 
     for s in (-1.0, 1.0):
         leg_specs = [
-            (0.760, s * 0.080, 0.004, 0.070, 0.074, 0.22),
-            (0.710, s * 0.082, 0.004, 0.070, 0.074, 0.22),
-            (0.658, s * 0.084, 0.004, 0.069, 0.073, 0.20),
+            (0.746, s * 0.080, 0.004, 0.070, 0.074, 0.22),
+            (0.696, s * 0.082, 0.004, 0.070, 0.074, 0.22),
+            (0.648, s * 0.084, 0.004, 0.069, 0.073, 0.20),
         ]
         l_rings = [box_ring(cx, cy, z, rx, ry, chamfer=ch) for (z, cx, cy, rx, ry, ch) in leg_specs]
         build_loft_rings(bm, l_rings, closed_bottom=True, closed_top=True)
 
-    # 2. Prominent Two-Tier Lower Ruffle Skirt cleanly below Z=0.754 tunic overhang!
+    # 2. Fuller Two-Tier Lower Ruffle Skirt flaring cleanly out to rx=0.218 / ry=0.150
     n_folds = 10
     n_arc = 36
     p_ruf = 0.68
     lr_specs = [
-        (0.776, 0.165, 0.112, 0.0020, 0.017, 0.000),
-        (0.746, 0.175, 0.118, 0.0038, 0.026, 0.004),
-        (0.720, 0.197, 0.134, 0.0055, 0.034, 0.009),
-        (0.698, 0.210, 0.144, 0.0065, 0.041, 0.013),
-        (0.684, 0.201, 0.139, 0.0055, 0.044, 0.016),
+        (0.762, 0.172, 0.116, 0.0020, 0.017, 0.000),
+        (0.734, 0.186, 0.125, 0.0038, 0.026, 0.004),
+        (0.708, 0.208, 0.142, 0.0055, 0.034, 0.009),
+        (0.686, 0.220, 0.152, 0.0065, 0.041, 0.013),
+        (0.672, 0.212, 0.146, 0.0055, 0.044, 0.016),
     ]
     vr_low, vr_low_in = [], []
     for (z_base, rx, ry, amp, slit_x, back_raise) in lr_specs:
@@ -1091,18 +1101,18 @@ def build_skirt_and_shorts(mats, col):
 
 def build_legs_tights(mats, col):
     bm = bmesh.new()
-    # Low-poly angular chamfered-octagon legs tucked cleanly up into shorts (Z=0.695 -> Z=0.200)
+    # Low-poly angular chamfered-octagon legs tucked cleanly up into shorts (Z=0.685 -> Z=0.178)
     for s in (-1.0, 1.0):
         stations = [
-            (0.695, s * 0.080, -0.004, 0.058, 0.064, 0.28),
-            (0.618, s * 0.080, -0.008, 0.057, 0.063, 0.28),
-            (0.535, s * 0.081, -0.010, 0.047, 0.054, 0.28),
-            (0.470, s * 0.083, -0.012, 0.039, 0.048, 0.28),
-            (0.428, s * 0.093,  0.002, 0.043, 0.050, 0.28),
-            (0.396, s * 0.100,  0.011, 0.046, 0.051, 0.28),
-            (0.315, s * 0.107,  0.022, 0.040, 0.043, 0.28),
-            (0.258, s * 0.112,  0.022, 0.038, 0.040, 0.28),
-            (0.200, s * 0.115,  0.022, 0.036, 0.038, 0.28),
+            (0.685, s * 0.080, -0.002, 0.058, 0.064, 0.28),
+            (0.610, s * 0.080, -0.006, 0.057, 0.063, 0.28),
+            (0.530, s * 0.081, -0.008, 0.047, 0.054, 0.28),
+            (0.466, s * 0.083, -0.010, 0.039, 0.048, 0.28),
+            (0.424, s * 0.093,  0.004, 0.043, 0.050, 0.28),
+            (0.392, s * 0.100,  0.012, 0.046, 0.051, 0.28),
+            (0.312, s * 0.107,  0.020, 0.040, 0.043, 0.28),
+            (0.242, s * 0.112,  0.020, 0.038, 0.040, 0.28),
+            (0.178, s * 0.114,  0.020, 0.036, 0.038, 0.28),
         ]
         rings = [box_ring(cx, cy, z, rx, ry, chamfer=ch) for (z, cx, cy, rx, ry, ch) in stations]
         build_loft_rings(bm, rings, closed_bottom=True, closed_top=True)
@@ -1118,60 +1128,60 @@ def boot_box_ring(cx, y_front, y_back, half_w, z, chamfer=0.14):
 
 def build_boots(mats, col):
     bm = bmesh.new()
-    # Chunky BOXY square-toed white platform boots matching ref_front & ref_side_l!
+    # Chunky boxy square-toed white platform boots centered cleanly under legs (cuff top Z=0.236)
     for s in (-1.0, 1.0):
-        cx = s * 0.115
+        cx = s * 0.114
 
-        # 1. Square Platform Sole with real heel arch cutout (Z=0.000 .. 0.056)
+        # 1. Square Platform Sole with heel arch cutout (Z=0.000 .. 0.052)
         fore_rings = [
-            boot_box_ring(cx, -0.152, -0.006, 0.068, 0.000, chamfer=0.14),
-            boot_box_ring(cx, -0.156, -0.006, 0.072, 0.018, chamfer=0.14),
+            boot_box_ring(cx, -0.148, -0.004, 0.068, 0.000, chamfer=0.14),
+            boot_box_ring(cx, -0.152, -0.004, 0.072, 0.017, chamfer=0.14),
         ]
         build_loft_rings(bm, fore_rings, closed_bottom=True, closed_top=False, mat_index=1)
 
         heel_rings = [
-            boot_box_ring(cx, 0.026, 0.104, 0.066, 0.000, chamfer=0.14),
-            boot_box_ring(cx, 0.024, 0.106, 0.068, 0.018, chamfer=0.14),
+            boot_box_ring(cx, 0.028, 0.112, 0.066, 0.000, chamfer=0.14),
+            boot_box_ring(cx, 0.026, 0.114, 0.068, 0.017, chamfer=0.14),
         ]
         build_loft_rings(bm, heel_rings, closed_bottom=True, closed_top=False, mat_index=1)
 
         mid_sole_rings = [
-            boot_box_ring(cx, -0.156, 0.106, 0.072, 0.015, chamfer=0.14),
-            boot_box_ring(cx, -0.158, 0.108, 0.074, 0.050, chamfer=0.14),
-            boot_box_ring(cx, -0.154, 0.104, 0.072, 0.056, chamfer=0.14),
+            boot_box_ring(cx, -0.152, 0.114, 0.072, 0.014, chamfer=0.14),
+            boot_box_ring(cx, -0.154, 0.116, 0.074, 0.046, chamfer=0.14),
+            boot_box_ring(cx, -0.150, 0.112, 0.072, 0.052, chamfer=0.14),
         ]
         build_loft_rings(bm, mid_sole_rings, closed_bottom=True, closed_top=True, mat_index=1)
 
-        # 2. Boxy High-Wall White Toe Box & Vamp (flat front wall & flat toe deck!)
+        # 2. Boxy High-Wall White Toe Box & Vamp
         upper_rings = [
-            boot_box_ring(cx, -0.148, 0.098, 0.067, 0.054, chamfer=0.15),
-            boot_box_ring(cx, -0.146, 0.096, 0.066, 0.118, chamfer=0.15),
-            boot_box_ring(cx, -0.132, 0.092, 0.062, 0.134, chamfer=0.15),
-            boot_box_ring(cx, -0.056, 0.084, 0.054, 0.162, chamfer=0.16),
-            boot_box_ring(cx, -0.040, 0.078, 0.052, 0.215, chamfer=0.16),
+            boot_box_ring(cx, -0.144, 0.106, 0.067, 0.050, chamfer=0.15),
+            boot_box_ring(cx, -0.142, 0.104, 0.066, 0.108, chamfer=0.15),
+            boot_box_ring(cx, -0.128, 0.098, 0.062, 0.124, chamfer=0.15),
+            boot_box_ring(cx, -0.054, 0.088, 0.054, 0.148, chamfer=0.16),
+            boot_box_ring(cx, -0.040, 0.082, 0.052, 0.194, chamfer=0.16),
         ]
         build_loft_rings(bm, upper_rings, closed_bottom=True, closed_top=True, mat_index=0)
 
-        # 3. Two Boxy Chunky Folded White Cuffs (squared off front/sides matching ref_front & ref_side!)
+        # 3. Two Chunky Folded White Cuffs (compact height Z=0.156..0.236 matching ref!)
         cuff1_rings = [
-            boot_box_ring(cx, -0.040, 0.080, 0.056, 0.172, chamfer=0.14),
-            boot_box_ring(cx, -0.050, 0.086, 0.063, 0.178, chamfer=0.14),
-            boot_box_ring(cx, -0.048, 0.084, 0.062, 0.218, chamfer=0.14),
-            boot_box_ring(cx, -0.036, 0.074, 0.052, 0.224, chamfer=0.14),
+            boot_box_ring(cx, -0.042, 0.084, 0.056, 0.156, chamfer=0.14),
+            boot_box_ring(cx, -0.052, 0.090, 0.063, 0.162, chamfer=0.14),
+            boot_box_ring(cx, -0.050, 0.088, 0.062, 0.196, chamfer=0.14),
+            boot_box_ring(cx, -0.038, 0.078, 0.052, 0.200, chamfer=0.14),
         ]
         build_loft_rings(bm, cuff1_rings, closed_bottom=True, closed_top=True, mat_index=0)
 
         cuff2_rings = [
-            boot_box_ring(cx, -0.036, 0.076, 0.054, 0.220, chamfer=0.14),
-            boot_box_ring(cx, -0.048, 0.086, 0.064, 0.228, chamfer=0.14),
-            boot_box_ring(cx, -0.048, 0.086, 0.064, 0.268, chamfer=0.14),
-            boot_box_ring(cx, -0.026, 0.066, 0.044, 0.270, chamfer=0.14),
-            boot_box_ring(cx, -0.022, 0.062, 0.040, 0.235, chamfer=0.14),
+            boot_box_ring(cx, -0.038, 0.080, 0.054, 0.196, chamfer=0.14),
+            boot_box_ring(cx, -0.050, 0.090, 0.064, 0.202, chamfer=0.14),
+            boot_box_ring(cx, -0.050, 0.090, 0.064, 0.236, chamfer=0.14),
+            boot_box_ring(cx, -0.026, 0.068, 0.044, 0.238, chamfer=0.14),
+            boot_box_ring(cx, -0.022, 0.064, 0.040, 0.210, chamfer=0.14),
         ]
         build_loft_rings(bm, cuff2_rings, closed_bottom=True, closed_top=False, mat_index=0)
 
-        # 4. Crisp Geometric Eyelets + Criss-Cross Laces + Bow
-        eyelet_z = [0.144, 0.160, 0.176, 0.192]
+        # 4. Crisp Eyelets + Criss-Cross Laces + Bow
+        eyelet_z = [0.128, 0.142, 0.156, 0.170]
         eyelet_y = [-0.084, -0.070, -0.058, -0.050]
         for z_e, y_e in zip(eyelet_z, eyelet_y):
             for es in (-1.0, 1.0):
@@ -1317,27 +1327,27 @@ def create_armature(col):
         return b
 
     root = add_bone("Root", (0, 0, 0), (0, -0.18, 0), deform=False)
-    hips = add_bone("Hips", (0, 0.004, 0.74), (0, 0.004, 0.86), parent=root)
-    spine = add_bone("Spine", (0, 0.004, 0.86), (0, 0.004, 0.97), parent=hips, connect=True)
-    chest = add_bone("Chest", (0, 0.004, 0.97), (0, 0.006, 1.09), parent=spine, connect=True)
-    neck = add_bone("Neck", (0, 0.008, 1.09), (0, 0.008, 1.16), parent=chest, connect=True)
-    head = add_bone("Head", (0, 0.006, 1.16), (0, 0.006, 1.426), parent=neck, connect=True)
+    hips = add_bone("Hips", (0, 0.004, 0.725), (0, 0.004, 0.845), parent=root)
+    spine = add_bone("Spine", (0, 0.004, 0.845), (0, 0.004, 0.955), parent=hips, connect=True)
+    chest = add_bone("Chest", (0, 0.004, 0.955), (0, 0.006, 1.074), parent=spine, connect=True)
+    neck = add_bone("Neck", (0, 0.008, 1.074), (0, 0.008, 1.158), parent=chest, connect=True)
+    head = add_bone("Head", (0, 0.006, 1.158), (0, 0.006, 1.424), parent=neck, connect=True)
 
-    add_bone("Ahoge", (0.0, 0.006, 1.450), (-0.016, 0.002, 1.532), parent=head)
-    add_bone("Hair_Back", (0.0, 0.07, 1.32), (0.0, 0.16, 1.16), parent=head)
+    add_bone("Ahoge", (0.0, 0.008, 1.448), (-0.012, 0.006, 1.524), parent=head)
+    add_bone("Hair_Back", (0.0, 0.08, 1.32), (0.0, 0.21, 1.14), parent=head)
     for side, s in (("L", 1.0), ("R", -1.0)):
-        add_bone(f"Ear_{side}", (s * 0.092, 0.005, 1.422), (s * 0.215, 0.052, 1.290), parent=head)
+        add_bone(f"Ear_{side}", (s * 0.088, 0.012, 1.414), (s * 0.205, 0.110, 1.270), parent=head)
 
-        sh = add_bone(f"Shoulder_{side}", (s * 0.04, 0.004, 1.056), (s * 0.150, 0.004, 1.024), parent=chest)
-        ua = add_bone(f"UpperArm_{side}", (s * 0.150, 0.004, 1.024), (s * 0.285, 0.004, 1.012), parent=sh, connect=True)
-        fa = add_bone(f"Forearm_{side}", (s * 0.285, 0.004, 1.012), (s * 0.411, 0.002, 1.008), parent=ua, connect=True)
-        ha = add_bone(f"Hand_{side}", (s * 0.411, 0.002, 1.008), (s * 0.492, 0.0, 1.006), parent=fa, connect=True)
-        add_bone(f"Thumb_{side}", (s * 0.424, -0.013, 1.010), (s * 0.456, -0.025, 1.024), parent=ha)
+        sh = add_bone(f"Shoulder_{side}", (s * 0.04, 0.004, 1.036), (s * 0.146, 0.004, 0.996), parent=chest)
+        ua = add_bone(f"UpperArm_{side}", (s * 0.146, 0.004, 0.996), (s * 0.286, 0.005, 0.972), parent=sh, connect=True)
+        fa = add_bone(f"Forearm_{side}", (s * 0.286, 0.005, 0.972), (s * 0.412, 0.002, 0.974), parent=ua, connect=True)
+        ha = add_bone(f"Hand_{side}", (s * 0.412, 0.002, 0.974), (s * 0.498, 0.0, 0.972), parent=fa, connect=True)
+        add_bone(f"Thumb_{side}", (s * 0.428, -0.013, 0.976), (s * 0.460, -0.025, 0.990), parent=ha)
 
-        th = add_bone(f"Thigh_{side}", (s * 0.080, 0.000, 0.740), (s * 0.083, -0.012, 0.470), parent=hips)
-        sn = add_bone(f"Shin_{side}", (s * 0.083, -0.012, 0.470), (s * 0.114, 0.022, 0.240), parent=th, connect=True)
-        ft = add_bone(f"Foot_{side}", (s * 0.114, 0.022, 0.240), (s * 0.115, -0.050, 0.050), parent=sn, connect=True)
-        add_bone(f"Toe_{side}", (s * 0.115, -0.050, 0.050), (s * 0.115, -0.152, 0.025), parent=ft, connect=True)
+        th = add_bone(f"Thigh_{side}", (s * 0.080, 0.000, 0.725), (s * 0.083, -0.010, 0.466), parent=hips)
+        sn = add_bone(f"Shin_{side}", (s * 0.083, -0.010, 0.466), (s * 0.114, 0.020, 0.220), parent=th, connect=True)
+        ft = add_bone(f"Foot_{side}", (s * 0.114, 0.020, 0.220), (s * 0.114, -0.048, 0.046), parent=sn, connect=True)
+        add_bone(f"Toe_{side}", (s * 0.114, -0.048, 0.046), (s * 0.114, -0.148, 0.022), parent=ft, connect=True)
 
     bpy.ops.object.mode_set(mode='OBJECT')
     arm_obj.show_in_front = True
@@ -1393,7 +1403,7 @@ def bind_meshes_to_rig(arm_obj, objs):
 
     def hand_weights(co):
         side = "L" if co.x >= 0 else "R"
-        if 0.420 <= abs(co.x) <= 0.466 and co.y < -0.014 and co.z > 1.008:
+        if 0.424 <= abs(co.x) <= 0.472 and co.y < -0.014 and co.z > 0.974:
             return {f"Thumb_{side}": 1.0}
         return {f"Hand_{side}": 1.0}
 
