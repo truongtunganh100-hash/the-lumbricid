@@ -48153,7 +48153,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       document.getElementById("win-rocks-val").textContent = totalRocksDestroyed;
       const activeFastBeatCfg = (typeof getActiveOneMinLevelConfig === "function")
         ? getActiveOneMinLevelConfig()
-        : { shortName: "STELLAR-67", winSubtitle: "🌟 CHINH PHỤC THÀNH CÔNG 67.0S - VŨ TRỤ HOÀN TẤT SUPERNOVA! 🌟" };
+        : { shortName: "STELLAR-67", winSubtitle: "Chiến thắng level" };
       let diffLabel = "TRUNG BÌNH";
       if (typeof wasOneMinMode !== "undefined" && wasOneMinMode || (typeof isOneMinMode !== "undefined" && isOneMinMode)) {
         diffLabel = "FAST BEAT · " + activeFastBeatCfg.shortName + " (" + (typeof oneMinDifficulty !== "undefined" ? oneMinDifficulty : "normal").toUpperCase() + ")";
@@ -67421,8 +67421,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: ONE_MIN_STAGES,
       stageTags: ["H", "He", "C", "Ne", "O", "Si", "Fe", "1.44M☉", "COLLAPSE", "SUPERNOVA"],
       pullText: "🌀 HỐ TRẮNG ĐANG HÚT VÀO TÂM!",
-      winBanner: "🏆 CHIẾN THẮNG · SUPERNOVA! 🏆",
-      winSubtitle: "🌟 CHINH PHỤC THÀNH CÔNG 67.0S - VŨ TRỤ HOÀN TẤT SUPERNOVA! 🌟"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     alien: {
       id: "alien",
@@ -67436,8 +67436,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: ALIEN_INVASION_STAGES,
       stageTags: ["PULSE", "1420MHz", "17×23", "1.675s", "PRIMES", "DOPPLER", "BRAKE", "LOUDER", "COUNT", "ARRIVAL"],
       pullText: "🛸 TIA KÉO ĐĨA BAY!",
-      winBanner: "👽 SỐNG SÓT CUỘC XÂM LĂNG! 🛸",
-      winSubtitle: "🛸 CHINH PHỤC 67.0S - GIẢI MÃ TÍN HIỆU 1420 MHZ & VƯỢT QUA ĐĨA BAY MẸ! 👽"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     zombie: {
       id: "zombie",
@@ -67451,8 +67451,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: ZOMBIE_OUTBREAK_STAGES,
       stageTags: ["ECG", "RESP", "SpO2", "FEVER", "DNA", "BITE", "FLAT", "WAKES", "R0=3", "OUTBREAK"],
       pullText: "☣ LÂY NHIỄM ĐẠI DỊCH R₀=3!",
-      winBanner: "🧪 CHẾ NGỰ ĐẠI DỊCH WARD 67! ☣",
-      winSubtitle: "🧪 SỐNG SÓT 67.0S - GIẢI MÃ BỆNH NHÂN SỐ 0 & THOÁT KHU CÁCH LY WARD 67! 🧟"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     plague: {
       id: "plague",
@@ -67466,8 +67466,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: PLAGUE_HISTORY_STAGES,
       stageTags: ["MALARIA", "1157BC", "1346", "TB", "CHOLERA", "1918", "HIV", "COVID", "BILLIONS", "DIS-X"],
       pullText: "☠ TẦM NGẮM TỬ THẦN ĐANG KHÓA!",
-      winBanner: "🕯 VƯỢT QUA BÓNG MA ĐẠI DỊCH! ☠",
-      winSubtitle: "☠️ SỐNG SÓT TRỌN VẸN 80.0S QUA 10 KỶ NGUYÊN TỬ THẦN CỦA NHÂN LOẠI! 🕯"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     flight: {
       id: "flight",
@@ -67481,8 +67481,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: FLIGHT_CRASH_STAGES,
       stageTags: ["FL370", "1-COS", "PITOT", "AP OFF", "+1.5G", "α>16°", "BUFFET", "-11K", "THE SEA", "37.5kHz"],
       pullText: "⚠️ STALL WARNING · PULL UP!",
-      winBanner: "✈️ THU HỒI HỘP ĐEN 37.5 KHZ (D₅)! 📡",
-      winSubtitle: "✈️ GIẢI MÃ TOÀN BỘ THÔNG SỐ BAY FL370 & SỐNG SÓT QUA 67.0S THẢM HỌA BUỒNG LÁI! 📡"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     animals: {
       id: "animals",
@@ -67496,8 +67496,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: ANIMAL_RANK_STAGES,
       stageTags: ["TOP 8", "#8 SHARK", "#7 HIPPO", "#6 CROC", "#5 BUG", "#4 DOG", "#3 SNAKE", "#2 HUMAN", "#1 MOSQ", "IS US"],
       pullText: "⚠ SPECIMEN BEAT-SITE LOCK!",
-      winBanner: "🦈 SỐNG SÓT BẢNG XẾP HẠNG TỬ THẦN! 🦟",
-      winSubtitle: "🏆 CHINH PHỤC 73.5S · VƯỢT QUA TOÀN BỘ 8 LOÀI NGUY HIỂM NHẤT & NHỊP BEAT-SITE ĐỘC BẢN! 🦈"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     magnet: {
       id: "magnet",
@@ -67511,8 +67511,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: MAGNET_PICK_STAGES,
       stageTags: ["20:02", "BREATH", "SIGHT", "HEAT", "SMELL!", "6 BLADE", "NO ARM", "158", "100X", "079-I"],
       pullText: "🧲 MÙI HƯƠNG ĐANG HÚT ĐÀN MUỖI!",
-      winBanner: "🧲 KHÁNG HƯƠNG SUBJECT 079-I! 🦟",
-      winSubtitle: "🧪 CHINH PHỤC 63.8S · VƯỢT QUA 4 CẢM BIẾN SĂN MỒI & LƯỠI CƯA VÒI MUỖI! 🦟"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     volcano: {
       id: "volcano",
@@ -67526,8 +67526,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: VOLCANO_ERUPT_STAGES,
       stageTags: ["SWARM", "2WAVE", "BULGE", "GAS", "PLUG", "GAPS", "ZERO", "SLIP", "ROAR", "35KM"],
       pullText: "🌋 CẢNH BÁO PHUN TRÀO PLINIAN!",
-      winBanner: "🌋 THOÁT HIỂM TRẠM ĐỊA CHẤN 67! 🔥",
-      winSubtitle: "🌋 CHINH PHỤC 67.0S · VƯỢT QUA SÓNG ĐỊA CHẤN & VỤ NỔ NÚI LỬA 35 KM! 🔥"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     hardmath: {
       id: "hardmath",
@@ -67541,8 +67541,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: HARDMATH_FUN_STAGES,
       stageTags: ["FM", "δ(x)", "2^-t", "GAUSS", "FOLD", "|H|", "W(x)", "sgn", "e^3x", "2+7"],
       pullText: "📐 ĐỒ THỊ HARDBASS BÙNG NỔ!",
-      winBanner: "📐 CHINH PHỤC HÀM TOÁN HỌC 2+7! ⚡",
-      winSubtitle: "⚡ SỐNG SÓT 64.0S · VƯỢT QUA DIRAC DELTA & WEIERSTRASS FRACTAL 2X SPEED! 📐"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     synth4waves: {
       id: "synth4waves",
@@ -67556,8 +67556,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: SYNTH_4WAVES_STAGES,
       stageTags: ["4→1", "WOBBLE", "16STEP", "RANDOM", "BRAAM", "SINE×9", "LASER", "2 OF 4", "3+FX!", "ALL 4!"],
       pullText: "🎛️ NHẢY BEAT SYNTHESIZER!",
-      winBanner: "🎛️ LÀM CHỦ 4 SÓNG ĐIỆN TỬ! ⚡",
-      winSubtitle: "🎛️ SỐNG SÓT 63.4S · CHINH PHỤC SINE, TRIANGLE, SQUARE & SAW OVERDRIVE! ⚡"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     },
     pendulum99: {
       id: "pendulum99",
@@ -67571,8 +67571,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       stages: PENDULUM_99_STAGES,
       stageTags: ["SYNC", "DRIFT", "NOTES", "180°", "3 GRP", "CURVE", "REVEAL", "17/16", "MIRAGE", "RESYNC"],
       pullText: "🕰️ TÌM CON LẮC LỆCH NHỊP 17/16!",
-      winBanner: "🕰️ PHÁ VỠ ẢO GIÁC PENDULUM-99! ⚡",
-      winSubtitle: "🕰️ SỐNG SÓT 64.0S · BẮT GỌN CON LẮC ĐỎ 17/16 GIỮA 99 NHỊP LỆCH PHA! ⚡"
+      winBanner: "CHIẾN THẮNG LEVEL!",
+      winSubtitle: "Chiến thắng level"
     }
   };
 
