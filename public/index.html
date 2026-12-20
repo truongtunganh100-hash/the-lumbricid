@@ -3480,6 +3480,11 @@
       border: 2px solid #22d3ee !important;
       box-shadow: 0 0 18px rgba(34, 211, 238, 0.38) !important;
     }
+    #panel-fastbeat #btn-fastbeat-level-pendulum99 {
+      background: linear-gradient(145deg, rgba(28, 22, 14, 0.98) 0%, rgba(120, 53, 15, 0.92) 48%, rgba(185, 28, 28, 0.84) 100%) !important;
+      border: 2px solid #fbbf24 !important;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.44) !important;
+    }
     #panel-fastbeat .fastbeat-lvl-badge {
       font-size: 9px;
       font-weight: 900;
@@ -3527,6 +3532,10 @@
     #panel-fastbeat #btn-fastbeat-level-synth4waves .fastbeat-lvl-badge {
       background: linear-gradient(90deg, #22d3ee 0%, #34d399 35%, #facc15 70%, #f97316 100%);
       color: #061214;
+    }
+    #panel-fastbeat #btn-fastbeat-level-pendulum99 .fastbeat-lvl-badge {
+      background: linear-gradient(90deg, #fde68a 0%, #f59e0b 45%, #ef4444 100%);
+      color: #160902;
     }
     #panel-fastbeat .fastbeat-lvl-title {
       font-size: 12.5px;
@@ -3641,6 +3650,10 @@
       border-color: #22d3ee !important;
       box-shadow: 0 0 45px rgba(34, 211, 238, 0.48), inset 0 0 28px rgba(8, 16, 20, 0.94) !important;
     }
+    #panel-onemin .onemin-modal-card.level-pendulum99 {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 45px rgba(251, 191, 36, 0.48), inset 0 0 28px rgba(20, 12, 6, 0.94) !important;
+    }
     #panel-onemin .onemin-selected-badge {
       font-size: 9.5px;
       font-weight: 900;
@@ -3696,6 +3709,11 @@
       border-color: #22d3ee;
       color: #a5f3fc;
     }
+    #panel-onemin .onemin-modal-card.level-pendulum99 .onemin-selected-badge {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: #fbbf24;
+      color: #fef08a;
+    }
     #panel-onemin #btn-start-onemin {
       background: linear-gradient(135deg, #ff0055 0%, #ff5500 100%) !important;
       color: #ffffff !important;
@@ -3746,6 +3764,11 @@
       background: linear-gradient(135deg, #0891b2 0%, #d97706 100%) !important;
       color: #ffffff !important;
       box-shadow: 0 0 24px rgba(34, 211, 238, 0.65) !important;
+    }
+    #panel-onemin .onemin-modal-card.level-pendulum99 #btn-start-onemin {
+      background: linear-gradient(135deg, #d97706 0%, #dc2626 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.68) !important;
     }
     #panel-onemin #btn-start-onemin:hover {
       box-shadow: 0 0 32px rgba(255, 0, 85, 0.95) !important;
@@ -18734,11 +18757,11 @@
           <div class="fastbeat-header">
             <div class="fastbeat-title-row slide-up-item">
               <div class="menu-section-label fastbeat-hub-title">⚡ FAST BEAT · CHỌN LEVEL ⚡</div>
-              <div id="fastbeat-total-progress" class="fastbeat-summary-pill">★ 0/40 · 👑 0/10</div>
+              <div id="fastbeat-total-progress" class="fastbeat-summary-pill">★ 0/44 · 👑 0/11</div>
             </div>
             <div class="fastbeat-filter-tabs slide-up-item" role="tablist" aria-label="Phân mục Level Fast Beat">
-              <button id="btn-fb-tab-all" type="button" class="fastbeat-filter-tab active" data-filter="all">TẤT CẢ <span class="fb-tab-count" id="fb-cnt-all">10</span></button>
-              <button id="btn-fb-tab-unplayed" type="button" class="fastbeat-filter-tab" data-filter="unplayed">CHƯA PHÁ ĐẢO <span class="fb-tab-count" id="fb-cnt-unplayed">10</span></button>
+              <button id="btn-fb-tab-all" type="button" class="fastbeat-filter-tab active" data-filter="all">TẤT CẢ <span class="fb-tab-count" id="fb-cnt-all">11</span></button>
+              <button id="btn-fb-tab-unplayed" type="button" class="fastbeat-filter-tab" data-filter="unplayed">CHƯA PHÁ ĐẢO <span class="fb-tab-count" id="fb-cnt-unplayed">11</span></button>
               <button id="btn-fb-tab-inprogress" type="button" class="fastbeat-filter-tab" data-filter="inprogress">ĐANG CÀY DỞ <span class="fb-tab-count" id="fb-cnt-inprogress">0</span></button>
               <button id="btn-fb-tab-mastered" type="button" class="fastbeat-filter-tab" data-filter="mastered">ĐỦ 4★ <span class="fb-tab-count" id="fb-cnt-mastered">0</span></button>
             </div>
@@ -18756,7 +18779,7 @@
             <div id="fastbeat-sec-unplayed" class="fastbeat-cat-section">
               <div class="fastbeat-cat-header">
                 <span>🆕 CHƯA PHÁ ĐẢO (0★)</span>
-                <span class="fastbeat-sec-count" id="fastbeat-sec-cnt-unplayed">10</span>
+                <span class="fastbeat-sec-count" id="fastbeat-sec-cnt-unplayed">11</span>
               </div>
               <div id="fastbeat-grid-unplayed" class="fastbeat-level-grid">
                 <button id="btn-fastbeat-level-star" class="menu-btn fastbeat-level-card" type="button" data-level="star">
@@ -18883,6 +18906,19 @@
                   </div>
                   <span class="fastbeat-lvl-title">🎛️ SYNTH-4W</span>
                   <div class="fastbeat-diff-stars" data-level="synth4waves">
+                    <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
+                    <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
+                    <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
+                    <span class="fb-star-chip" data-diff="insane"><span class="fb-star-glyph">☆</span><span>INSANE</span></span>
+                  </div>
+                </button>
+                <button id="btn-fastbeat-level-pendulum99" class="menu-btn fastbeat-level-card" type="button" data-level="pendulum99">
+                  <div class="fastbeat-card-top">
+                    <span class="fastbeat-lvl-badge">LEVEL 11 · 64S · 150 BPM</span>
+                    <span class="fastbeat-master-pill" data-level="pendulum99">☆ 0/4</span>
+                  </div>
+                  <span class="fastbeat-lvl-title">🕰️ PENDULUM-99</span>
+                  <div class="fastbeat-diff-stars" data-level="pendulum99">
                     <span class="fb-star-chip" data-diff="easy"><span class="fb-star-glyph">☆</span><span>DỄ</span></span>
                     <span class="fb-star-chip" data-diff="normal"><span class="fb-star-glyph">☆</span><span>TB</span></span>
                     <span class="fb-star-chip" data-diff="hard"><span class="fb-star-glyph">☆</span><span>KHÓ</span></span>
@@ -66068,6 +66104,17 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   let oneMinSynthKnob = "4 WAVES";
   let oneMinSynthActiveWaves = 4;
   let oneMinSynthJumpFlash = 0;
+  // Level 11 ("pendulum99" — PENDULUM-99, 64.0s · 150 BPM · Optical Illusion)
+  let oneMinPendArms = [];
+  let oneMinPendRings = [];
+  let oneMinPendBeatIdx = -1;
+  let oneMinPendBeatPulse = 0;
+  let oneMinPendSyncR = 1.0;
+  let oneMinPendPhaseFlip = 0;
+  let oneMinPendRevealActive = false;
+  let oneMinPendStrobeMode = 0;
+  let oneMinPendImpostorRow = 2;
+  let oneMinPendImpostorCol = 8;
   let oneMinZombieNodeIdSeq = 1;
 
   // Difficulty Presets (Balanced speed, HP & density scaling across all 4 tiers)
@@ -67323,6 +67370,43 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
   }
 
+  // =========================================================================
+  // LEVEL 11 TIMELINE: "PENDULUM-99" (64.0S · 150 BPM · OPTICAL ILLUSION)
+  // 9x11 = 99 Pendulums, 1 Red Impostor at f_red = 17/16 f!
+  // =========================================================================
+  const PENDULUM_STAGE_BOUNDS = [0.0, 3.2, 12.8, 25.6, 33.5, 38.2, 48.0, 51.0, 57.6, 60.8, 64.0];
+  const PENDULUM_BEAT_TIMES = Array.from({ length: 160 }, (_, i) => Number(((i + 1) * (60 / 150)).toFixed(3)));
+  const PENDULUM_99_STAGES = [
+    { id: "ALL 99 SYNC", tag: "99 SYNC", color: "#f59e0b", accent2: "#18181b", midiRoot: 52, chordOffsets: [0, 4, 7, 11] },
+    { id: "FASTEST ONE", tag: "DRIFT", color: "#ea580c", accent2: "#fde047", midiRoot: 54, chordOffsets: [0, 3, 7, 10] },
+    { id: "TICK = NOTE", tag: "NOTES", color: "#fbbf24", accent2: "#fef08a", midiRoot: 55, chordOffsets: [0, 4, 7, 12] },
+    { id: "OPPOSITE 180°", tag: "180°", color: "#f97316", accent2: "#38bdf8", midiRoot: 57, chordOffsets: [0, 3, 6, 10] },
+    { id: "3 GROUPS", tag: "3 GRP", color: "#c084fc", accent2: "#22d3ee", midiRoot: 52, chordOffsets: [0, 5, 7, 12] },
+    { id: "FIND EACH OTHER", tag: "SYNC?", color: "#facc15", accent2: "#f472b6", midiRoot: 55, chordOffsets: [0, 2, 7, 10] },
+    { id: "THERE IT IS.", tag: "REVEAL", color: "#ef4444", accent2: "#ffffff", midiRoot: 48, chordOffsets: [0, 1, 7, 10] },
+    { id: "17 VS 16 SYNC", tag: "17/16", color: "#dc2626", accent2: "#18181b", midiRoot: 52, chordOffsets: [0, 3, 7, 11] },
+    { id: "DRIFT MIRAGE", tag: "MIRAGE", color: "#e11d48", accent2: "#f59e0b", midiRoot: 57, chordOffsets: [0, 4, 7, 11] },
+    { id: "FINAL RESYNC", tag: "RESYNC", color: "#fbbf24", accent2: "#ef4444", midiRoot: 52, chordOffsets: [0, 4, 7, 12, 16] }
+  ];
+
+  function evalPendulumStageWave(stageIdx, x) {
+    const u = ((x % 4) + 4) % 4;
+    const base = Math.cos(u * Math.PI * 2);
+    switch (stageIdx) {
+      case 0: return 0.5 + 0.34 * base;
+      case 1: return 0.5 + 0.36 * Math.cos(u * Math.PI * 2 * (17 / 16));
+      case 2: return 0.5 + 0.36 * Math.sin(u * Math.PI * 4) * Math.cos(u * Math.PI);
+      case 3: return 0.5 + 0.38 * (u < 2 ? base : -base);
+      case 4: return 0.5 + 0.36 * ((Math.cos(u * Math.PI * 2) + Math.cos(u * Math.PI * 2 + 2.094) * 0.65) / 1.4);
+      case 5: return 0.5 + 0.38 * Math.cos(u * Math.PI * 3 + 1.4 * Math.sin(u * Math.PI * 2));
+      case 6: return 0.5 + 0.42 * Math.cos(u * Math.PI * 2.125);
+      case 7: return 0.5 + 0.40 * (0.5 * base + 0.5 * Math.cos(u * Math.PI * 2 * (17 / 16)));
+      case 8: return 0.5 + 0.42 * Math.sin(u * Math.PI * 6.375);
+      case 9: return 0.5 + 0.42 * Math.cos(u * Math.PI * 4);
+      default: return 0.5;
+    }
+  }
+
   // Fast Beat Level Registry (Star Explodes, Alien Invasion, Zombie Outbreak, Deadliest Plagues, Plane Crash, Deadliest Animals, Why Mosquitoes Pick You, Volcano Erupts & Hard Math Functions)
   const ONE_MIN_LEVEL_CONFIGS = {
     star: {
@@ -67474,6 +67558,21 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       pullText: "🎛️ NHẢY BEAT SYNTHESIZER!",
       winBanner: "🎛️ LÀM CHỦ 4 SÓNG ĐIỆN TỬ! ⚡",
       winSubtitle: "🎛️ SỐNG SÓT 63.4S · CHINH PHỤC SINE, TRIANGLE, SQUARE & SAW OVERDRIVE! ⚡"
+    },
+    pendulum99: {
+      id: "pendulum99",
+      totalDuration: 64.0,
+      badge: "FAST BEAT · LEVEL 11 · 150 BPM (64.0S · 99 PENDULUMS)",
+      shortName: "PENDULUM-99",
+      title: "🕰️ PENDULUM-99",
+      desc: "Ảo giác 99 con lắc 150 BPM gây lú & hoa mắt: Đảo màu Sáng/Tối bất ngờ, pha đối nghịch 180°, 3 nhóm xoay lệch, bóng ảnh mirage và kẻ mạo danh Đỏ chạy nhanh 17/16!",
+      audioSrc: "audio/pendulum_99_sync.m4a",
+      accentColor: "#fbbf24",
+      stages: PENDULUM_99_STAGES,
+      stageTags: ["SYNC", "DRIFT", "NOTES", "180°", "3 GRP", "CURVE", "REVEAL", "17/16", "MIRAGE", "RESYNC"],
+      pullText: "🕰️ TÌM CON LẮC LỆCH NHỊP 17/16!",
+      winBanner: "🕰️ PHÁ VỠ ẢO GIÁC PENDULUM-99! ⚡",
+      winSubtitle: "🕰️ SỐNG SÓT 64.0S · BẮT GỌN CON LẮC ĐỎ 17/16 GIỮA 99 NHỊP LỆCH PHA! ⚡"
     }
   };
 
@@ -67499,7 +67598,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       magnet: (typeof MAGNET_STAGE_BOUNDS !== "undefined") ? MAGNET_STAGE_BOUNDS : null,
       volcano: (typeof VOLCANO_STAGE_BOUNDS !== "undefined") ? VOLCANO_STAGE_BOUNDS : null,
       hardmath: (typeof HARDMATH_STAGE_BOUNDS !== "undefined") ? HARDMATH_STAGE_BOUNDS : null,
-      synth4waves: (typeof SYNTH_STAGE_BOUNDS !== "undefined") ? SYNTH_STAGE_BOUNDS : null
+      synth4waves: (typeof SYNTH_STAGE_BOUNDS !== "undefined") ? SYNTH_STAGE_BOUNDS : null,
+      pendulum99: (typeof PENDULUM_STAGE_BOUNDS !== "undefined") ? PENDULUM_STAGE_BOUNDS : null
     };
     const bounds = boundsMap[levelId];
     if (bounds) {
@@ -67533,6 +67633,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     if (oneMinLevel === "volcano") return evalVolcanoStageWave(stageIdx, x);
     if (oneMinLevel === "hardmath") return evalHardmathStageWave(stageIdx, x);
     if (oneMinLevel === "synth4waves") return evalSynthStageWave(stageIdx, x);
+    if (oneMinLevel === "pendulum99") return evalPendulumStageWave(stageIdx, x);
     return evalOneMinStageWave(stageIdx, x);
   }
 
@@ -67912,6 +68013,27 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         return;
       }
 
+      // In PENDULUM-99 ("pendulum99"), 150 BPM hypnotic clockwork ticks & 17/16 off-beat chimes
+      if (oneMinLevel === "pendulum99") {
+        const isTick = (stepIndex % 2 === 0);
+        const isAccent = (stepIndex % 8 === 0 || stageIdx === 6);
+        try {
+          const osc = this.audioCtx.createOscillator();
+          const g = this.audioCtx.createGain();
+          osc.type = isAccent ? "triangle" : (stageIdx >= 7 ? "sine" : "square");
+          const f = isAccent ? 180 : (isTick ? 960 : 1020);
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(isAccent ? 45 : f * 0.45, now + 0.08);
+          g.gain.setValueAtTime(isAccent ? 0.34 : 0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(g);
+          g.connect(this.masterGain || this.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.10);
+        } catch (_) {}
+        return;
+      }
+
       // In How Electronic Sound Is Made ("synth4waves"), 145 BPM modular synth percussion morphing per wave stage
       if (oneMinLevel === "synth4waves") {
         const beatInBar = stepIndex % 8;
@@ -68201,6 +68323,22 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           oneMinSynthKnob = "4 WAVES";
           oneMinSynthActiveWaves = 4;
           oneMinSynthJumpFlash = 0;
+    oneMinPendArms = [];
+    oneMinPendRings = [];
+    oneMinPendBeatIdx = -1;
+    oneMinPendBeatPulse = 0;
+    oneMinPendSyncR = 1.0;
+    oneMinPendPhaseFlip = 0;
+    oneMinPendRevealActive = false;
+    oneMinPendStrobeMode = 0;
+          oneMinPendArms = [];
+          oneMinPendRings = [];
+          oneMinPendBeatIdx = -1;
+          oneMinPendBeatPulse = 0;
+          oneMinPendSyncR = 1.0;
+          oneMinPendPhaseFlip = 0;
+          oneMinPendRevealActive = false;
+          oneMinPendStrobeMode = 0;
           oneMinWallContractFrac = 0;
           oneMinVictoryCore = {
             x: (cols * gridSize) / 2,
@@ -68230,7 +68368,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // Fast Beat Level Selection & Difficulty Star Progress Persistence
-  const ONEMIN_LEVEL_ORDER = ["star", "alien", "zombie", "plague", "flight", "animals", "magnet", "volcano", "hardmath", "synth4waves"];
+  const ONEMIN_LEVEL_ORDER = ["star", "alien", "zombie", "plague", "flight", "animals", "magnet", "volcano", "hardmath", "synth4waves", "pendulum99"];
   const ONEMIN_DIFF_KEYS = ["easy", "normal", "hard", "insane"];
   const ONEMIN_LEVEL_STORAGE_KEY = "fastBeatLevelChoice";
   const ONEMIN_PROGRESS_STORAGE_KEY = "fastBeatLevelClearsV1";
@@ -68343,8 +68481,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
     const summaryEl = document.getElementById("fastbeat-total-progress");
     if (summaryEl) {
-      summaryEl.textContent = `★ ${totalStars}/40 · 👑 ${counts.mastered}/10`;
-      if (summaryEl.classList) summaryEl.classList.toggle("all-mastered", counts.mastered === 10);
+      const totalLvls = ONEMIN_LEVEL_ORDER.length;
+      summaryEl.textContent = `★ ${totalStars}/${totalLvls * 4} · 👑 ${counts.mastered}/${totalLvls}`;
+      if (summaryEl.classList) summaryEl.classList.toggle("all-mastered", counts.mastered === totalLvls);
     }
 
     const tabCountIds = {
@@ -68425,6 +68564,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       card.classList.toggle("level-volcano", levelId === "volcano");
       card.classList.toggle("level-hardmath", levelId === "hardmath");
       card.classList.toggle("level-synth4waves", levelId === "synth4waves");
+      card.classList.toggle("level-pendulum99", levelId === "pendulum99");
     }
     const titleEl = document.getElementById("onemin-panel-title");
     if (titleEl) {
@@ -68481,7 +68621,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
 
   let oneMinNavGuardUntil = 0;
 
-  ["star", "alien", "zombie", "plague", "flight", "animals", "magnet", "volcano", "hardmath", "synth4waves"].forEach(lvl => {
+  ["star", "alien", "zombie", "plague", "flight", "animals", "magnet", "volcano", "hardmath", "synth4waves", "pendulum99"].forEach(lvl => {
     const b = document.getElementById("btn-fastbeat-level-" + lvl);
     if (b) {
       b.addEventListener("click", () => {
@@ -68877,6 +69017,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinSynthKnob = "4 WAVES";
     oneMinSynthActiveWaves = 4;
     oneMinSynthJumpFlash = 0;
+    oneMinPendArms = [];
+    oneMinPendRings = [];
+    oneMinPendBeatIdx = -1;
+    oneMinPendBeatPulse = 0;
+    oneMinPendSyncR = 1.0;
+    oneMinPendPhaseFlip = 0;
+    oneMinPendRevealActive = false;
+    oneMinPendStrobeMode = 0;
     oneMinWallContractFrac = 0;
 
     const gw = cols * gridSize, gh = rows * gridSize;
@@ -69037,6 +69185,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinSynthKnob = "4 WAVES";
     oneMinSynthActiveWaves = 4;
     oneMinSynthJumpFlash = 0;
+    oneMinPendArms = [];
+    oneMinPendRings = [];
+    oneMinPendBeatIdx = -1;
+    oneMinPendBeatPulse = 0;
+    oneMinPendSyncR = 1.0;
+    oneMinPendPhaseFlip = 0;
+    oneMinPendRevealActive = false;
+    oneMinPendStrobeMode = 0;
     oneMinZombieNodeIdSeq = 1;
     oneMinZombiePatient = (oneMinLevel === "zombie") ? {
       x: (cols * gridSize) / 2,
@@ -69212,6 +69368,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinSynthKnob = "4 WAVES";
     oneMinSynthActiveWaves = 4;
     oneMinSynthJumpFlash = 0;
+    oneMinPendArms = [];
+    oneMinPendRings = [];
+    oneMinPendBeatIdx = -1;
+    oneMinPendBeatPulse = 0;
+    oneMinPendSyncR = 1.0;
+    oneMinPendPhaseFlip = 0;
+    oneMinPendRevealActive = false;
+    oneMinPendStrobeMode = 0;
     oneMinZombieNodeIdSeq = 1;
   }
 
@@ -76956,6 +77120,500 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   // =========================================================================
+  // LEVEL 11 ENGINE: "PENDULUM-99" (64.0S · 150 BPM · OPTICAL ILLUSION)
+  // 9x11 = 99 Pendulums, 1 Red Impostor at f_red = 17/16 f!
+  // =========================================================================
+  function pushPendArm(opts) {
+    const mapScale = Math.max(1.0, (cols || 48) / 48);
+    oneMinPendArms.push({
+      kind: opts.kind || "syncArm", // "syncArm" | "contraPair" | "triArm" | "impostorArc" | "illusionBar"
+      ox: (opts.ox !== undefined) ? opts.ox : (cols * gridSize * 0.5),
+      oy: (opts.oy !== undefined) ? opts.oy : 0,
+      length: opts.length || (220 * mapScale),
+      angle: opts.angle || 0,
+      baseAngle: (opts.baseAngle !== undefined) ? opts.baseAngle : (Math.PI * 0.5),
+      swingAmp: (opts.swingAmp !== undefined) ? opts.swingAmp : 0.72,
+      swingFreq: opts.swingFreq || 3.2,
+      phase: opts.phase || 0,
+      bandWidth: opts.bandWidth || (15 * mapScale),
+      color: opts.color || "#fbbf24",
+      accent2: opts.accent2 || "#ffffff",
+      label: opts.label || "",
+      state: "warning",
+      warnTimer: opts.warnDur || 0.52,
+      warnMax: opts.warnDur || 0.52,
+      activeTimer: opts.activeDur || 0.68,
+      activeMax: opts.activeDur || 0.68,
+      fadeTimer: 0.22,
+      hitPlayer: false
+    });
+  }
+
+  function pushPendRing(opts) {
+    const mapScale = Math.max(1.0, (cols || 48) / 48);
+    oneMinPendRings.push({
+      kind: opts.kind || "syncNode", // "syncNode" | "decoyHalo" | "irisSpotlight" | "cornerPendTrap"
+      x: opts.x || (cols * gridSize * 0.5),
+      y: opts.y || (rows * gridSize * 0.5),
+      radius: opts.radius || (26 * mapScale),
+      curRadius: opts.radius || (26 * mapScale),
+      maxRadius: opts.maxRadius || (94 * mapScale),
+      color: opts.color || "#fbbf24",
+      accent2: opts.accent2 || "#ef4444",
+      label: opts.label || "",
+      burstCount: opts.burstCount || 0,
+      burstSpd: opts.burstSpd || (150 * mapScale),
+      burstRadius: opts.burstRadius || (12.5 * mapScale),
+      burstShape: opts.burstShape || "tickSpark",
+      state: "warning",
+      warnTimer: opts.warnDur || 0.52,
+      warnMax: opts.warnDur || 0.52,
+      activeTimer: opts.activeDur || 0.62,
+      activeMax: opts.activeDur || 0.62,
+      fadeTimer: 0.22,
+      burstFired: false,
+      hitPlayer: false
+    });
+  }
+
+  function spawnPendStageAttack(stageIdx, beatStep, arenaW, arenaH, s) {
+    const { mapScale, bulletSizeMult, countScale, countMult, speedMult, cx, cy } = s;
+    const bCnt = (n) => Math.max(1, Math.round(n * countMult * countScale));
+    const diff = oneMinDifficulty || "normal";
+    const pWarn = (diff === "easy") ? 0.66 : (diff === "insane" ? 0.36 : (diff === "hard" ? 0.44 : 0.54));
+
+    oneMinPendRevealActive = (stageIdx === 6);
+    oneMinPendSyncR = (stageIdx === 0 || stageIdx === 7 || stageIdx === 9)
+      ? 0.96
+      : ((stageIdx === 3 || stageIdx === 4) ? 0.14 : (stageIdx === 5 ? (0.35 + (beatStep / 32) * 0.55) : 0.55));
+    oneMinPendStrobeMode = (stageIdx === 9) ? (beatStep % 4 < 2 ? 1 : 0) : 0;
+
+    switch (stageIdx) {
+      case 0: { // 0.0-3.2s: ALL 99 SYNC (Light Cream Mode)
+        if (beatStep === 4 || beatStep === 18) {
+          pushPendArm({
+            kind: "syncArm", ox: cx, oy: 0, length: arenaH * 0.86,
+            baseAngle: Math.PI * 0.5, swingAmp: 0.78, swingFreq: 2.8,
+            bandWidth: 16 * mapScale, color: "#18181b", accent2: "#f59e0b",
+            label: "⚠ 99 SYNC", warnDur: pWarn, activeDur: 0.72
+          });
+        }
+        if (beatStep % 6 === 0) {
+          const n = Math.max(2, Math.min(8, bCnt(4.2)));
+          for (let i = 0; i < n; i++) {
+            const sx = arenaW * (0.10 + (i / Math.max(1, n - 1)) * 0.80);
+            oneMinBullets.push({
+              x: sx, y: 14 * mapScale, vx: 0, vy: 158 * speedMult,
+              radius: 13.0 * bulletSizeMult, color: "#18181b", glow: "#f59e0b",
+              shape: "pendBob", rot: 0, rotSpeed: 0, warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.5,
+              isPendCustom: true, isPendSwing: true, pendAmp: 46 * speedMult, pendFreq: 4.4, pendPhase: 0
+            });
+          }
+        }
+        break;
+      }
+      case 1: { // 3.2-12.8s: FASTEST ONE (Cream Mode diagonal wave drift)
+        if (beatStep % 8 === 2) {
+          pushPendArm({
+            kind: "impostorArc", ox: arenaW * (beatStep % 16 === 2 ? 0.25 : 0.75), oy: 0,
+            length: arenaH * 0.88, baseAngle: Math.PI * 0.5, swingAmp: 0.65, swingFreq: 3.6,
+            bandWidth: 16 * mapScale, color: "#dc2626", accent2: "#fde047",
+            label: "⚠ 17/16 DRIFT", warnDur: pWarn, activeDur: 0.70
+          });
+        }
+        if (beatStep % 5 === 1) {
+          const n = Math.max(2, Math.min(8, bCnt(4.4)));
+          for (let i = 0; i < n; i++) {
+            const fromLeft = (i % 2 === 0);
+            const isFastOne = (i === Math.floor(n * 0.6));
+            const sy = arenaH * (0.09 + (i / Math.max(1, n - 1)) * 0.82);
+            oneMinBullets.push({
+              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * (isFastOne ? 176 : 158) * speedMult, vy: 0,
+              radius: 13.0 * bulletSizeMult, color: isFastOne ? "#dc2626" : "#f59e0b", glow: isFastOne ? "#fde047" : "#18181b",
+              shape: isFastOne ? "impostorBob" : "pendBob", rot: 0, rotSpeed: 0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.6,
+              isPendCustom: true, isPhaseDrift1716: isFastOne, isPendSwing: !isFastOne,
+              pendAmp: 42 * speedMult, pendFreq: 4.8, pendPhase: i * 0.55
+            });
+          }
+        }
+        break;
+      }
+      case 2: { // 12.8-25.6s: TICK = A NOTE (Dark Obsidian + Amber Gold burst!)
+        if (beatStep % 8 === 3) {
+          pushPendRing({
+            kind: "syncNode", x: cx + (beatStep % 16 === 3 ? -arenaW * 0.20 : arenaW * 0.20), y: cy,
+            radius: 22 * mapScale, maxRadius: 96 * mapScale,
+            burstCount: Math.max(4, Math.min(8, bCnt(5.0))), burstSpd: 156 * speedMult,
+            burstRadius: 12.8 * bulletSizeMult, burstShape: "tickSpark",
+            color: "#fbbf24", accent2: "#fef08a", label: "⚠ TICK NOTE", warnDur: pWarn, activeDur: 0.66
+          });
+        }
+        if (beatStep % 5 === 0) {
+          const n = Math.max(3, Math.min(9, bCnt(4.6)));
+          for (let i = 0; i < n; i++) {
+            const a = (i * Math.PI * 2) / n + beatStep * 0.24;
+            oneMinBullets.push({
+              x: cx, y: cy, vx: Math.cos(a) * 165 * speedMult, vy: Math.sin(a) * 165 * speedMult,
+              radius: 13.0 * bulletSizeMult, color: (i % 2 === 0) ? "#fbbf24" : "#fef08a", glow: "#ffffff",
+              shape: "tickSpark", rot: a, rotSpeed: 2.2,
+              warnTimer: 0.15, warnMax: 0.15, spawnGrace: 0.14, life: 4.2
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // 25.6-33.5s: OPPOSITE 180° (Counter-phase mirror illusion!)
+        if (beatStep === 3 || beatStep === 17) {
+          pushPendArm({
+            kind: "contraPair", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.48,
+            baseAngle: 0, swingAmp: 0.92, swingFreq: 3.1,
+            bandWidth: 16 * mapScale, color: "#f97316", accent2: "#38bdf8",
+            label: "⚠ 180° OPPOSITE", warnDur: pWarn, activeDur: 0.78
+          });
+        }
+        if (beatStep % 5 === 2) {
+          const n = Math.max(2, Math.min(8, bCnt(4.6)));
+          for (let i = 0; i < n; i++) {
+            const fromTop = (i % 2 === 0);
+            const sx = arenaW * (0.08 + (i / Math.max(1, n - 1)) * 0.84);
+            oneMinBullets.push({
+              x: sx, y: fromTop ? 14 * mapScale : arenaH - 14 * mapScale,
+              vx: 0, vy: (fromTop ? 1 : -1) * 172 * speedMult,
+              radius: 13.2 * bulletSizeMult, color: fromTop ? "#f97316" : "#38bdf8", glow: "#ffffff",
+              shape: "phasePetal", rot: fromTop ? Math.PI : 0, rotSpeed: fromTop ? 3 : -3,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.4,
+              isPendCustom: true, isCounterPhase: true, pendAmp: 62 * speedMult, pendFreq: 4.8,
+              pendPhase: fromTop ? 0 : Math.PI, flipTimer: 0.65
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // 33.5-38.2s: 3 GROUPS (0° / 120° / 240° Tri-Phase Spin!)
+        if (beatStep === 2 || beatStep === 14) {
+          pushPendArm({
+            kind: "triArm", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.46,
+            baseAngle: beatStep * 0.2, swingAmp: 1.0, swingFreq: 2.2,
+            bandWidth: 16 * mapScale, color: "#c084fc", accent2: "#22d3ee",
+            label: "⚠ 3 GROUPS", warnDur: pWarn, activeDur: 0.82
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const triCols = ["#fbbf24", "#22d3ee", "#c084fc"];
+          const triN = Math.max(3, Math.min(9, bCnt(5.0)));
+          for (let i = 0; i < triN; i++) {
+            const grp = i % 3;
+            const a = (grp * Math.PI * 2) / 3 + (beatStep * 0.26) + (i * 0.14);
+            oneMinBullets.push({
+              x: cx, y: cy, vx: Math.cos(a) * 168 * speedMult, vy: Math.sin(a) * 168 * speedMult,
+              radius: 13.4 * bulletSizeMult, color: triCols[grp], glow: "#ffffff",
+              shape: "phasePetal", rot: a + Math.PI / 2, rotSpeed: (grp - 1) * 2.6,
+              warnTimer: 0.15, warnMax: 0.15, spawnGrace: 0.14, life: 4.2
+            });
+          }
+        }
+        break;
+      }
+      case 5: { // 38.2-48.0s: FIND EACH OTHER (Kuramoto Convergence Decoy Halos!)
+        if (beatStep % 7 === 2) {
+          pushPendRing({
+            kind: "decoyHalo", x: arenaW * (0.20 + ((beatStep * 17) % 60) / 100), y: arenaH * (0.24 + ((beatStep * 23) % 52) / 100),
+            radius: 26 * mapScale, maxRadius: 88 * mapScale,
+            burstCount: Math.max(3, Math.min(7, bCnt(4.2))), burstSpd: 158 * speedMult,
+            burstRadius: 12.6 * bulletSizeMult, burstShape: "mirageOrb",
+            color: "#facc15", accent2: "#f472b6", label: "⚠ ?", warnDur: pWarn, activeDur: 0.62
+          });
+        }
+        if (beatStep % 5 === 1) {
+          const n = Math.max(3, Math.min(8, bCnt(4.6)));
+          for (let i = 0; i < n; i++) {
+            const a = (i * Math.PI * 2) / n + Math.sin(beatStep * 0.4) * 0.8;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * (arenaW * 0.42), y: cy + Math.sin(a) * (arenaH * 0.42),
+              vx: -Math.cos(a) * 155 * speedMult, vy: -Math.sin(a) * 155 * speedMult,
+              radius: 13.0 * bulletSizeMult, color: (i % 2 === 0) ? "#fde047" : "#f472b6", glow: "#ffffff",
+              shape: "mirageOrb", rot: a, rotSpeed: 1.5,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.5,
+              isPendCustom: true, isMirageGhost: true, ghostPhase: i * 1.1
+            });
+          }
+        }
+        break;
+      }
+      case 6: { // 48.0-51.0s: THERE IT IS (Blackout Iris Reveal on 1 Red Impostor!)
+        if (beatStep === 2 || beatStep === 14) {
+          const rx = arenaW * (oneMinPendImpostorCol / 10);
+          const ry = arenaH * ((oneMinPendImpostorRow + 0.5) / 9);
+          pushPendRing({
+            kind: "irisSpotlight", x: rx, y: ry,
+            radius: 36 * mapScale, maxRadius: 120 * mapScale,
+            burstCount: Math.max(5, Math.min(9, bCnt(5.5))), burstSpd: 175 * speedMult,
+            burstRadius: 13.6 * bulletSizeMult, burstShape: "impostorBob",
+            color: "#ef4444", accent2: "#ffffff", label: "⚠ FOUND 17/16", warnDur: pWarn * 0.9, activeDur: 0.72
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const n = Math.max(3, Math.min(8, bCnt(4.6)));
+          for (let i = 0; i < n; i++) {
+            const a = (i * Math.PI * 2) / n + beatStep * 0.3;
+            oneMinBullets.push({
+              x: cx, y: cy, vx: Math.cos(a) * 168 * speedMult, vy: Math.sin(a) * 168 * speedMult,
+              radius: 13.4 * bulletSizeMult, color: "#ef4444", glow: "#ffffff",
+              shape: "impostorBob", rot: a, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8,
+              isPendCustom: true, isPhaseDrift1716: true
+            });
+          }
+        }
+        break;
+      }
+      case 7: { // 51.0-57.6s: 17 VS 16 SYNC (Light Cream flash + Red impostor drift!)
+        if (beatStep === 4 || beatStep === 16) {
+          pushPendArm({
+            kind: "illusionBar", ox: 0, oy: arenaH * (beatStep === 4 ? 0.34 : 0.66),
+            length: arenaW, baseAngle: 0, swingAmp: 0, swingFreq: 0,
+            bandWidth: 20 * mapScale, color: "#dc2626", accent2: "#18181b",
+            label: "⚠ 17 VS 16", warnDur: pWarn, activeDur: 0.56
+          });
+        }
+        if (beatStep % 4 === 1) {
+          const n = Math.max(2, Math.min(8, bCnt(4.6)));
+          for (let i = 0; i < n; i++) {
+            const fromLeft = (i % 2 === 0);
+            const isRed = (i === 0 || i === n - 1);
+            const sy = arenaH * (0.09 + (i / Math.max(1, n - 1)) * 0.82);
+            oneMinBullets.push({
+              x: fromLeft ? 14 * mapScale : arenaW - 14 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * (isRed ? 192 : 172) * speedMult, vy: 0,
+              radius: 13.4 * bulletSizeMult, color: isRed ? "#dc2626" : "#18181b", glow: isRed ? "#fde047" : "#f59e0b",
+              shape: isRed ? "impostorBob" : "syncRing", rot: 0, rotSpeed: 0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isPendCustom: true, isPhaseDrift1716: isRed, isMirageGhost: !isRed, ghostPhase: i
+            });
+          }
+        }
+        break;
+      }
+      case 8: { // 57.6-60.8s: DRIFT MIRAGE (Double-vision ghost echoes!)
+        if (beatStep === 2 || beatStep === 14) {
+          pushPendArm({
+            kind: "impostorArc", ox: cx, oy: 0, length: arenaH * 0.90,
+            baseAngle: Math.PI * 0.5, swingAmp: 0.86, swingFreq: 4.0,
+            bandWidth: 18 * mapScale, color: "#e11d48", accent2: "#fde047",
+            label: "⚠ MIRAGE 17/16", warnDur: pWarn * 0.9, activeDur: 0.66
+          });
+        }
+        if (beatStep % 3 === 0) {
+          const n = Math.max(3, Math.min(9, bCnt(5.0)));
+          for (let i = 0; i < n; i++) {
+            const a = (i * Math.PI * 2) / n + beatStep * 0.34;
+            oneMinBullets.push({
+              x: cx, y: cy, vx: Math.cos(a) * 184 * speedMult, vy: Math.sin(a) * 184 * speedMult,
+              radius: 13.6 * bulletSizeMult, color: (i % 2 === 0) ? "#e11d48" : "#f59e0b", glow: "#ffffff",
+              shape: (i % 2 === 0) ? "strobePrism" : "mirageOrb", rot: a, rotSpeed: 3.4,
+              warnTimer: 0.13, warnMax: 0.13, spawnGrace: 0.14, life: 3.8,
+              isPendCustom: true, isMirageGhost: true, ghostPhase: i * 0.9
+            });
+          }
+        }
+        break;
+      }
+      case 9: { // 60.8-64.0s: FINAL RESYNC STROBE FINALE!
+        if (beatStep === 2 || beatStep === 14) {
+          pushPendArm({
+            kind: "contraPair", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.50,
+            baseAngle: 0, swingAmp: 1.0, swingFreq: 3.8,
+            bandWidth: 18 * mapScale, color: "#fbbf24", accent2: "#ef4444",
+            label: "⚠ FINAL RESYNC", warnDur: pWarn * 0.88, activeDur: 0.70
+          });
+        }
+        if (beatStep % 3 === 0) {
+          const finCols = ["#fbbf24", "#ef4444", "#ffffff", "#22d3ee"];
+          const finShps = ["strobePrism", "impostorBob", "syncRing", "tickSpark"];
+          const finN = Math.max(4, Math.min(10, bCnt(5.6)));
+          for (let i = 0; i < finN; i++) {
+            const a = (i * Math.PI * 2) / finN + beatStep * 0.38;
+            oneMinBullets.push({
+              x: cx + Math.cos(a) * 18 * mapScale, y: cy + Math.sin(a) * 18 * mapScale,
+              vx: Math.cos(a) * 196 * speedMult, vy: Math.sin(a) * 196 * speedMult,
+              radius: 14.0 * bulletSizeMult, color: finCols[i % 4], glow: "#fde047",
+              shape: finShps[i % 4], rot: a, rotSpeed: 3.0,
+              warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 3.8,
+              isPendCustom: true, isPhaseDrift1716: (i % 4 === 1), isMirageGhost: (i % 2 === 0), ghostPhase: i
+            });
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  function updatePendCustomBullet(b, dt, arenaW, arenaH, cx, cy) {
+    let effVx = b.vx, effVy = b.vy;
+    if (b.isPhaseDrift1716) {
+      const surge = 1.0 + 0.16 * Math.max(0, Math.sin(oneMinPlayTime * 15.0));
+      effVx *= surge;
+      effVy *= surge;
+    }
+    if (b.isCounterPhase) {
+      b.flipTimer = (b.flipTimer || 0.65) - dt;
+      if (b.flipTimer <= 0) {
+        b.flipTimer = 0.65;
+        b.pendPhase = (b.pendPhase || 0) + Math.PI;
+      }
+    }
+    if (b.isPendSwing || b.isCounterPhase) {
+      b.pendPhase = (b.pendPhase || 0) + (b.pendFreq || 4.5) * dt;
+      const spd = Math.max(1, Math.hypot(b.vx, b.vy));
+      const px = -b.vy / spd, py = b.vx / spd;
+      const sway = Math.sin(b.pendPhase) * (b.pendAmp || 45);
+      effVx += px * sway;
+      effVy += py * sway;
+    }
+    if (b.isMirageGhost) {
+      b.ghostPhase = (b.ghostPhase || 0) + dt * 9.5;
+    }
+    b.x += effVx * dt;
+    b.y += effVy * dt;
+  }
+
+  function updatePendEntities(dt, arenaW, arenaH, mapScale, speedMult, bulletSizeMult) {
+    const hasHead = Boolean(worm && worm.body && worm.body[0]);
+    const hx = hasHead ? (worm.body[0].x + 0.5) * gridSize : arenaW / 2;
+    const hy = hasHead ? (worm.body[0].y + 0.5) * gridSize : arenaH / 2;
+    const isDashingOrInv = (oneMinDashTimer > 0 || dashPunchTimer > 0 || oneMinInvincibleTimer > 0);
+    const cfg = ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal;
+    const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < 1.5);
+    oneMinPendBeatPulse = Math.max(0, (oneMinPendBeatPulse || 0) - dt * 5.2);
+    oneMinPendPhaseFlip = Math.max(0, (oneMinPendPhaseFlip || 0) - dt * 3.0);
+
+    // 150 BPM Beat Grid
+    if (typeof PENDULUM_BEAT_TIMES !== "undefined") {
+      let latestIdx = -1;
+      for (let k = 0; k < PENDULUM_BEAT_TIMES.length; k++) {
+        if (oneMinPlayTime >= PENDULUM_BEAT_TIMES[k]) latestIdx = k;
+      }
+      if (latestIdx !== -1 && latestIdx > oneMinPendBeatIdx) {
+        oneMinPendBeatIdx = latestIdx;
+        oneMinPendBeatPulse = 1.0;
+        const isDownbeat = (latestIdx % 4 === 0);
+        if (isDownbeat && (oneMinStageIdx === 2 || oneMinStageIdx === 6 || oneMinStageIdx === 7 || oneMinStageIdx === 9)) {
+          oneMinPendPhaseFlip = 1.0;
+        }
+        oneMinScreenFlash = Math.max(oneMinScreenFlash, isDownbeat ? 0.22 : 0.08);
+        if (!isInitialGrace) {
+          const pad = 16 * mapScale;
+          const st = PENDULUM_99_STAGES[oneMinStageIdx] || PENDULUM_99_STAGES[0];
+          const pShp = ["pendBob", "pendBob", "tickSpark", "phasePetal", "phasePetal", "mirageOrb", "impostorBob", "syncRing", "strobePrism", "strobePrism"][oneMinStageIdx] || "pendBob";
+          const dScale = (cfg.densityMult || 0.85) * Math.pow(Math.max(1.0, mapScale), 0.52);
+          if (oneMinStageIdx >= 5 || latestIdx % 2 === 0) {
+            const cnt = Math.max(1, Math.min(6, Math.round((isDownbeat ? 3.2 : 2.1) * dScale)));
+            for (let j = 0; j < cnt; j++) {
+              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.09 + (j / (cnt - 1)) * 0.82);
+              const fromLeft = ((latestIdx + j) % 2 === 0);
+              oneMinBullets.push({
+                x: fromLeft ? pad : arenaW - pad, y: sy,
+                vx: (fromLeft ? 1 : -1) * (isDownbeat ? 186 : 162) * speedMult,
+                vy: (j % 2 === 0 ? 1 : -1) * 16 * speedMult,
+                radius: 12.6 * bulletSizeMult,
+                color: (j % 2 === 0) ? st.color : st.accent2, glow: "#ffffff",
+                shape: pShp, rot: 0, rotSpeed: 1.5,
+                warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // 1. Update Pendulum Arms
+    for (let i = oneMinPendArms.length - 1; i >= 0; i--) {
+      const arm = oneMinPendArms[i];
+      arm.phase += dt * arm.swingFreq;
+      arm.angle = arm.baseAngle + Math.sin(arm.phase) * arm.swingAmp;
+      if (arm.state === "warning") {
+        arm.warnTimer -= dt;
+        if (arm.warnTimer <= 0) {
+          arm.state = "active";
+          spawnOneMinGrazeSpark(arm.ox, arm.oy, arm.color, 4);
+        }
+      } else if (arm.state === "active") {
+        arm.activeTimer -= dt;
+        if (hasHead && !arm.hitPlayer) {
+          const hitTol = arm.bandWidth * 0.56 + 4 * mapScale;
+          let hit = false;
+          if (arm.kind === "illusionBar") {
+            hit = distToSegment({ x: hx, y: hy }, { x: arm.ox, y: arm.oy }, { x: arm.ox + arm.length, y: arm.oy }) <= hitTol;
+          } else if (arm.kind === "contraPair") {
+            const x2 = arm.ox + Math.cos(arm.angle) * arm.length, y2 = arm.oy + Math.sin(arm.angle) * arm.length;
+            const x3 = arm.ox - Math.cos(arm.angle) * arm.length, y3 = arm.oy - Math.sin(arm.angle) * arm.length;
+            hit = distToSegment({ x: hx, y: hy }, { x: x3, y: y3 }, { x: x2, y: y2 }) <= hitTol;
+          } else if (arm.kind === "triArm") {
+            for (let k = 0; k < 3; k++) {
+              const a = arm.phase + k * ((Math.PI * 2) / 3);
+              const ex = arm.ox + Math.cos(a) * arm.length, ey = arm.oy + Math.sin(a) * arm.length;
+              if (distToSegment({ x: hx, y: hy }, { x: arm.ox, y: arm.oy }, { x: ex, y: ey }) <= hitTol) { hit = true; break; }
+            }
+          } else {
+            const ex = arm.ox + Math.cos(arm.angle) * arm.length, ey = arm.oy + Math.sin(arm.angle) * arm.length;
+            hit = distToSegment({ x: hx, y: hy }, { x: arm.ox, y: arm.oy }, { x: ex, y: ey }) <= hitTol;
+          }
+          if (hit) {
+            arm.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, arm.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (arm.activeTimer <= 0) arm.state = "fading";
+      } else {
+        arm.fadeTimer -= dt;
+        if (arm.fadeTimer <= 0) oneMinPendArms.splice(i, 1);
+      }
+    }
+
+    // 2. Update Pendulum Rings (syncNode, decoyHalo, irisSpotlight, cornerPendTrap)
+    for (let i = oneMinPendRings.length - 1; i >= 0; i--) {
+      const rg = oneMinPendRings[i];
+      if (rg.state === "warning") {
+        rg.warnTimer -= dt;
+        if (rg.warnTimer <= 0) {
+          rg.state = "active";
+          rg.curRadius = rg.radius;
+        }
+      } else if (rg.state === "active") {
+        rg.activeTimer -= dt;
+        const frac = 1 - Math.max(0, rg.activeTimer) / Math.max(0.05, rg.activeMax);
+        rg.curRadius = rg.radius + (rg.maxRadius - rg.radius) * frac;
+        if (!rg.burstFired && rg.burstCount > 0) {
+          rg.burstFired = true;
+          for (let k = 0; k < rg.burstCount; k++) {
+            const a = (k * Math.PI * 2) / rg.burstCount + oneMinPlayTime;
+            oneMinBullets.push({
+              x: rg.x, y: rg.y, vx: Math.cos(a) * rg.burstSpd, vy: Math.sin(a) * rg.burstSpd,
+              radius: rg.burstRadius, color: rg.color, glow: rg.accent2,
+              shape: rg.burstShape, rot: a, rotSpeed: 2.0,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.6
+            });
+          }
+        }
+        if (hasHead && !rg.hitPlayer) {
+          if (Math.hypot(hx - rg.x, hy - rg.y) <= rg.curRadius * 0.85 + 3.5 * mapScale) {
+            rg.hitPlayer = true;
+            if (isDashingOrInv) spawnOneMinGrazeSpark(hx, hy, rg.color, 5);
+            else oneMinTakeDamage();
+          }
+        }
+        if (rg.activeTimer <= 0) rg.state = "fading";
+      } else {
+        rg.fadeTimer -= dt;
+        if (rg.fadeTimer <= 0) oneMinPendRings.splice(i, 1);
+      }
+    }
+  }
+
+  // =========================================================================
   // HAZARD GENERATION (FAST BEAT DISPATCHER & STAR EXPLODES PATTERNS)
   // Saws, Diamonds, Shurikens, Lasers with Chevrons, Neutrino Darts, Whirlpool
   // =========================================================================
@@ -77267,6 +77925,35 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         }
         break;
       }
+      case "pendulum99": {
+        // LV11: 4-Corner Swinging Metronome Traps ("cornerPendTrap") & Red Impostor Corner Arcs ("impostorArc")
+        if (!phaseB) {
+          const trR = 46 * hazardSizeScale;
+          corners.forEach((pt, c) => {
+            pushPendRing({
+              kind: "cornerPendTrap",
+              x: pt[0] + (c % 2 === 0 ? trR * 0.75 : -trR * 0.75),
+              y: pt[1] + (c < 2 ? trR * 0.75 : -trR * 0.75),
+              radius: trR * 0.65, maxRadius: trR * 1.45,
+              color: (c === 1) ? "#ef4444" : "#fbbf24", accent2: "#ffffff",
+              label: (c === 1) ? "17/16" : "⏱", warnDur: cWarn + 0.06, activeDur: 0.60 * durScale
+            });
+          });
+        } else {
+          corners.forEach((pt, c) => {
+            const baseA = [Math.PI * 0.25, Math.PI * 0.75, -Math.PI * 0.25, -Math.PI * 0.75][c];
+            pushPendArm({
+              kind: "impostorArc", ox: pt[0], oy: pt[1],
+              length: Math.min(arenaW, arenaH) * 0.34,
+              baseAngle: baseA, swingAmp: 0.45, swingFreq: 4.0, phase: c * Math.PI * 0.5,
+              bandWidth: Math.max(12, 14 * hazardSizeScale),
+              color: (c % 2 === 0) ? "#ef4444" : "#fbbf24", accent2: "#ffffff",
+              label: "⚠ 17/16", warnDur: cWarn + 0.08, activeDur: 0.54 * durScale
+            });
+          });
+        }
+        break;
+      }
     }
   }
 
@@ -77341,6 +78028,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
     if (oneMinLevel === "synth4waves") {
       return spawnSynthStageAttack(stageIdx, beatStep, arenaW, arenaH, {
+        cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
+      });
+    }
+    if (oneMinLevel === "pendulum99") {
+      return spawnPendStageAttack(stageIdx, beatStep, arenaW, arenaH, {
         cfg, mapScale, bulletSizeMult, countScale, countMult, laserWidthBase, speedMult, cx, cy
       });
     }
@@ -78418,10 +79110,11 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           screenShake = Math.max(screenShake, (oneMinStageIdx === 4 || oneMinStageIdx === 8) ? 24 : 13);
         }
       }
-      if ((oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves") && oneMinStageIdx !== oneMinZombieStageTracker) {
+      if ((oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves" || oneMinLevel === "pendulum99") && oneMinStageIdx !== oneMinZombieStageTracker) {
         oneMinZombieStageTracker = oneMinStageIdx;
         if (oneMinLevel === "volcano" && oneMinStageIdx === 9) oneMinVolcanoShattered = true;
         if (oneMinLevel === "synth4waves") oneMinSynthJumpFlash = 1.0;
+        if (oneMinLevel === "pendulum99") oneMinPendPhaseFlip = 1.0;
         oneMinScreenFlash = Math.max(oneMinScreenFlash, (oneMinStageIdx === 9 || (oneMinLevel === "hardmath" && oneMinStageIdx === 3)) ? 0.72 : 0.34);
         screenShake = Math.max(screenShake, oneMinStageIdx >= 7 ? 24 : 12);
       }
@@ -78429,7 +79122,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       const currentX = oneMinStageProgress * 4;
       const beatStep = Math.min(31, Math.floor(currentX * 8));
       const attackBeatKey = oneMinStageIdx * 32 + beatStep;
-      const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < ((oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves") ? 1.5 : 3.0));
+      const isInitialGrace = (!oneMinMoving && oneMinStageIdx === 0 && oneMinPlayTime < ((oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves" || oneMinLevel === "pendulum99") ? 1.5 : 3.0));
       if (attackBeatKey !== oneMinLastBeatStep && !isInitialGrace) {
         oneMinLastBeatStep = attackBeatKey;
         try {
@@ -78466,6 +79159,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       } else if (oneMinLevel === "synth4waves") {
         const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
         updateSynthEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
+      } else if (oneMinLevel === "pendulum99") {
+        const diffSpdMult = (ONE_MIN_DIFF_CONFIG[oneMinDifficulty] || ONE_MIN_DIFF_CONFIG.normal).spdMult;
+        updatePendEntities(dt, arenaW, arenaH, mapScale, diffSpdMult * mapScale, bulletSizeMult);
       }
 
       // Đảm bảo giun không bị kẹt ngoài ranh giới khi tường đấu trường thu hẹp ở Màn 8-9
@@ -78587,6 +79283,14 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinSynthBeatIdx = -1;
         oneMinSynthBeatPulse = 0;
         oneMinSynthJumpFlash = 0;
+    oneMinPendArms = [];
+    oneMinPendRings = [];
+    oneMinPendBeatIdx = -1;
+    oneMinPendBeatPulse = 0;
+    oneMinPendSyncR = 1.0;
+    oneMinPendPhaseFlip = 0;
+    oneMinPendRevealActive = false;
+    oneMinPendStrobeMode = 0;
         oneMinWallContractFrac = 0;
         oneMinVictoryCore = {
           x: cx,
@@ -78597,7 +79301,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         oneMinScreenFlash = 0.8;
         screenShake = 24;
         playSound("powerup");
-        if (oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath" && oneMinLevel !== "synth4waves") {
+        if (oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath" && oneMinLevel !== "synth4waves" && oneMinLevel !== "pendulum99") {
           oneMinFloatingBanners.push({
             text: (oneMinLevel === "alien") ? "🛸 CHẠM LÕI TÍN HIỆU 1420 MHZ! 👽" : ((oneMinLevel === "zombie") ? "🧪 CHẠM LÕI GIẢI ĐỘC WARD 67! ☣" : ((oneMinLevel === "plague") ? "🕯 CHẠM LÕI KHÁNG THỂ NHÂN LOẠI! ☠" : ((oneMinLevel === "flight") ? "✈️ CHẠM HỘP ĐEN 37.5 KHZ (D₅)! 📡" : ((oneMinLevel === "animals") ? "🦈 CHẠM CÚP XẾP HẠNG TỬ THẦN #0! 🏆" : "🌟 CHẠM LÕI CHIẾN THẮNG! 🌟")))),
             color: (oneMinLevel === "alien") ? "#00ffa3" : ((oneMinLevel === "zombie") ? "#ff1744" : ((oneMinLevel === "plague") ? "#facc15" : ((oneMinLevel === "flight") ? "#ff6b00" : ((oneMinLevel === "animals") ? "#ef4444" : "#00e5ff")))),
@@ -79267,6 +79971,10 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else if (b.isSynthCustom) {
         updateSynthCustomBullet(b, dt, arenaW, arenaH, cx, cy);
+        b.life -= dt;
+        if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
+      } else if (b.isPendCustom) {
+        updatePendCustomBullet(b, dt, arenaW, arenaH, cx, cy);
         b.life -= dt;
         if (b.spawnGrace && b.spawnGrace > 0) b.spawnGrace -= dt;
       } else {
@@ -84121,6 +84829,221 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     targetCtx.restore();
   }
 
+  // =========================================================================
+  // LEVEL 11 VISUALS: "PENDULUM-99" (9×11 OPTICAL ILLUSION MATRIX & 17/16 REVEAL)
+  // =========================================================================
+  function isPendLightPhase() {
+    if (oneMinLevel !== "pendulum99" || oneMinState === "countdown") return false;
+    if (oneMinStageIdx === 0 || oneMinStageIdx === 1 || oneMinStageIdx === 7 || oneMinStageIdx === 8) return true;
+    if (oneMinStageIdx === 9) return oneMinPendStrobeMode === 1;
+    return false;
+  }
+
+  function drawPendArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    const isLight = isPendLightPhase();
+    const bp = oneMinPendBeatPulse || 0;
+    const pf = oneMinPendPhaseFlip || 0;
+    const t = oneMinPlayTime || 0;
+    targetCtx.save();
+
+    // 1. Live 9×11 = 99 Pendulums Optical Illusion Matrix
+    if (!isGfxUltraLow) {
+      const rowsN = 9, colsN = 11;
+      const cellW = (gw * 0.86) / colsN;
+      const cellH = (gh * 0.72) / rowsN;
+      const x0 = gw * 0.07 + cellW * 0.5;
+      const y0 = gh * 0.14 + cellH * 0.5;
+      const rodLen = Math.min(cellW, cellH) * 0.42;
+      const baseOmega = Math.PI * 2.5; // 150 BPM phase rate
+
+      for (let r = 0; r < rowsN; r++) {
+        for (let c = 0; c < colsN; c++) {
+          const isImpostor = (r === oneMinPendImpostorRow && c === oneMinPendImpostorCol);
+          const idx = r * colsN + c;
+          let phase = baseOmega * t;
+          let bobColor = isLight ? "rgba(24, 24, 27, 0.24)" : "rgba(226, 232, 240, 0.18)";
+          let rodColor = isLight ? "rgba(24, 24, 27, 0.14)" : "rgba(226, 232, 240, 0.10)";
+          let haloAlpha = 0;
+
+          if (oneMinStageIdx === 1) {
+            phase += (r * 0.22 + c * 0.18) * (isImpostor ? 1.0625 : 1.0);
+          } else if (oneMinStageIdx === 2) {
+            phase += (r * 0.32 + c * 0.24);
+            const nearTick = Math.abs(Math.sin(phase)) > 0.90;
+            if (nearTick) {
+              bobColor = "rgba(251, 191, 36, 0.55)";
+              haloAlpha = 0.24;
+            }
+          } else if (oneMinStageIdx === 3) {
+            phase += ((r + c) % 2 === 0 ? 0 : Math.PI);
+            bobColor = ((r + c) % 2 === 0) ? "rgba(249, 115, 22, 0.38)" : "rgba(56, 189, 248, 0.38)";
+          } else if (oneMinStageIdx === 4) {
+            const grp = idx % 3;
+            phase += grp * ((Math.PI * 2) / 3);
+            bobColor = grp === 0 ? "rgba(251, 191, 36, 0.42)" : (grp === 1 ? "rgba(34, 211, 238, 0.42)" : "rgba(192, 132, 252, 0.42)");
+          } else if (oneMinStageIdx === 5) {
+            phase += Math.sin(t * 2.2 + idx * 0.12) * 1.4;
+            haloAlpha = Math.abs(Math.cos(phase)) * 0.18;
+          }
+
+          if (isImpostor && oneMinStageIdx >= 6) {
+            phase = baseOmega * t * (17 / 16);
+            bobColor = "rgba(239, 68, 68, 0.92)";
+            rodColor = "rgba(239, 68, 68, 0.65)";
+            haloAlpha = 0.42 + bp * 0.25;
+          }
+
+          const px = x0 + c * cellW;
+          const py = y0 + r * cellH;
+          const ang = Math.sin(phase) * 0.68;
+          const bx = px + Math.sin(ang) * rodLen;
+          const by = py + Math.cos(ang) * rodLen;
+
+          if (!isGfxLow && haloAlpha > 0.05) {
+            targetCtx.fillStyle = (isImpostor && oneMinStageIdx >= 6) ? `rgba(239, 68, 68, ${haloAlpha.toFixed(3)})` : `rgba(251, 191, 36, ${haloAlpha.toFixed(3)})`;
+            targetCtx.beginPath();
+            targetCtx.arc(bx, by, Math.max(4, rodLen * 0.48), 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+
+          targetCtx.strokeStyle = rodColor;
+          targetCtx.lineWidth = Math.max(0.8, 1.1 * uiScale);
+          targetCtx.beginPath();
+          targetCtx.moveTo(px, py);
+          targetCtx.lineTo(bx, by);
+          targetCtx.stroke();
+
+          targetCtx.fillStyle = bobColor;
+          targetCtx.beginPath();
+          targetCtx.arc(bx, by, Math.max(2.0, 2.8 * uiScale), 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+
+      // 2. Stage 6 Blackout Iris Spotlight Reveal on 1 Red Impostor!
+      if (oneMinStageIdx === 6) {
+        const rx = x0 + oneMinPendImpostorCol * cellW;
+        const ry = y0 + oneMinPendImpostorRow * cellH;
+        targetCtx.strokeStyle = "#ef4444";
+        targetCtx.lineWidth = (2.6 + bp * 2.0) * uiScale;
+        targetCtx.beginPath();
+        targetCtx.arc(rx, ry, (34 + bp * 8) * uiScale, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+
+      // 3. Hypnotic Concentric Optical Moiré Aura (centered subtle pulse)
+      const ringR = Math.min(gw, gh) * (0.20 + bp * 0.04);
+      targetCtx.strokeStyle = isLight ? "rgba(24, 24, 27, 0.08)" : "rgba(251, 191, 36, 0.10)";
+      targetCtx.lineWidth = 1.6 * uiScale;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, ringR, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = isLight ? "rgba(220, 38, 38, 0.10)" : "rgba(239, 68, 68, 0.12)";
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, ringR * (0.68 + pf * 0.08), 0, Math.PI * 2);
+      targetCtx.stroke();
+
+      // 4. Bottom-left Phase Coherence Dial R(t) (homage to Kuramoto circle!)
+      const dialX = 48 * uiScale, dialY = gh - 46 * uiScale, dialR = 20 * uiScale;
+      targetCtx.strokeStyle = isLight ? "rgba(24, 24, 27, 0.35)" : "rgba(251, 191, 36, 0.42)";
+      targetCtx.lineWidth = 1.8 * uiScale;
+      targetCtx.beginPath();
+      targetCtx.arc(dialX, dialY, dialR, 0, Math.PI * 2);
+      targetCtx.stroke();
+      const dAng = baseOmega * t;
+      targetCtx.strokeStyle = (oneMinStageIdx >= 6) ? "#ef4444" : "#f59e0b";
+      targetCtx.lineWidth = 2.0 * uiScale;
+      targetCtx.beginPath();
+      targetCtx.moveTo(dialX, dialY);
+      targetCtx.lineTo(dialX + Math.cos(dAng) * dialR * oneMinPendSyncR, dialY + Math.sin(dAng) * dialR * oneMinPendSyncR);
+      targetCtx.stroke();
+    }
+
+    // Outer Frame
+    targetCtx.strokeStyle = pf > 0.2 ? "rgba(239, 68, 68, 0.65)" : (isLight ? "rgba(24, 24, 27, 0.28)" : "rgba(251, 191, 36, 0.28)");
+    targetCtx.lineWidth = (4 + pf * 3) * uiScale;
+    targetCtx.strokeRect(4 * uiScale, 4 * uiScale, gw - 8 * uiScale, gh - 8 * uiScale);
+    targetCtx.restore();
+  }
+
+  function drawPendHazards(targetCtx, gw, gh, uiScale, _unused, isGfxUltraLow, isGfxLow, isGfxHigh) {
+    targetCtx.save();
+
+    // 1. Swinging Pendulum Arms & Illusion Scan Bars
+    oneMinPendArms.forEach(arm => {
+      targetCtx.save();
+      const isWarn = (arm.state === "warning");
+      const isActive = (arm.state === "active");
+      const wFrac = 1 - Math.max(0, arm.warnTimer / Math.max(0.1, arm.warnMax));
+
+      const drawSeg = (x1, y1, x2, y2, lbl) => {
+        if (isWarn) {
+          drawBigSweepWarning(targetCtx, x1, y1, x2, y2, Math.max(20 * uiScale, arm.bandWidth * 1.35), arm.color, wFrac, uiScale, lbl);
+        } else {
+          targetCtx.lineCap = "round";
+          targetCtx.strokeStyle = arm.color;
+          targetCtx.globalAlpha = isActive ? 0.92 : 0.22;
+          targetCtx.lineWidth = arm.bandWidth;
+          targetCtx.beginPath();
+          targetCtx.moveTo(x1, y1);
+          targetCtx.lineTo(x2, y2);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = arm.accent2 || "#ffffff";
+          targetCtx.lineWidth = Math.max(2, arm.bandWidth * 0.30);
+          targetCtx.stroke();
+          targetCtx.fillStyle = arm.color;
+          targetCtx.beginPath();
+          targetCtx.arc(x2, y2, arm.bandWidth * 0.85, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      };
+
+      if (arm.kind === "illusionBar") {
+        drawSeg(arm.ox, arm.oy, arm.ox + arm.length, arm.oy, arm.label || "⚠ 17 VS 16");
+      } else if (arm.kind === "contraPair") {
+        const x2 = arm.ox + Math.cos(arm.angle) * arm.length, y2 = arm.oy + Math.sin(arm.angle) * arm.length;
+        const x3 = arm.ox - Math.cos(arm.angle) * arm.length, y3 = arm.oy - Math.sin(arm.angle) * arm.length;
+        drawSeg(x3, y3, x2, y2, arm.label || "⚠ 180°");
+      } else if (arm.kind === "triArm") {
+        for (let k = 0; k < 3; k++) {
+          const a = arm.phase + k * ((Math.PI * 2) / 3);
+          drawSeg(arm.ox, arm.oy, arm.ox + Math.cos(a) * arm.length, arm.oy + Math.sin(a) * arm.length, k === 0 ? arm.label : "");
+        }
+      } else {
+        drawSeg(arm.ox, arm.oy, arm.ox + Math.cos(arm.angle) * arm.length, arm.oy + Math.sin(arm.angle) * arm.length, arm.label || "⚠ PENDULUM");
+      }
+      targetCtx.restore();
+    });
+
+    // 2. Optical Rings (syncNode, decoyHalo, irisSpotlight, cornerPendTrap)
+    oneMinPendRings.forEach(rg => {
+      targetCtx.save();
+      const isWarn = (rg.state === "warning");
+      const isActive = (rg.state === "active");
+      const wFrac = 1 - Math.max(0, rg.warnTimer / Math.max(0.1, rg.warnMax));
+      const r = Math.max(6, isWarn ? rg.radius * (0.85 + wFrac * 0.2) : (rg.curRadius || rg.radius));
+      targetCtx.fillStyle = isWarn ? "rgba(251, 191, 36, 0.16)" : (isActive ? "rgba(239, 68, 68, 0.28)" : "rgba(251, 191, 36, 0.10)");
+      targetCtx.beginPath();
+      targetCtx.arc(rg.x, rg.y, r, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.strokeStyle = isActive ? rg.accent2 : rg.color;
+      targetCtx.lineWidth = (isWarn ? 2.2 : 3.0) * uiScale;
+      if (isWarn) targetCtx.setLineDash([6 * uiScale, 4 * uiScale]);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+      if (isWarn && rg.label) {
+        targetCtx.fillStyle = rg.color;
+        targetCtx.font = `900 ${Math.round(10 * uiScale)}px monospace`;
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText(rg.label, rg.x, rg.y);
+      }
+      targetCtx.restore();
+    });
+
+    targetCtx.restore();
+  }
+
   function drawOneMinWorld(targetCtx) {
     const gw = cols * gridSize;
     const gh = rows * gridSize;
@@ -84139,12 +85062,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const isGfxHigh = (graphicsQuality === "high" || (!isGfxLow && !isGfxMedium));
 
     // 1. Deep Space Observatory / Hospital Quarantine ICU / Specimen Studio Background + Beat Ambient Pulse
-    const isLightMath = (oneMinLevel === "hardmath" && oneMinStageIdx === 3 && oneMinState !== "countdown");
-    const levelBpmMap = { star: 130, alien: 143, zombie: 143, plague: 120, flight: 143, animals: 128, magnet: 128, volcano: 143, hardmath: 150, synth4waves: 145 };
+    const isLightMath = ((oneMinLevel === "hardmath" && oneMinStageIdx === 3 && oneMinState !== "countdown") || isPendLightPhase());
+    const levelBpmMap = { star: 130, alien: 143, zombie: 143, plague: 120, flight: 143, animals: 128, magnet: 128, volcano: 143, hardmath: 150, synth4waves: 145, pendulum99: 150 };
     const beatHz = (levelBpmMap[oneMinLevel] || 130) / 60;
     const beatPulse = (oneMinState === "playing") ? Math.pow(Math.max(0, 1 - ((oneMinPlayTime * beatHz) % 1)), 2.5) : 0;
     if (isGfxUltraLow) {
-      targetCtx.fillStyle = isLightMath ? "#f1f5f9" : ((oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : ((oneMinLevel === "magnet") ? "#040d0a" : ((oneMinLevel === "volcano") ? "#120806" : ((oneMinLevel === "hardmath") ? "#070412" : ((oneMinLevel === "synth4waves") ? "#0c0a09" : "#05020a")))))))));
+      targetCtx.fillStyle = isLightMath ? (oneMinLevel === "pendulum99" ? "#faf6ef" : "#f1f5f9") : ((oneMinLevel === "alien") ? "#020b09" : ((oneMinLevel === "zombie") ? "#080306" : ((oneMinLevel === "plague") ? "#070406" : ((oneMinLevel === "flight") ? "#020817" : ((oneMinLevel === "animals") ? "#06070c" : ((oneMinLevel === "magnet") ? "#040d0a" : ((oneMinLevel === "volcano") ? "#120806" : ((oneMinLevel === "hardmath") ? "#070412" : ((oneMinLevel === "synth4waves") ? "#0c0a09" : ((oneMinLevel === "pendulum99") ? "#0b090c" : "#05020a"))))))))));
       targetCtx.fillRect(0, 0, gw, gh);
     } else {
       const bgGrad = targetCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(gw, gh) * 0.75);
@@ -84188,6 +85111,17 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         bgGrad.addColorStop(0, beatPulse > 0.46 ? "#14343e" : synInner);
         bgGrad.addColorStop(0.58, "#0c0a09");
         bgGrad.addColorStop(1.0, "#040302");
+      } else if (oneMinLevel === "pendulum99") {
+        if (isPendLightPhase()) {
+          bgGrad.addColorStop(0, "#fffaf0");
+          bgGrad.addColorStop(0.68, "#f7eedb");
+          bgGrad.addColorStop(1.0, "#e7d8bc");
+        } else {
+          const pInner = oneMinStageIdx === 6 ? "#160303" : (oneMinStageIdx === 4 ? "#1c1028" : "#1f1508");
+          bgGrad.addColorStop(0, beatPulse > 0.48 ? "#2d1f0a" : pInner);
+          bgGrad.addColorStop(0.58, "#090910");
+          bgGrad.addColorStop(1.0, "#030305");
+        }
       } else if (oneMinLevel === "plague") {
         const eraInner = ["#1a0826", "#1c1f06", "#280307", "#1e0a15", "#041c2c", "#05221e", "#241105", "#240709", "#1f1804", "#08080c"][oneMinStageIdx] || "#1a0408";
         bgGrad.addColorStop(0, eraInner);
@@ -84285,6 +85219,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawHardmathArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "synth4waves") {
       drawSynthArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "pendulum99") {
+      drawPendArenaBackdrop(targetCtx, cx, cy, gw, gh, starScale, uiScale, stage, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (!isGfxUltraLow) {
       targetCtx.save();
       targetCtx.strokeStyle = "rgba(0, 229, 255, 0.04)";
@@ -84314,7 +85250,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawAlienInvasionCenter(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "zombie") {
       drawZombiePatientCenter(targetCtx, cx, cy, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
-    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath" && oneMinLevel !== "synth4waves") {
+    } else if (oneMinLevel !== "plague" && oneMinLevel !== "flight" && oneMinLevel !== "animals" && oneMinLevel !== "magnet" && oneMinLevel !== "volcano" && oneMinLevel !== "hardmath" && oneMinLevel !== "synth4waves" && oneMinLevel !== "pendulum99") {
       drawOneMinEvolvingStar(targetCtx, cx, cy, gw, gh, starScale, oneMinStageIdx, oneMinStageProgress, oneMinPlayTime, pulseT, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
@@ -84334,6 +85270,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       drawHardmathHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     } else if (oneMinLevel === "synth4waves") {
       drawSynthHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
+    } else if (oneMinLevel === "pendulum99") {
+      drawPendHazards(targetCtx, gw, gh, uiScale, uiScale, isGfxUltraLow, isGfxLow, isGfxHigh);
     }
 
     // 4. Oscilloscope / ECG Monitor Wave in background (razor-crisp behind bullets)
@@ -86028,6 +86966,112 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           targetCtx.stroke();
           break;
         }
+        case "pendBob": {
+          // 🕰️ Brass/Black Metronome Pendulum Bob (Lv11 PENDULUM-99)
+          targetCtx.strokeStyle = b.glow || "#f59e0b";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.1);
+          targetCtx.lineTo(0, 0);
+          targetCtx.stroke();
+          targetCtx.fillStyle = b.color;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2, r * 0.88), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "impostorBob": {
+          // 🔴 Red 17/16 Impostor Bob with Target Ring (Lv11 PENDULUM-99)
+          targetCtx.fillStyle = "#ef4444";
+          targetCtx.strokeStyle = "#fde047";
+          targetCtx.lineWidth = 1.8;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.2, r * 0.82), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.1;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(3.2, r * 1.28), 0, Math.PI * 2);
+          targetCtx.stroke();
+          break;
+        }
+        case "tickSpark": {
+          // ✨ Golden 4-Point Tick Flare (Lv11 PENDULUM-99)
+          targetCtx.fillStyle = b.color;
+          targetCtx.beginPath();
+          for (let k = 0; k < 4; k++) {
+            const a = (k * Math.PI) / 2;
+            targetCtx.lineTo(Math.cos(a) * r * 1.28, Math.sin(a) * r * 1.28);
+            targetCtx.lineTo(Math.cos(a + Math.PI / 4) * r * 0.36, Math.sin(a + Math.PI / 4) * r * 0.36);
+          }
+          targetCtx.closePath();
+          targetCtx.fill();
+          break;
+        }
+        case "phasePetal": {
+          // 🌀 Tri-Phase Rotating Petal (Lv11 PENDULUM-99)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#ffffff";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.25);
+          targetCtx.quadraticCurveTo(r * 0.95, -r * 0.1, 0, r * 1.05);
+          targetCtx.quadraticCurveTo(-r * 0.95, -r * 0.1, 0, -r * 1.25);
+          targetCtx.fill();
+          targetCtx.stroke();
+          break;
+        }
+        case "mirageOrb": {
+          // 👁️ Double-Vision Mirage Illusion Orb (Lv11 PENDULUM-99)
+          const gShift = Math.sin(b.ghostPhase || 0) * r * 0.45;
+          targetCtx.globalAlpha *= 0.48;
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 1.4;
+          targetCtx.beginPath();
+          targetCtx.arc(gShift, 0, Math.max(2, r * 0.95), 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.globalAlpha = 1.0;
+          targetCtx.fillStyle = b.color;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2, r * 0.65), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
+        case "syncRing": {
+          // ⭕ Concentric Kuramoto Sync Torus Ring (Lv11 PENDULUM-99)
+          targetCtx.strokeStyle = b.color;
+          targetCtx.lineWidth = 2.4;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.5, r * 0.95), 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = b.glow || "#fbbf24";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.5, r * 0.48), 0, Math.PI * 2);
+          targetCtx.stroke();
+          break;
+        }
+        case "strobePrism": {
+          // 💠 Op-Art Black/White/Gold Strobe Prism (Lv11 PENDULUM-99)
+          targetCtx.fillStyle = b.color;
+          targetCtx.strokeStyle = "#18181b";
+          targetCtx.lineWidth = 2.0;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, -r * 1.25);
+          targetCtx.lineTo(r * 0.95, 0);
+          targetCtx.lineTo(0, r * 1.25);
+          targetCtx.lineTo(-r * 0.95, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.6, r * 0.32), 0, Math.PI * 2);
+          targetCtx.fill();
+          break;
+        }
         case "nukeCore": {
           // Atomic Hazard & Apex Verdict Core Orb (dark frame + glowing hazard sectors)
           targetCtx.fillStyle = "#0f0704";
@@ -86424,8 +87468,8 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.font = `900 ${Math.round(15 * uiScale)}px sans-serif`;
       targetCtx.fillStyle = "#ffffff";
       targetCtx.textAlign = "center";
-      const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves");
-      const coreLabel = (oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : ((oneMinLevel === "magnet") ? "🦟 079-I 🧪" : ((oneMinLevel === "volcano") ? "🌋 35KM 🔥" : ((oneMinLevel === "hardmath") ? "Σ 2+7 ⚡" : ((oneMinLevel === "synth4waves") ? "🎛️ 4 WAVES ⚡" : "🌟 LÕI CHIẾN THẮNG 🌟"))))))));
+      const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves" || oneMinLevel === "pendulum99");
+      const coreLabel = (oneMinLevel === "alien") ? "👽 LÕI TÍN HIỆU 1420 MHZ 🛸" : ((oneMinLevel === "zombie") ? "🧪 LÕI GIẢI ĐỘC WARD 67 ☣" : ((oneMinLevel === "plague") ? "🕯 KHÁNG THỂ NHÂN LOẠI ☠" : ((oneMinLevel === "flight") ? "✈️ HỘP ĐEN 37.5 KHZ (D₅) 📡" : ((oneMinLevel === "animals") ? "🦈 CÚP XẾP HẠNG TỬ THẦN #0 🏆" : ((oneMinLevel === "magnet") ? "🦟 079-I 🧪" : ((oneMinLevel === "volcano") ? "🌋 35KM 🔥" : ((oneMinLevel === "hardmath") ? "Σ 2+7 ⚡" : ((oneMinLevel === "synth4waves") ? "🎛️ 4 WAVES ⚡" : ((oneMinLevel === "pendulum99") ? "🕰️ 17/16 ⚡" : "🌟 LÕI CHIẾN THẮNG 🌟")))))))));
       targetCtx.fillText(coreLabel, vc.x, vc.y - pulseR - 12 * uiScale);
       if (!isMinimalHud) {
         targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
@@ -86436,7 +87480,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     }
 
     // 14. 10 LED Stage Status Indicator Lamps (Bottom of Arena)
-    const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves");
+    const isMinimalHud = (oneMinLevel === "magnet" || oneMinLevel === "volcano" || oneMinLevel === "hardmath" || oneMinLevel === "synth4waves" || oneMinLevel === "pendulum99");
     const lampCount = 10;
     const lampGap = 5 * uiScale;
     const lampW = Math.min(46 * uiScale, (gw * 0.88) / lampCount - lampGap);
@@ -86445,7 +87489,7 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     const startLampX = (gw - totalLampsW) / 2;
     const lampY = gh - (padY + 18 * uiScale);
     const STAGE_TAGS = lvlCfg.stageTags || ["H", "He", "C", "Ne", "O", "Si", "Fe", "1.44M☉", "COLLAPSE", "SUPERNOVA"];
-    const lvlBeatPulseVal = (oneMinLevel === "magnet") ? (oneMinMagnetBeatPulse || 0) : ((oneMinLevel === "volcano") ? (oneMinVolcanoBeatPulse || 0) : ((oneMinLevel === "hardmath") ? (oneMinMathBeatPulse || 0) : ((oneMinLevel === "synth4waves") ? (oneMinSynthBeatPulse || 0) : 0)));
+    const lvlBeatPulseVal = (oneMinLevel === "magnet") ? (oneMinMagnetBeatPulse || 0) : ((oneMinLevel === "volcano") ? (oneMinVolcanoBeatPulse || 0) : ((oneMinLevel === "hardmath") ? (oneMinMathBeatPulse || 0) : ((oneMinLevel === "synth4waves") ? (oneMinSynthBeatPulse || 0) : ((oneMinLevel === "pendulum99") ? (oneMinPendBeatPulse || 0) : 0))));
 
     targetCtx.save();
     for (let i = 0; i < lampCount; i++) {
@@ -86582,6 +87626,9 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     } else if (oneMinLevel === "synth4waves") {
       targetCtx.fillStyle = stage.color || "#22d3ee";
       targetCtx.fillText(`🎛️ ${oneMinSynthKnob} · 145 BPM`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
+    } else if (oneMinLevel === "pendulum99") {
+      targetCtx.fillStyle = isLightMath ? "#b91c1c" : (stage.color || "#fbbf24");
+      targetCtx.fillText(oneMinPendRevealActive ? "🔴 17/16 · 150 BPM" : `🕰️ R=${oneMinPendSyncR.toFixed(2)} · 150 BPM`, gw - padX - 16 * uiScale, badgeY + badgeH + 28 * uiScale);
     }
 
     targetCtx.restore();
