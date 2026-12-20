@@ -20648,7 +20648,7 @@
           } catch (e) { }
         }
       }
-      if (!isMenuMode && gameBgm && gameBgm.paused && gameBgm.src) {
+      if (!isMenuMode && !(typeof isOneMinMode !== "undefined" && isOneMinMode) && gameBgm && gameBgm.paused && gameBgm.src) {
         try {
           const p = gameBgm.play();
           if (p && typeof p.catch === "function") p.catch(() => { });
@@ -21153,6 +21153,11 @@
         try { gameBgm.pause(); } catch (e) { }
       },
       play() {
+        if (typeof isOneMinMode !== "undefined" && isOneMinMode) {
+          try { menuBgm.pause(); } catch (e) { }
+          try { gameBgm.pause(); } catch (e) { }
+          return Promise.resolve();
+        }
         if (isMenuMode) {
           try { gameBgm.pause(); } catch (e) { }
           return menuBgm.play();
@@ -21177,6 +21182,11 @@
         }
 
         if (trackType === "game") {
+          if (typeof isOneMinMode !== "undefined" && isOneMinMode) {
+            try { menuBgm.pause(); } catch (e) { }
+            try { gameBgm.pause(); gameBgm.currentTime = 0; } catch (e) { }
+            return;
+          }
           if (gameBgm._loadedSrc !== gameSrc) {
             _gameBgmLoaded = false;
             gameBgm._loadedSrc = gameSrc;
@@ -69067,12 +69077,15 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   }
 
   function startOneMinMode() {
+    resetAllGameModeFlags();
+    isOneMinMode = true;
+    isMenuMode = false;
+    if (bgMusic && typeof bgMusic.pause === "function") bgMusic.pause();
+    try { if (typeof gameBgm !== "undefined" && gameBgm) { gameBgm.pause(); gameBgm.currentTime = 0; } } catch (_) {}
+    try { if (typeof menuBgm !== "undefined" && menuBgm) { menuBgm.pause(); menuBgm.currentTime = 0; } } catch (_) {}
     initAudio();
     enterImmersiveMode();
     showOnlyPanel(panelRoot);
-    resetAllGameModeFlags();
-
-    isOneMinMode = true;
     oneMinLevel = (typeof pendingOneMinLevelChoice !== "undefined" && ONE_MIN_LEVEL_CONFIGS[pendingOneMinLevelChoice]) ? pendingOneMinLevelChoice : "star";
     oneMinDifficulty = pendingOneMinDifficultyChoice || "normal";
     currentDifficulty = oneMinDifficulty;
@@ -69250,10 +69263,12 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       audio.currentTime = 0;
     } catch (_) {}
 
-    // Pause default background music
+    // Pause default background music & rewind so normal-mode track never bleeds into Fast Beat
     if (bgMusic && typeof bgMusic.pause === "function") {
       bgMusic.pause();
     }
+    try { if (typeof gameBgm !== "undefined" && gameBgm) { gameBgm.pause(); gameBgm.currentTime = 0; } } catch (_) {}
+    try { if (typeof menuBgm !== "undefined" && menuBgm) { menuBgm.pause(); menuBgm.currentTime = 0; } } catch (_) {}
 
     applyControlUI();
     showMobileActionBtns(true);
