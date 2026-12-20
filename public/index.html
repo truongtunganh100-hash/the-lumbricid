@@ -77189,259 +77189,282 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
     oneMinPendStrobeMode = (stageIdx === 9) ? (beatStep % 4 < 2 ? 1 : 0) : 0;
 
     switch (stageIdx) {
-      case 0: { // 0.0-3.2s: ALL 99 SYNC (Light Cream Mode)
+      case 0: { // 0.0-3.2s: ALL 99 SYNC (Light Cream Mode — counter-swaying curtain + rim ticks)
         if (beatStep === 4 || beatStep === 18) {
           pushPendArm({
-            kind: "syncArm", ox: cx, oy: 0, length: arenaH * 0.86,
-            baseAngle: Math.PI * 0.5, swingAmp: 0.78, swingFreq: 2.8,
+            kind: "syncArm", ox: cx, oy: 0, length: arenaH * 0.88,
+            baseAngle: Math.PI * 0.5, swingAmp: 0.84, swingFreq: 3.1,
             bandWidth: 16 * mapScale, color: "#18181b", accent2: "#f59e0b",
             label: "⚠ 99 SYNC", warnDur: pWarn, activeDur: 0.72
           });
         }
-        if (beatStep % 6 === 0) {
-          const n = Math.max(2, Math.min(8, bCnt(4.2)));
-          for (let i = 0; i < n; i++) {
-            const sx = arenaW * (0.10 + (i / Math.max(1, n - 1)) * 0.80);
-            oneMinBullets.push({
-              x: sx, y: 14 * mapScale, vx: 0, vy: 158 * speedMult,
-              radius: 13.0 * bulletSizeMult, color: "#18181b", glow: "#f59e0b",
-              shape: "pendBob", rot: 0, rotSpeed: 0, warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.5,
-              isPendCustom: true, isPendSwing: true, pendAmp: 46 * speedMult, pendFreq: 4.4, pendPhase: 0
-            });
-          }
-        }
-        break;
-      }
-      case 1: { // 3.2-12.8s: FASTEST ONE (Cream Mode diagonal wave drift)
-        if (beatStep % 8 === 2) {
-          pushPendArm({
-            kind: "impostorArc", ox: arenaW * (beatStep % 16 === 2 ? 0.25 : 0.75), oy: 0,
-            length: arenaH * 0.88, baseAngle: Math.PI * 0.5, swingAmp: 0.65, swingFreq: 3.6,
-            bandWidth: 16 * mapScale, color: "#dc2626", accent2: "#fde047",
-            label: "⚠ 17/16 DRIFT", warnDur: pWarn, activeDur: 0.70
-          });
-        }
-        if (beatStep % 5 === 1) {
-          const n = Math.max(2, Math.min(8, bCnt(4.4)));
-          for (let i = 0; i < n; i++) {
-            const fromLeft = (i % 2 === 0);
-            const isFastOne = (i === Math.floor(n * 0.6));
-            const sy = arenaH * (0.09 + (i / Math.max(1, n - 1)) * 0.82);
-            oneMinBullets.push({
-              x: fromLeft ? 16 * mapScale : arenaW - 16 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * (isFastOne ? 176 : 158) * speedMult, vy: 0,
-              radius: 13.0 * bulletSizeMult, color: isFastOne ? "#dc2626" : "#f59e0b", glow: isFastOne ? "#fde047" : "#18181b",
-              shape: isFastOne ? "impostorBob" : "pendBob", rot: 0, rotSpeed: 0,
-              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.6,
-              isPendCustom: true, isPhaseDrift1716: isFastOne, isPendSwing: !isFastOne,
-              pendAmp: 42 * speedMult, pendFreq: 4.8, pendPhase: i * 0.55
-            });
-          }
-        }
-        break;
-      }
-      case 2: { // 12.8-25.6s: TICK = A NOTE (Dark Obsidian + Amber Gold burst!)
-        if (beatStep % 8 === 3) {
-          pushPendRing({
-            kind: "syncNode", x: cx + (beatStep % 16 === 3 ? -arenaW * 0.20 : arenaW * 0.20), y: cy,
-            radius: 22 * mapScale, maxRadius: 96 * mapScale,
-            burstCount: Math.max(4, Math.min(8, bCnt(5.0))), burstSpd: 156 * speedMult,
-            burstRadius: 12.8 * bulletSizeMult, burstShape: "tickSpark",
-            color: "#fbbf24", accent2: "#fef08a", label: "⚠ TICK NOTE", warnDur: pWarn, activeDur: 0.66
-          });
-        }
         if (beatStep % 5 === 0) {
-          const n = Math.max(3, Math.min(9, bCnt(4.6)));
-          for (let i = 0; i < n; i++) {
-            const a = (i * Math.PI * 2) / n + beatStep * 0.24;
-            oneMinBullets.push({
-              x: cx, y: cy, vx: Math.cos(a) * 165 * speedMult, vy: Math.sin(a) * 165 * speedMult,
-              radius: 13.0 * bulletSizeMult, color: (i % 2 === 0) ? "#fbbf24" : "#fef08a", glow: "#ffffff",
-              shape: "tickSpark", rot: a, rotSpeed: 2.2,
-              warnTimer: 0.15, warnMax: 0.15, spawnGrace: 0.14, life: 4.2
-            });
-          }
-        }
-        break;
-      }
-      case 3: { // 25.6-33.5s: OPPOSITE 180° (Counter-phase mirror illusion!)
-        if (beatStep === 3 || beatStep === 17) {
-          pushPendArm({
-            kind: "contraPair", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.48,
-            baseAngle: 0, swingAmp: 0.92, swingFreq: 3.1,
-            bandWidth: 16 * mapScale, color: "#f97316", accent2: "#38bdf8",
-            label: "⚠ 180° OPPOSITE", warnDur: pWarn, activeDur: 0.78
-          });
-        }
-        if (beatStep % 5 === 2) {
           const n = Math.max(2, Math.min(8, bCnt(4.6)));
           for (let i = 0; i < n; i++) {
             const fromTop = (i % 2 === 0);
             const sx = arenaW * (0.08 + (i / Math.max(1, n - 1)) * 0.84);
             oneMinBullets.push({
               x: sx, y: fromTop ? 14 * mapScale : arenaH - 14 * mapScale,
-              vx: 0, vy: (fromTop ? 1 : -1) * 172 * speedMult,
-              radius: 13.2 * bulletSizeMult, color: fromTop ? "#f97316" : "#38bdf8", glow: "#ffffff",
-              shape: "phasePetal", rot: fromTop ? Math.PI : 0, rotSpeed: fromTop ? 3 : -3,
-              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.4,
-              isPendCustom: true, isCounterPhase: true, pendAmp: 62 * speedMult, pendFreq: 4.8,
-              pendPhase: fromTop ? 0 : Math.PI, flipTimer: 0.65
+              vx: 0, vy: (fromTop ? 1 : -1) * 162 * speedMult,
+              radius: 13.0 * bulletSizeMult, color: fromTop ? "#18181b" : "#b45309", glow: "#f59e0b",
+              shape: (i % 3 === 0) ? "opCheck" : "pendBob", rot: 0, rotSpeed: fromTop ? 3.2 : -3.2,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.5,
+              isPendCustom: true, isPendSwing: true, isMirageGhost: (i % 2 === 1),
+              pendAmp: 62 * speedMult, pendFreq: 5.2, pendPhase: fromTop ? 0 : Math.PI, ghostPhase: i * 0.9
             });
           }
         }
         break;
       }
-      case 4: { // 33.5-38.2s: 3 GROUPS (0° / 120° / 240° Tri-Phase Spin!)
+      case 1: { // 3.2-12.8s: FASTEST ONE (Braided double-helix drift + 17/16 surge + rim weavers)
+        if (beatStep % 8 === 2) {
+          pushPendArm({
+            kind: "impostorArc", ox: arenaW * (beatStep % 16 === 2 ? 0.22 : 0.78), oy: 0,
+            length: arenaH * 0.90, baseAngle: Math.PI * 0.5, swingAmp: 0.74, swingFreq: 3.9,
+            bandWidth: 16 * mapScale, color: "#dc2626", accent2: "#fde047",
+            label: "⚠ 17/16 DRIFT", warnDur: pWarn, activeDur: 0.70
+          });
+        }
+        if (beatStep % 4 === 1) {
+          const n = Math.max(2, Math.min(8, bCnt(4.8)));
+          for (let i = 0; i < n; i++) {
+            const fromLeft = (i % 2 === 0);
+            const isFastOne = (i === Math.floor(n * 0.6) || i === 0);
+            const sy = arenaH * (0.07 + (i / Math.max(1, n - 1)) * 0.86);
+            oneMinBullets.push({
+              x: fromLeft ? 14 * mapScale : arenaW - 14 * mapScale, y: sy,
+              vx: (fromLeft ? 1 : -1) * (isFastOne ? 182 : 162) * speedMult, vy: 0,
+              radius: 13.0 * bulletSizeMult, color: isFastOne ? "#dc2626" : "#f59e0b", glow: isFastOne ? "#fde047" : "#18181b",
+              shape: isFastOne ? "impostorBob" : ((i % 3 === 1) ? "helixKnot" : "pendBob"), rot: 0, rotSpeed: fromLeft ? 3.8 : -3.8,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.6,
+              isPendCustom: true, isPhaseDrift1716: isFastOne, isPendSwing: true,
+              isMirageGhost: (i % 2 === 0), ghostPhase: i * 1.1,
+              pendAmp: 58 * speedMult, pendFreq: 5.6, pendPhase: i * 0.68
+            });
+          }
+        }
+        break;
+      }
+      case 2: { // 12.8-25.6s: TICK = A NOTE (Dark Obsidian + Escapement Zig-Zag Spirals!)
+        if (beatStep % 7 === 3) {
+          pushPendRing({
+            kind: "syncNode", x: cx + (beatStep % 14 === 3 ? -arenaW * 0.24 : arenaW * 0.24), y: cy + (beatStep % 21 === 3 ? -arenaH * 0.12 : arenaH * 0.12),
+            radius: 22 * mapScale, maxRadius: 96 * mapScale,
+            burstCount: Math.max(4, Math.min(8, bCnt(5.2))), burstSpd: 162 * speedMult,
+            burstRadius: 12.8 * bulletSizeMult, burstShape: "pendSpiral",
+            color: "#fbbf24", accent2: "#fef08a", label: "⚠ TICK NOTE", warnDur: pWarn, activeDur: 0.66
+          });
+        }
+        if (beatStep % 4 === 0) {
+          const n = Math.max(3, Math.min(9, bCnt(4.8)));
+          const spinDir = (beatStep % 8 === 0) ? 1 : -1;
+          for (let i = 0; i < n; i++) {
+            const a = (i * Math.PI * 2) / n + beatStep * 0.28;
+            oneMinBullets.push({
+              x: cx, y: cy, vx: Math.cos(a) * 168 * speedMult, vy: Math.sin(a) * 168 * speedMult,
+              radius: 13.0 * bulletSizeMult, color: (i % 2 === 0) ? "#fbbf24" : "#fef08a", glow: "#ffffff",
+              shape: (i % 3 === 0) ? "opCheck" : "tickSpark", rot: a, rotSpeed: spinDir * 4.4,
+              warnTimer: 0.15, warnMax: 0.15, spawnGrace: 0.14, life: 4.3,
+              isPendCustom: true, isZigZagTick: true, tickTimer: 0.24, tickDir: (i % 2 === 0 ? 1 : -1),
+              spiralOmega: spinDir * 0.62
+            });
+          }
+        }
+        break;
+      }
+      case 3: { // 25.6-33.5s: OPPOSITE 180° (4-Side Counter-phase Mirror Illusion!)
+        if (beatStep === 3 || beatStep === 17) {
+          pushPendArm({
+            kind: "contraPair", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.49,
+            baseAngle: 0, swingAmp: 0.96, swingFreq: 3.4,
+            bandWidth: 16 * mapScale, color: "#f97316", accent2: "#38bdf8",
+            label: "⚠ 180° OPPOSITE", warnDur: pWarn, activeDur: 0.78
+          });
+        }
+        if (beatStep % 4 === 2) {
+          const n = Math.max(2, Math.min(8, bCnt(4.8)));
+          for (let i = 0; i < n; i++) {
+            const fromTop = (i % 2 === 0);
+            const sx = arenaW * (0.07 + (i / Math.max(1, n - 1)) * 0.86);
+            oneMinBullets.push({
+              x: sx, y: fromTop ? 14 * mapScale : arenaH - 14 * mapScale,
+              vx: 0, vy: (fromTop ? 1 : -1) * 174 * speedMult,
+              radius: 13.2 * bulletSizeMult, color: fromTop ? "#f97316" : "#38bdf8", glow: "#ffffff",
+              shape: (i % 3 === 0) ? "helixKnot" : "phasePetal", rot: fromTop ? Math.PI : 0, rotSpeed: fromTop ? 4.2 : -4.2,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.5,
+              isPendCustom: true, isCounterPhase: true, isMirageGhost: true,
+              pendAmp: 74 * speedMult, pendFreq: 5.5,
+              pendPhase: fromTop ? 0 : Math.PI, flipTimer: 0.56, ghostPhase: i * 0.8
+            });
+          }
+        }
+        break;
+      }
+      case 4: { // 33.5-38.2s: 3 GROUPS (Tri-Phase Hypnotic Spiral Vortex!)
         if (beatStep === 2 || beatStep === 14) {
           pushPendArm({
-            kind: "triArm", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.46,
-            baseAngle: beatStep * 0.2, swingAmp: 1.0, swingFreq: 2.2,
+            kind: "triArm", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.48,
+            baseAngle: beatStep * 0.25, swingAmp: 1.0, swingFreq: 2.5,
             bandWidth: 16 * mapScale, color: "#c084fc", accent2: "#22d3ee",
             label: "⚠ 3 GROUPS", warnDur: pWarn, activeDur: 0.82
           });
         }
-        if (beatStep % 4 === 0) {
+        if (beatStep % 3 === 0) {
           const triCols = ["#fbbf24", "#22d3ee", "#c084fc"];
-          const triN = Math.max(3, Math.min(9, bCnt(5.0)));
+          const triShps = ["pendSpiral", "phasePetal", "opCheck"];
+          const triN = Math.max(3, Math.min(9, bCnt(5.2)));
           for (let i = 0; i < triN; i++) {
             const grp = i % 3;
-            const a = (grp * Math.PI * 2) / 3 + (beatStep * 0.26) + (i * 0.14);
+            const a = (grp * Math.PI * 2) / 3 + (beatStep * 0.31) + (i * 0.16);
             oneMinBullets.push({
               x: cx, y: cy, vx: Math.cos(a) * 168 * speedMult, vy: Math.sin(a) * 168 * speedMult,
               radius: 13.4 * bulletSizeMult, color: triCols[grp], glow: "#ffffff",
-              shape: "phasePetal", rot: a + Math.PI / 2, rotSpeed: (grp - 1) * 2.6,
-              warnTimer: 0.15, warnMax: 0.15, spawnGrace: 0.14, life: 4.2
+              shape: triShps[grp], rot: a + Math.PI / 2, rotSpeed: (grp === 1 ? -4.8 : 4.8),
+              warnTimer: 0.15, warnMax: 0.15, spawnGrace: 0.14, life: 4.3,
+              isPendCustom: true, isSpiralHypno: true, isMirageGhost: (grp === 2),
+              spiralOmega: (grp === 1 ? -1.15 : 1.15), ghostPhase: i * 1.3
             });
           }
         }
         break;
       }
-      case 5: { // 38.2-48.0s: FIND EACH OTHER (Kuramoto Convergence Decoy Halos!)
-        if (beatStep % 7 === 2) {
+      case 5: { // 38.2-48.0s: FIND EACH OTHER (Rim-Converging Mirage Vortex & Decoy Halos!)
+        if (beatStep % 6 === 2) {
           pushPendRing({
-            kind: "decoyHalo", x: arenaW * (0.20 + ((beatStep * 17) % 60) / 100), y: arenaH * (0.24 + ((beatStep * 23) % 52) / 100),
-            radius: 26 * mapScale, maxRadius: 88 * mapScale,
-            burstCount: Math.max(3, Math.min(7, bCnt(4.2))), burstSpd: 158 * speedMult,
+            kind: "decoyHalo", x: arenaW * (0.16 + ((beatStep * 19) % 68) / 100), y: arenaH * (0.18 + ((beatStep * 29) % 64) / 100),
+            radius: 26 * mapScale, maxRadius: 90 * mapScale,
+            burstCount: Math.max(4, Math.min(8, bCnt(4.6))), burstSpd: 162 * speedMult,
             burstRadius: 12.6 * bulletSizeMult, burstShape: "mirageOrb",
             color: "#facc15", accent2: "#f472b6", label: "⚠ ?", warnDur: pWarn, activeDur: 0.62
           });
         }
-        if (beatStep % 5 === 1) {
-          const n = Math.max(3, Math.min(8, bCnt(4.6)));
+        if (beatStep % 4 === 1) {
+          const n = Math.max(3, Math.min(9, bCnt(5.0)));
           for (let i = 0; i < n; i++) {
-            const a = (i * Math.PI * 2) / n + Math.sin(beatStep * 0.4) * 0.8;
+            const a = (i * Math.PI * 2) / n + Math.sin(beatStep * 0.45) * 0.9;
             oneMinBullets.push({
-              x: cx + Math.cos(a) * (arenaW * 0.42), y: cy + Math.sin(a) * (arenaH * 0.42),
-              vx: -Math.cos(a) * 155 * speedMult, vy: -Math.sin(a) * 155 * speedMult,
+              x: cx + Math.cos(a) * (arenaW * 0.46), y: cy + Math.sin(a) * (arenaH * 0.46),
+              vx: -Math.cos(a) * 158 * speedMult, vy: -Math.sin(a) * 158 * speedMult,
               radius: 13.0 * bulletSizeMult, color: (i % 2 === 0) ? "#fde047" : "#f472b6", glow: "#ffffff",
-              shape: "mirageOrb", rot: a, rotSpeed: 1.5,
-              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.5,
-              isPendCustom: true, isMirageGhost: true, ghostPhase: i * 1.1
+              shape: (i % 3 === 0) ? "helixKnot" : "mirageOrb", rot: a, rotSpeed: 4.0,
+              warnTimer: 0.16, warnMax: 0.16, spawnGrace: 0.14, life: 4.6,
+              isPendCustom: true, isMirageGhost: true, isSpiralHypno: true,
+              spiralOmega: (i % 2 === 0 ? 0.85 : -0.85), ghostPhase: i * 1.1
             });
           }
         }
         break;
       }
-      case 6: { // 48.0-51.0s: THERE IT IS (Blackout Iris Reveal on 1 Red Impostor!)
+      case 6: { // 48.0-51.0s: THERE IT IS (Blackout Iris Reveal on 1 Red Impostor Spiral!)
         if (beatStep === 2 || beatStep === 14) {
           const rx = arenaW * (oneMinPendImpostorCol / 10);
           const ry = arenaH * ((oneMinPendImpostorRow + 0.5) / 9);
           pushPendRing({
             kind: "irisSpotlight", x: rx, y: ry,
-            radius: 36 * mapScale, maxRadius: 120 * mapScale,
-            burstCount: Math.max(5, Math.min(9, bCnt(5.5))), burstSpd: 175 * speedMult,
+            radius: 36 * mapScale, maxRadius: 124 * mapScale,
+            burstCount: Math.max(5, Math.min(9, bCnt(5.8))), burstSpd: 178 * speedMult,
             burstRadius: 13.6 * bulletSizeMult, burstShape: "impostorBob",
             color: "#ef4444", accent2: "#ffffff", label: "⚠ FOUND 17/16", warnDur: pWarn * 0.9, activeDur: 0.72
           });
         }
-        if (beatStep % 4 === 0) {
-          const n = Math.max(3, Math.min(8, bCnt(4.6)));
+        if (beatStep % 3 === 0) {
+          const n = Math.max(3, Math.min(8, bCnt(4.8)));
+          const rx = arenaW * (oneMinPendImpostorCol / 10);
+          const ry = arenaH * ((oneMinPendImpostorRow + 0.5) / 9);
           for (let i = 0; i < n; i++) {
-            const a = (i * Math.PI * 2) / n + beatStep * 0.3;
+            const a = (i * Math.PI * 2) / n + beatStep * 0.34;
             oneMinBullets.push({
-              x: cx, y: cy, vx: Math.cos(a) * 168 * speedMult, vy: Math.sin(a) * 168 * speedMult,
-              radius: 13.4 * bulletSizeMult, color: "#ef4444", glow: "#ffffff",
-              shape: "impostorBob", rot: a, rotSpeed: 0,
-              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 3.8,
-              isPendCustom: true, isPhaseDrift1716: true
+              x: (beatStep % 6 === 0) ? rx : cx, y: (beatStep % 6 === 0) ? ry : cy,
+              vx: Math.cos(a) * 172 * speedMult, vy: Math.sin(a) * 172 * speedMult,
+              radius: 13.4 * bulletSizeMult, color: (i % 2 === 0) ? "#ef4444" : "#fde047", glow: "#ffffff",
+              shape: (i % 3 === 0) ? "pendSpiral" : "impostorBob", rot: a, rotSpeed: 4.6,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
+              isPendCustom: true, isPhaseDrift1716: true, isSpiralHypno: true,
+              spiralOmega: (beatStep % 6 === 0 ? 1.1 : -1.1)
             });
           }
         }
         break;
       }
-      case 7: { // 51.0-57.6s: 17 VS 16 SYNC (Light Cream flash + Red impostor drift!)
+      case 7: { // 51.0-57.6s: 17 VS 16 SYNC (Desynced dual-speed curtains + zigzag cutters!)
         if (beatStep === 4 || beatStep === 16) {
           pushPendArm({
-            kind: "illusionBar", ox: 0, oy: arenaH * (beatStep === 4 ? 0.34 : 0.66),
+            kind: "illusionBar", ox: 0, oy: arenaH * (beatStep === 4 ? 0.32 : 0.68),
             length: arenaW, baseAngle: 0, swingAmp: 0, swingFreq: 0,
             bandWidth: 20 * mapScale, color: "#dc2626", accent2: "#18181b",
             label: "⚠ 17 VS 16", warnDur: pWarn, activeDur: 0.56
           });
         }
         if (beatStep % 4 === 1) {
-          const n = Math.max(2, Math.min(8, bCnt(4.6)));
+          const n = Math.max(2, Math.min(8, bCnt(5.0)));
           for (let i = 0; i < n; i++) {
             const fromLeft = (i % 2 === 0);
-            const isRed = (i === 0 || i === n - 1);
-            const sy = arenaH * (0.09 + (i / Math.max(1, n - 1)) * 0.82);
+            const isRed = (i === 0 || i === n - 1 || i === Math.floor(n / 2));
+            const sy = arenaH * (0.07 + (i / Math.max(1, n - 1)) * 0.86);
             oneMinBullets.push({
               x: fromLeft ? 14 * mapScale : arenaW - 14 * mapScale, y: sy,
-              vx: (fromLeft ? 1 : -1) * (isRed ? 192 : 172) * speedMult, vy: 0,
+              vx: (fromLeft ? 1 : -1) * (isRed ? 196 : 174) * speedMult, vy: 0,
               radius: 13.4 * bulletSizeMult, color: isRed ? "#dc2626" : "#18181b", glow: isRed ? "#fde047" : "#f59e0b",
-              shape: isRed ? "impostorBob" : "syncRing", rot: 0, rotSpeed: 0,
-              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0,
-              isPendCustom: true, isPhaseDrift1716: isRed, isMirageGhost: !isRed, ghostPhase: i
+              shape: isRed ? "impostorBob" : ((i % 3 === 1) ? "opCheck" : "syncRing"), rot: 0, rotSpeed: fromLeft ? 4.4 : -4.4,
+              warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.1,
+              isPendCustom: true, isPhaseDrift1716: isRed, isZigZagTick: !isRed,
+              isMirageGhost: true, tickTimer: 0.22, tickDir: (i % 2 === 0 ? 1 : -1), ghostPhase: i * 0.9
             });
           }
         }
         break;
       }
-      case 8: { // 57.6-60.8s: DRIFT MIRAGE (Double-vision ghost echoes!)
+      case 8: { // 57.6-60.8s: DRIFT MIRAGE (Double-vision op-art spirals & rim prism waves!)
         if (beatStep === 2 || beatStep === 14) {
           pushPendArm({
-            kind: "impostorArc", ox: cx, oy: 0, length: arenaH * 0.90,
-            baseAngle: Math.PI * 0.5, swingAmp: 0.86, swingFreq: 4.0,
+            kind: "impostorArc", ox: cx, oy: 0, length: arenaH * 0.92,
+            baseAngle: Math.PI * 0.5, swingAmp: 0.90, swingFreq: 4.2,
             bandWidth: 18 * mapScale, color: "#e11d48", accent2: "#fde047",
             label: "⚠ MIRAGE 17/16", warnDur: pWarn * 0.9, activeDur: 0.66
           });
         }
         if (beatStep % 3 === 0) {
-          const n = Math.max(3, Math.min(9, bCnt(5.0)));
+          const n = Math.max(3, Math.min(9, bCnt(5.4)));
           for (let i = 0; i < n; i++) {
-            const a = (i * Math.PI * 2) / n + beatStep * 0.34;
+            const a = (i * Math.PI * 2) / n + beatStep * 0.36;
             oneMinBullets.push({
-              x: cx, y: cy, vx: Math.cos(a) * 184 * speedMult, vy: Math.sin(a) * 184 * speedMult,
+              x: cx, y: cy, vx: Math.cos(a) * 186 * speedMult, vy: Math.sin(a) * 186 * speedMult,
               radius: 13.6 * bulletSizeMult, color: (i % 2 === 0) ? "#e11d48" : "#f59e0b", glow: "#ffffff",
-              shape: (i % 2 === 0) ? "strobePrism" : "mirageOrb", rot: a, rotSpeed: 3.4,
-              warnTimer: 0.13, warnMax: 0.13, spawnGrace: 0.14, life: 3.8,
-              isPendCustom: true, isMirageGhost: true, ghostPhase: i * 0.9
+              shape: (i % 3 === 0) ? "strobePrism" : ((i % 3 === 1) ? "pendSpiral" : "mirageOrb"),
+              rot: a, rotSpeed: (i % 2 === 0 ? 5.2 : -5.2),
+              warnTimer: 0.13, warnMax: 0.13, spawnGrace: 0.14, life: 3.9,
+              isPendCustom: true, isMirageGhost: true, isSpiralHypno: true,
+              spiralOmega: (i % 2 === 0 ? 1.2 : -1.2), ghostPhase: i * 1.0
             });
           }
         }
         break;
       }
-      case 9: { // 60.8-64.0s: FINAL RESYNC STROBE FINALE!
+      case 9: { // 60.8-64.0s: FINAL RESYNC STROBE FINALE (Hypno spiral + counter-phase prism storm!)
         if (beatStep === 2 || beatStep === 14) {
           pushPendArm({
-            kind: "contraPair", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.50,
-            baseAngle: 0, swingAmp: 1.0, swingFreq: 3.8,
+            kind: "contraPair", ox: cx, oy: cy, length: Math.min(arenaW, arenaH) * 0.52,
+            baseAngle: 0, swingAmp: 1.0, swingFreq: 4.1,
             bandWidth: 18 * mapScale, color: "#fbbf24", accent2: "#ef4444",
             label: "⚠ FINAL RESYNC", warnDur: pWarn * 0.88, activeDur: 0.70
           });
         }
         if (beatStep % 3 === 0) {
           const finCols = ["#fbbf24", "#ef4444", "#ffffff", "#22d3ee"];
-          const finShps = ["strobePrism", "impostorBob", "syncRing", "tickSpark"];
-          const finN = Math.max(4, Math.min(10, bCnt(5.6)));
+          const finShps = ["strobePrism", "impostorBob", "opCheck", "pendSpiral", "helixKnot", "syncRing"];
+          const finN = Math.max(4, Math.min(10, bCnt(6.0)));
           for (let i = 0; i < finN; i++) {
-            const a = (i * Math.PI * 2) / finN + beatStep * 0.38;
+            const a = (i * Math.PI * 2) / finN + beatStep * 0.41;
             oneMinBullets.push({
               x: cx + Math.cos(a) * 18 * mapScale, y: cy + Math.sin(a) * 18 * mapScale,
-              vx: Math.cos(a) * 196 * speedMult, vy: Math.sin(a) * 196 * speedMult,
+              vx: Math.cos(a) * 198 * speedMult, vy: Math.sin(a) * 198 * speedMult,
               radius: 14.0 * bulletSizeMult, color: finCols[i % 4], glow: "#fde047",
-              shape: finShps[i % 4], rot: a, rotSpeed: 3.0,
-              warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 3.8,
-              isPendCustom: true, isPhaseDrift1716: (i % 4 === 1), isMirageGhost: (i % 2 === 0), ghostPhase: i
+              shape: finShps[i % finShps.length], rot: a, rotSpeed: (i % 2 === 0 ? 5.6 : -5.6),
+              warnTimer: 0.12, warnMax: 0.12, spawnGrace: 0.14, life: 3.9,
+              isPendCustom: true, isPhaseDrift1716: (i % 4 === 1),
+              isMirageGhost: true, isSpiralHypno: (i % 2 === 0),
+              isZigZagTick: (i % 3 === 2), tickTimer: 0.22, tickDir: (i % 2 === 0 ? 1 : -1),
+              spiralOmega: (i % 4 < 2 ? 1.25 : -1.25), ghostPhase: i * 0.85
             });
           }
         }
@@ -77453,27 +77476,55 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
   function updatePendCustomBullet(b, dt, arenaW, arenaH, cx, cy) {
     let effVx = b.vx, effVy = b.vy;
     if (b.isPhaseDrift1716) {
-      const surge = 1.0 + 0.16 * Math.max(0, Math.sin(oneMinPlayTime * 15.0));
+      const surge = 1.0 + 0.20 * Math.max(0, Math.sin(oneMinPlayTime * 15.0));
       effVx *= surge;
       effVy *= surge;
     }
+    if (b.isSpiralHypno) {
+      const omega = (b.spiralOmega || 1.0) * Math.cos(oneMinPlayTime * 2.6 + (b.ghostPhase || 0) * 0.2);
+      const ang = omega * dt;
+      const cosA = Math.cos(ang), sinA = Math.sin(ang);
+      const nvx = b.vx * cosA - b.vy * sinA;
+      const nvy = b.vx * sinA + b.vy * cosA;
+      b.vx = nvx; b.vy = nvy;
+      effVx = nvx; effVy = nvy;
+    }
+    if (b.isZigZagTick) {
+      b.tickTimer = (b.tickTimer || 0.24) - dt;
+      if (b.tickTimer <= 0) {
+        b.tickTimer = 0.24;
+        b.tickDir = -(b.tickDir || 1);
+      }
+      const spd = Math.max(1, Math.hypot(b.vx, b.vy));
+      const px = -b.vy / spd, py = b.vx / spd;
+      effVx += px * (b.tickDir || 1) * spd * 0.42;
+      effVy += py * (b.tickDir || 1) * spd * 0.42;
+    }
+    if (b.isRimHugger) {
+      b.pendPhase = (b.pendPhase || 0) + (b.pendFreq || 6.4) * dt;
+      const spd = Math.max(1, Math.hypot(b.vx, b.vy));
+      const px = -b.vy / spd, py = b.vx / spd;
+      const rimWave = Math.sin(b.pendPhase) * (b.pendAmp || 68);
+      effVx += px * rimWave;
+      effVy += py * rimWave;
+    }
     if (b.isCounterPhase) {
-      b.flipTimer = (b.flipTimer || 0.65) - dt;
+      b.flipTimer = (b.flipTimer || 0.58) - dt;
       if (b.flipTimer <= 0) {
-        b.flipTimer = 0.65;
+        b.flipTimer = 0.58;
         b.pendPhase = (b.pendPhase || 0) + Math.PI;
       }
     }
     if (b.isPendSwing || b.isCounterPhase) {
-      b.pendPhase = (b.pendPhase || 0) + (b.pendFreq || 4.5) * dt;
+      b.pendPhase = (b.pendPhase || 0) + (b.pendFreq || 4.8) * dt;
       const spd = Math.max(1, Math.hypot(b.vx, b.vy));
       const px = -b.vy / spd, py = b.vx / spd;
-      const sway = Math.sin(b.pendPhase) * (b.pendAmp || 45);
+      const sway = Math.sin(b.pendPhase) * (b.pendAmp || 52);
       effVx += px * sway;
       effVy += py * sway;
     }
     if (b.isMirageGhost) {
-      b.ghostPhase = (b.ghostPhase || 0) + dt * 9.5;
+      b.ghostPhase = (b.ghostPhase || 0) + dt * 11.5;
     }
     b.x += effVx * dt;
     b.y += effVy * dt;
@@ -77508,19 +77559,45 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           const st = PENDULUM_99_STAGES[oneMinStageIdx] || PENDULUM_99_STAGES[0];
           const pShp = ["pendBob", "pendBob", "tickSpark", "phasePetal", "phasePetal", "mirageOrb", "impostorBob", "syncRing", "strobePrism", "strobePrism"][oneMinStageIdx] || "pendBob";
           const dScale = (cfg.densityMult || 0.85) * Math.pow(Math.max(1.0, mapScale), 0.52);
-          if (oneMinStageIdx >= 5 || latestIdx % 2 === 0) {
-            const cnt = Math.max(1, Math.min(6, Math.round((isDownbeat ? 3.2 : 2.1) * dScale)));
+          const rimShps = ["opCheck", "pendSpiral", "helixKnot", "strobePrism", "mirageOrb"];
+          // Left/Right edge rim weavers (every beat in stage >= 2, stronger on downbeat)
+          if (oneMinStageIdx >= 2 || latestIdx % 2 === 0) {
+            const cnt = Math.max(1, Math.min(7, Math.round((isDownbeat ? 3.8 : 2.6) * dScale)));
             for (let j = 0; j < cnt; j++) {
-              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.09 + (j / (cnt - 1)) * 0.82);
+              const sy = (cnt === 1) ? arenaH * 0.5 : arenaH * (0.06 + (j / (cnt - 1)) * 0.88);
               const fromLeft = ((latestIdx + j) % 2 === 0);
               oneMinBullets.push({
                 x: fromLeft ? pad : arenaW - pad, y: sy,
-                vx: (fromLeft ? 1 : -1) * (isDownbeat ? 186 : 162) * speedMult,
-                vy: (j % 2 === 0 ? 1 : -1) * 16 * speedMult,
+                vx: (fromLeft ? 1 : -1) * (isDownbeat ? 192 : 168) * speedMult,
+                vy: (j % 2 === 0 ? 1 : -1) * 28 * speedMult,
                 radius: 12.6 * bulletSizeMult,
                 color: (j % 2 === 0) ? st.color : st.accent2, glow: "#ffffff",
-                shape: pShp, rot: 0, rotSpeed: 1.5,
-                warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.0
+                shape: (j % 2 === 0) ? pShp : rimShps[(latestIdx + j) % rimShps.length],
+                rot: 0, rotSpeed: (fromLeft ? 4.2 : -4.2),
+                warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.1,
+                isPendCustom: true, isRimHugger: true, isMirageGhost: (isDownbeat || j % 2 === 1),
+                pendAmp: 54 * speedMult, pendFreq: 6.2, pendPhase: j * 0.9 + latestIdx * 0.4, ghostPhase: j * 1.1
+              });
+            }
+          }
+          // Top/Bottom border sweepers (adds strong 4-edge dizziness & breaks easy horizontal reading)
+          if (isDownbeat || oneMinStageIdx >= 4) {
+            const tbCnt = Math.max(1, Math.min(6, Math.round((isDownbeat ? 3.2 : 1.9) * dScale)));
+            for (let j = 0; j < tbCnt; j++) {
+              const sx = (tbCnt === 1) ? arenaW * 0.5 : arenaW * (0.07 + (j / (tbCnt - 1)) * 0.86);
+              const fromTop = ((latestIdx + j) % 2 === 1);
+              oneMinBullets.push({
+                x: sx, y: fromTop ? pad : arenaH - pad,
+                vx: (j % 2 === 0 ? 1 : -1) * 32 * speedMult,
+                vy: (fromTop ? 1 : -1) * (isDownbeat ? 186 : 162) * speedMult,
+                radius: 12.4 * bulletSizeMult,
+                color: (j % 2 === 0) ? st.accent2 : st.color, glow: "#fde047",
+                shape: rimShps[(latestIdx + j + 2) % rimShps.length],
+                rot: 0, rotSpeed: (fromTop ? 4.6 : -4.6),
+                warnTimer: 0.14, warnMax: 0.14, spawnGrace: 0.14, life: 4.1,
+                isPendCustom: true, isZigZagTick: (j % 2 === 0), isRimHugger: (j % 2 === 1),
+                tickTimer: 0.24, tickDir: (j % 2 === 0 ? 1 : -1),
+                pendAmp: 48 * speedMult, pendFreq: 5.8, pendPhase: j * 1.1
               });
             }
           }
@@ -84931,17 +85008,70 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
         targetCtx.stroke();
       }
 
-      // 3. Hypnotic Concentric Optical Moiré Aura (centered subtle pulse)
-      const ringR = Math.min(gw, gh) * (0.20 + bp * 0.04);
-      targetCtx.strokeStyle = isLight ? "rgba(24, 24, 27, 0.08)" : "rgba(251, 191, 36, 0.10)";
+      // 3. Hypnotic Counter-Rotating Optical Moiré Spoke Rings (dizzying op-art aura)
+      const ringR = Math.min(gw, gh) * (0.21 + bp * 0.05);
+      targetCtx.strokeStyle = isLight ? "rgba(24, 24, 27, 0.11)" : "rgba(251, 191, 36, 0.13)";
       targetCtx.lineWidth = 1.6 * uiScale;
       targetCtx.beginPath();
       targetCtx.arc(cx, cy, ringR, 0, Math.PI * 2);
       targetCtx.stroke();
-      targetCtx.strokeStyle = isLight ? "rgba(220, 38, 38, 0.10)" : "rgba(239, 68, 68, 0.12)";
+      targetCtx.strokeStyle = isLight ? "rgba(220, 38, 38, 0.14)" : "rgba(239, 68, 68, 0.16)";
       targetCtx.beginPath();
-      targetCtx.arc(cx, cy, ringR * (0.68 + pf * 0.08), 0, Math.PI * 2);
+      targetCtx.arc(cx, cy, ringR * (0.68 + pf * 0.10), 0, Math.PI * 2);
       targetCtx.stroke();
+
+      if (!isGfxLow) {
+        const spokeN = isGfxHigh ? 24 : 16;
+        const outerR = Math.min(gw, gh) * 0.48;
+        const innerR = Math.min(gw, gh) * 0.14;
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        // Layer A: clockwise faint gold/ink spokes
+        targetCtx.rotate(t * (0.55 + oneMinStageIdx * 0.06));
+        targetCtx.strokeStyle = isLight ? "rgba(24, 24, 27, 0.07)" : "rgba(251, 191, 36, 0.08)";
+        targetCtx.lineWidth = 1.2 * uiScale;
+        for (let k = 0; k < spokeN; k++) {
+          const a = (k * Math.PI * 2) / spokeN;
+          targetCtx.beginPath();
+          targetCtx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+          targetCtx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+          targetCtx.stroke();
+        }
+        // Layer B: counter-clockwise red/amber moiré interference spokes
+        targetCtx.rotate(-t * (1.18 + oneMinStageIdx * 0.11));
+        targetCtx.strokeStyle = (oneMinStageIdx >= 6 || pf > 0.25)
+          ? (isLight ? "rgba(220, 38, 38, 0.11)" : "rgba(239, 68, 68, 0.12)")
+          : (isLight ? "rgba(180, 83, 9, 0.06)" : "rgba(56, 189, 248, 0.07)");
+        for (let k = 0; k < spokeN; k++) {
+          const a = (k * Math.PI * 2) / spokeN;
+          targetCtx.beginPath();
+          targetCtx.moveTo(Math.cos(a) * (innerR * 0.8), Math.sin(a) * (innerR * 0.8));
+          targetCtx.lineTo(Math.cos(a) * (outerR * 0.92), Math.sin(a) * (outerR * 0.92));
+          targetCtx.stroke();
+        }
+        // Counter-rotating broken strobe rings
+        targetCtx.strokeStyle = isLight ? "rgba(24, 24, 27, 0.16)" : "rgba(254, 240, 138, 0.16)";
+        targetCtx.lineWidth = 2.0 * uiScale;
+        targetCtx.setLineDash([12 * uiScale, 10 * uiScale]);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, Math.min(gw, gh) * (0.34 + bp * 0.03), 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+        targetCtx.restore();
+
+        // Diagonal op-art rim interference bands on late stages or phase flip
+        if (oneMinStageIdx >= 7 || pf > 0.35) {
+          const shift = ((t * 68) % 48) * uiScale;
+          targetCtx.strokeStyle = pf > 0.35 ? "rgba(239, 68, 68, 0.09)" : (isLight ? "rgba(24, 24, 27, 0.06)" : "rgba(251, 191, 36, 0.06)");
+          targetCtx.lineWidth = 4 * uiScale;
+          for (let dx = -gh; dx < gw + gh; dx += 48 * uiScale) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(dx + shift, 0);
+            targetCtx.lineTo(dx + shift - gh * 0.42, gh);
+            targetCtx.stroke();
+          }
+        }
+      }
 
       // 4. Bottom-left Phase Coherence Dial R(t) (homage to Kuramoto circle!)
       const dialX = 48 * uiScale, dialY = gh - 46 * uiScale, dialR = 20 * uiScale;
@@ -84959,10 +85089,27 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
       targetCtx.stroke();
     }
 
-    // Outer Frame
-    targetCtx.strokeStyle = pf > 0.2 ? "rgba(239, 68, 68, 0.65)" : (isLight ? "rgba(24, 24, 27, 0.28)" : "rgba(251, 191, 36, 0.28)");
-    targetCtx.lineWidth = (4 + pf * 3) * uiScale;
+    // Outer Frame + 4-Edge Beat Strobe Rim Ticks
+    const rimCol = pf > 0.2 ? "rgba(239, 68, 68, 0.72)" : (isLight ? "rgba(24, 24, 27, 0.32)" : "rgba(251, 191, 36, 0.34)");
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = (4 + pf * 3 + bp * 1.5) * uiScale;
     targetCtx.strokeRect(4 * uiScale, 4 * uiScale, gw - 8 * uiScale, gh - 8 * uiScale);
+    if (!isGfxUltraLow) {
+      const tickLen = (8 + bp * 8) * uiScale;
+      const tickCount = 12;
+      targetCtx.strokeStyle = (oneMinStageIdx >= 6 || bp > 0.45) ? "rgba(239, 68, 68, 0.48)" : rimCol;
+      targetCtx.lineWidth = 2.0 * uiScale;
+      for (let i = 1; i < tickCount; i++) {
+        const fx = (i / tickCount) * gw;
+        const fy = (i / tickCount) * gh;
+        targetCtx.beginPath();
+        targetCtx.moveTo(fx, 4 * uiScale); targetCtx.lineTo(fx, 4 * uiScale + tickLen);
+        targetCtx.moveTo(fx, gh - 4 * uiScale); targetCtx.lineTo(fx, gh - 4 * uiScale - tickLen);
+        targetCtx.moveTo(4 * uiScale, fy); targetCtx.lineTo(4 * uiScale + tickLen, fy);
+        targetCtx.moveTo(gw - 4 * uiScale, fy); targetCtx.lineTo(gw - 4 * uiScale - tickLen, fy);
+        targetCtx.stroke();
+      }
+    }
     targetCtx.restore();
   }
 
@@ -86982,19 +87129,24 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           break;
         }
         case "impostorBob": {
-          // 🔴 Red 17/16 Impostor Bob with Target Ring (Lv11 PENDULUM-99)
+          // 🔴 Red 17/16 Impostor Bob with Rotating Dashed Target Reticle (Lv11 PENDULUM-99)
           targetCtx.fillStyle = "#ef4444";
           targetCtx.strokeStyle = "#fde047";
           targetCtx.lineWidth = 1.8;
           targetCtx.beginPath();
-          targetCtx.arc(0, 0, Math.max(2.2, r * 0.82), 0, Math.PI * 2);
+          targetCtx.arc(0, 0, Math.max(2.2, r * 0.80), 0, Math.PI * 2);
           targetCtx.fill();
           targetCtx.stroke();
+          targetCtx.save();
+          targetCtx.rotate((oneMinPlayTime || 0) * 6.0);
           targetCtx.strokeStyle = "#ffffff";
-          targetCtx.lineWidth = 1.1;
+          targetCtx.lineWidth = 1.2;
+          targetCtx.setLineDash([4, 3]);
           targetCtx.beginPath();
-          targetCtx.arc(0, 0, Math.max(3.2, r * 1.28), 0, Math.PI * 2);
+          targetCtx.arc(0, 0, Math.max(3.4, r * 1.32), 0, Math.PI * 2);
           targetCtx.stroke();
+          targetCtx.setLineDash([]);
+          targetCtx.restore();
           break;
         }
         case "tickSpark": {
@@ -87024,18 +87176,24 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           break;
         }
         case "mirageOrb": {
-          // 👁️ Double-Vision Mirage Illusion Orb (Lv11 PENDULUM-99)
-          const gShift = Math.sin(b.ghostPhase || 0) * r * 0.45;
-          targetCtx.globalAlpha *= 0.48;
-          targetCtx.strokeStyle = b.color;
-          targetCtx.lineWidth = 1.4;
+          // 👁️ Twin Counter-Orbiting Double-Vision Mirage Illusion Orb (Lv11 PENDULUM-99)
+          const gp = b.ghostPhase || 0;
+          const gx = Math.cos(gp) * r * 0.56;
+          const gy = Math.sin(gp) * r * 0.56;
+          targetCtx.globalAlpha *= 0.46;
+          targetCtx.strokeStyle = "#ef4444";
+          targetCtx.lineWidth = 1.5;
           targetCtx.beginPath();
-          targetCtx.arc(gShift, 0, Math.max(2, r * 0.95), 0, Math.PI * 2);
+          targetCtx.arc(gx, gy, Math.max(2, r * 0.92), 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.strokeStyle = "#22d3ee";
+          targetCtx.beginPath();
+          targetCtx.arc(-gx, -gy, Math.max(2, r * 0.92), 0, Math.PI * 2);
           targetCtx.stroke();
           targetCtx.globalAlpha = 1.0;
           targetCtx.fillStyle = b.color;
           targetCtx.beginPath();
-          targetCtx.arc(0, 0, Math.max(2, r * 0.65), 0, Math.PI * 2);
+          targetCtx.arc(0, 0, Math.max(2, r * 0.64), 0, Math.PI * 2);
           targetCtx.fill();
           break;
         }
@@ -87054,21 +87212,87 @@ function drawEpicSkinBackground(ctx, skinId, w, h, t, isDashing, dashFrac) {
           break;
         }
         case "strobePrism": {
-          // 💠 Op-Art Black/White/Gold Strobe Prism (Lv11 PENDULUM-99)
+          // 💠 Op-Art Black/White/Gold Counter-Diamond Strobe Prism (Lv11 PENDULUM-99)
           targetCtx.fillStyle = b.color;
           targetCtx.strokeStyle = "#18181b";
           targetCtx.lineWidth = 2.0;
           targetCtx.beginPath();
-          targetCtx.moveTo(0, -r * 1.25);
-          targetCtx.lineTo(r * 0.95, 0);
-          targetCtx.lineTo(0, r * 1.25);
-          targetCtx.lineTo(-r * 0.95, 0);
+          targetCtx.moveTo(0, -r * 1.28);
+          targetCtx.lineTo(r * 0.96, 0);
+          targetCtx.lineTo(0, r * 1.28);
+          targetCtx.lineTo(-r * 0.96, 0);
           targetCtx.closePath();
           targetCtx.fill();
           targetCtx.stroke();
+          targetCtx.save();
+          targetCtx.rotate(-((oneMinPlayTime || 0) * 8.0));
           targetCtx.fillStyle = "#ffffff";
           targetCtx.beginPath();
-          targetCtx.arc(0, 0, Math.max(1.6, r * 0.32), 0, Math.PI * 2);
+          targetCtx.moveTo(0, -r * 0.56);
+          targetCtx.lineTo(r * 0.56, 0);
+          targetCtx.lineTo(0, r * 0.56);
+          targetCtx.lineTo(-r * 0.56, 0);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.restore();
+          break;
+        }
+        case "pendSpiral": {
+          // 🌀 Hypnotic Twin-Arm Archimedean Spiral (Lv11 PENDULUM-99)
+          targetCtx.fillStyle = "#18181b";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(2.2, r * 0.92), 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.strokeStyle = b.color || "#fbbf24";
+          targetCtx.lineWidth = Math.max(1.6, r * 0.22);
+          for (let arm = 0; arm < 2; arm++) {
+            targetCtx.beginPath();
+            for (let s = 0; s <= 12; s++) {
+              const frac = s / 12;
+              const ang = arm * Math.PI + frac * Math.PI * 2.4;
+              const rr = frac * r * 1.08;
+              if (s === 0) targetCtx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+              else targetCtx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+            }
+            targetCtx.stroke();
+          }
+          break;
+        }
+        case "opCheck": {
+          // 🏁 Op-Art Checkered Illusion Disc (Lv11 PENDULUM-99)
+          const discR = Math.max(2.6, r * 1.02);
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.strokeStyle = "#18181b";
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, discR, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = "#18181b";
+          for (let q = 0; q < 4; q += 2) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, 0);
+            targetCtx.arc(0, 0, discR, q * Math.PI * 0.5, (q + 1) * Math.PI * 0.5);
+            targetCtx.closePath();
+            targetCtx.fill();
+          }
+          targetCtx.strokeStyle = b.color || "#ef4444";
+          targetCtx.lineWidth = 1.5;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, discR, 0, Math.PI * 2);
+          targetCtx.stroke();
+          break;
+        }
+        case "helixKnot": {
+          // ♾️ Rotating Phase Infinity / Figure-8 Knot (Lv11 PENDULUM-99)
+          targetCtx.strokeStyle = b.color || "#c084fc";
+          targetCtx.lineWidth = Math.max(1.8, r * 0.28);
+          targetCtx.beginPath();
+          targetCtx.ellipse(-r * 0.52, 0, Math.max(1.5, r * 0.56), Math.max(1.2, r * 0.36), 0, 0, Math.PI * 2);
+          targetCtx.ellipse(r * 0.52, 0, Math.max(1.5, r * 0.56), Math.max(1.2, r * 0.36), 0, 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, Math.max(1.6, r * 0.28), 0, Math.PI * 2);
           targetCtx.fill();
           break;
         }
